@@ -1,0 +1,175 @@
+
+import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  X, User, LogOut, BarChart3, ShoppingBag, 
+  Settings, Compass, ChevronRight, Gift 
+} from 'lucide-react';
+import { AppMode } from '../types';
+
+interface MobileMenuProps {
+  isOpen: boolean;
+  onClose: () => void;
+  user: any;
+  onNavigate: (tab: string) => void;
+  onLogout: () => void;
+  appMode?: AppMode;
+  onModeToggle?: () => void;
+  avatarImage?: string | null;
+  isManager: boolean;
+  showRewards?: boolean; // New Prop
+}
+
+const MobileMenu: React.FC<MobileMenuProps> = ({ 
+  isOpen, 
+  onClose, 
+  user, 
+  onNavigate, 
+  onLogout,
+  appMode,
+  onModeToggle,
+  avatarImage,
+  isManager,
+  showRewards
+}) => {
+  // Build Menu Items
+  const menuItems = [
+    { id: 'profile', label: 'My Profile', icon: User },
+  ];
+
+  // Manager Center always at top if manager
+  if (isManager) {
+      menuItems.unshift({ id: 'manager', label: 'Command Center', icon: BarChart3 });
+  }
+
+  // Add Rewards if active
+  if (showRewards) {
+      menuItems.push({ id: 'rewards', label: 'Rewards Shop', icon: Gift });
+  }
+
+  // VisionBound Store (External materials)
+  menuItems.push({ id: 'store', label: 'VisionBound Store', icon: ShoppingBag });
+
+  const handleNav = (id: string) => {
+      onNavigate(id);
+      onClose();
+  };
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <>
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[90] lg:hidden"
+          />
+
+          {/* Drawer */}
+          <motion.div
+            initial={{ y: '100%' }}
+            animate={{ y: 0 }}
+            exit={{ y: '100%' }}
+            transition={{ type: "spring", damping: 25, stiffness: 300 }}
+            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl z-[100] overflow-hidden lg:hidden flex flex-col max-h-[85vh]"
+          >
+            {/* Handle Bar */}
+            <div className="flex justify-center pt-3 pb-1" onClick={onClose}>
+                <div className="w-12 h-1.5 bg-slate-200 rounded-full" />
+            </div>
+
+            {/* Profile Header */}
+            <div className="p-6 border-b border-slate-100 flex items-center gap-4">
+                <div className="w-14 h-14 rounded-full bg-slate-200 flex items-center justify-center overflow-hidden border-2 border-white shadow-md">
+                    {avatarImage ? (
+                        <img src={avatarImage} alt="Profile" className="w-full h-full object-cover" />
+                    ) : (
+                        <span className="text-xl font-bold text-slate-500">EJ</span>
+                    )}
+                </div>
+                <div className="flex-1">
+                    <h3 className="font-bold text-lg text-slate-800 leading-tight">{user.name}</h3>
+                    <p className="text-xs text-slate-500">{user.role}</p>
+                </div>
+                <button 
+                    onClick={onClose}
+                    className="p-2 bg-slate-50 text-slate-400 rounded-full hover:bg-slate-100"
+                >
+                    <X size={20} />
+                </button>
+            </div>
+
+            {/* Content */}
+            <div className="p-4 space-y-2 overflow-y-auto pb-8">
+                
+                {/* Mode Switcher */}
+                {onModeToggle && (
+                    <button 
+                        onClick={() => { onModeToggle(); onClose(); }}
+                        className={`
+                            w-full flex items-center justify-between p-4 rounded-xl mb-4 border shadow-sm
+                            ${appMode === 'leadership' 
+                                ? 'bg-amber-50 border-amber-200 text-amber-900' 
+                                : 'bg-indigo-50 border-indigo-200 text-indigo-900'
+                            }
+                        `}
+                    >
+                        <div className="flex items-center gap-3">
+                            <div className={`p-2 rounded-lg ${appMode === 'leadership' ? 'bg-amber-100' : 'bg-indigo-100'}`}>
+                                <Compass size={20} className={appMode === 'leadership' ? 'text-amber-600' : 'text-indigo-600'} />
+                            </div>
+                            <div className="text-left">
+                                <p className="font-bold text-sm">
+                                    {appMode === 'leadership' ? 'Leadership Mode' : 'Service Mode'}
+                                </p>
+                                <p className="text-[10px] opacity-70">Tap to switch context</p>
+                            </div>
+                        </div>
+                        <ChevronRight size={16} className="opacity-50" />
+                    </button>
+                )}
+
+                {/* Navigation Items */}
+                <div className="space-y-1">
+                    {menuItems.map((item) => (
+                        <button
+                            key={item.id}
+                            onClick={() => handleNav(item.id)}
+                            className="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors text-slate-700"
+                        >
+                            <item.icon size={20} className="text-slate-400" />
+                            <span className="font-bold text-sm">{item.label}</span>
+                        </button>
+                    ))}
+                </div>
+
+                <div className="h-px bg-slate-100 my-2" />
+
+                {/* Settings & Logout */}
+                <button
+                    onClick={() => {}} // Placeholder for settings
+                    className="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors text-slate-500"
+                >
+                    <Settings size={20} />
+                    <span className="font-medium text-sm">Settings</span>
+                </button>
+
+                <button
+                    onClick={onLogout}
+                    className="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-red-50 transition-colors text-red-500"
+                >
+                    <LogOut size={20} />
+                    <span className="font-bold text-sm">Sign Out</span>
+                </button>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export default MobileMenu;
