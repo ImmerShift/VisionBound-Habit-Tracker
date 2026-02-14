@@ -185,184 +185,183 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
   const progress = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
   return (
-    <div className="min-h-full pb-24">
-      
-      {/* Header Section */}
-      <div className="flex flex-col gap-4 mb-6 relative z-30">
-        <div className="flex justify-between items-end">
-            <div>
-            <div className="flex items-center gap-2 mb-1">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest ${theme.badge}`}>
-                    {isLeadership ? 'Leadership' : 'Service'} Mode
-                </span>
-            </div>
-            <h1 className={`text-2xl font-black ${theme.text} leading-none`}>
-                {activeTab === 'assessment' ? 'Habit Sorting' : 'My Daily Focus'}
-            </h1>
-            </div>
-            {activeTab === 'journal' && totalCount > 0 && (
-                <div className="bg-orange-50 text-orange-600 px-3 py-1.5 rounded-xl font-bold text-sm flex items-center gap-1.5 border border-orange-100 shadow-sm">
-                    <Zap size={16} className="fill-orange-600" />
-                    <span>{completedCount}/{totalCount}</span>
+    <div className="min-h-full">
+        {/* Header Section */}
+        <div className="flex flex-col gap-4 mb-6 relative z-30">
+            <div className="flex justify-between items-end">
+                <div>
+                <div className="flex items-center gap-2 mb-1">
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-widest ${theme.badge}`}>
+                        {isLeadership ? 'Leadership' : 'Service'} Mode
+                    </span>
                 </div>
-            )}
-        </div>
+                <h1 className={`text-2xl font-black ${theme.text} leading-none`}>
+                    {activeTab === 'assessment' ? 'Habit Sorting' : 'My Daily Focus'}
+                </h1>
+                </div>
+                {activeTab === 'journal' && totalCount > 0 && (
+                    <div className="bg-orange-50 text-orange-600 px-3 py-1.5 rounded-xl font-bold text-sm flex items-center gap-1.5 border border-orange-100 shadow-sm">
+                        <Zap size={16} className="fill-orange-600" />
+                        <span>{completedCount}/{totalCount}</span>
+                    </div>
+                )}
+            </div>
 
-        {/* Sub-Navigation */}
-        <div className="flex bg-white p-1 rounded-xl shadow-sm border border-slate-100 w-fit">
-            <button
-                onClick={() => setActiveTab('journal')}
-                disabled={!hasCompletedAssessment}
-                className={`
-                    flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all
-                    ${activeTab === 'journal' 
-                        ? `${theme.primary} text-white shadow-md` 
-                        : !hasCompletedAssessment 
-                            ? 'text-slate-300 cursor-not-allowed' 
+            {/* Sub-Navigation */}
+            <div className="flex bg-white p-1 rounded-xl shadow-sm border border-slate-100 w-fit">
+                <button
+                    onClick={() => setActiveTab('journal')}
+                    disabled={!hasCompletedAssessment}
+                    className={`
+                        flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all
+                        ${activeTab === 'journal' 
+                            ? `${theme.primary} text-white shadow-md` 
+                            : !hasCompletedAssessment 
+                                ? 'text-slate-300 cursor-not-allowed' 
+                                : 'text-slate-500 hover:bg-slate-50'
+                        }
+                    `}
+                >
+                    <Layout size={14} />
+                    <span>My Habits</span>
+                </button>
+                <button
+                    onClick={() => setActiveTab('assessment')}
+                    className={`
+                        flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all
+                        ${activeTab === 'assessment' 
+                            ? `${theme.primary} text-white shadow-md` 
                             : 'text-slate-500 hover:bg-slate-50'
-                    }
-                `}
-            >
-                <Layout size={14} />
-                <span>My Habits</span>
-            </button>
-            <button
-                onClick={() => setActiveTab('assessment')}
-                className={`
-                    flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all
-                    ${activeTab === 'assessment' 
-                        ? `${theme.primary} text-white shadow-md` 
-                        : 'text-slate-500 hover:bg-slate-50'
-                    }
-                `}
-            >
-                <Layers size={14} />
-                <span>Assessment</span>
-            </button>
+                        }
+                    `}
+                >
+                    <Layers size={14} />
+                    <span>Assessment</span>
+                </button>
+            </div>
         </div>
-      </div>
 
-      <AnimatePresence mode="wait">
-        {activeTab === 'assessment' ? (
-             <MotionDiv
-                key={`assessment-${appMode}`}
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-             >
-                 {hasCompletedAssessment && !showRetakeWarning ? (
-                     <div className="text-center py-12 bg-white rounded-3xl shadow-sm border border-slate-100">
-                         <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                             <CheckCircle2 size={40} />
-                         </div>
-                         <h3 className={`text-xl font-bold ${theme.text} mb-2`}>Assessment Complete</h3>
-                         <p className="text-slate-500 text-sm mb-8 max-w-xs mx-auto">
-                             You have selected {currentHabits.length} habits to focus on. 
-                         </p>
-                         <div className="flex flex-col gap-3 max-w-xs mx-auto">
-                            <button 
-                                onClick={() => setActiveTab('journal')}
-                                className={`w-full py-3 ${theme.primary} text-white rounded-xl font-bold text-sm shadow-lg ${theme.primaryHover}`}
-                            >
-                                Go to Daily Focus
-                            </button>
-                            <button 
-                                onClick={handleRetakeAssessment}
-                                className="w-full py-3 bg-white text-slate-500 border border-slate-200 rounded-xl font-bold text-sm hover:text-red-500 hover:border-red-200"
-                            >
-                                Retake Assessment
-                            </button>
-                         </div>
-                     </div>
-                 ) : (
-                    <div>
-                        <CardSorter 
-                            cards={sortingDeck} 
-                            onComplete={handleAssessmentComplete} 
-                        />
-                    </div>
-                 )}
-             </MotionDiv>
-        ) : (
-        <MotionDiv
-            key={`journal-${appMode}`}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-        >
-            {totalCount > 0 && (
-                <div className="mb-8">
-                    <div className="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
-                        <span>Daily Progress</span>
-                        <span>{Math.round(progress)}%</span>
-                    </div>
-                    <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                        <MotionDiv 
-                            className={`h-full bg-gradient-to-r ${theme.progressGradient}`}
-                            initial={{ width: 0 }}
-                            animate={{ width: `${progress}%` }}
-                            transition={{ duration: 1, ease: "easeOut" }}
-                        />
-                    </div>
-                </div>
-            )}
-
-            {currentHabits.length > 0 ? (
-                <div className="space-y-4">
-                    <AnimatePresence mode="popLayout">
-                        {currentHabits.map((habit, index) => (
-                            <MotionDiv
-                                key={habit.id}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.1 }}
-                            >
-                                <ActiveHabitCard 
-                                    habit={habit} 
-                                    onLog={() => handleHabitClick(habit)}
-                                />
-                            </MotionDiv>
-                        ))}
-                    </AnimatePresence>
-
-                    {completedCount === totalCount && totalCount > 0 && (
-                        <MotionDiv 
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            className="bg-green-50 border border-green-100 rounded-2xl p-6 text-center mt-6"
-                        >
-                            <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <CheckCircle2 size={32} />
+        <AnimatePresence mode="wait">
+            {activeTab === 'assessment' ? (
+                <MotionDiv
+                    key={`assessment-${appMode}`}
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                >
+                    {hasCompletedAssessment && !showRetakeWarning ? (
+                        <div className="text-center py-12 bg-white rounded-3xl shadow-sm border border-slate-100">
+                            <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <CheckCircle2 size={40} />
                             </div>
-                            <h3 className="text-lg font-bold text-green-800">All Done for Today!</h3>
-                            <p className="text-green-700/80 text-sm">Great job building your streak. Come back tomorrow.</p>
-                        </MotionDiv>
+                            <h3 className={`text-xl font-bold ${theme.text} mb-2`}>Assessment Complete</h3>
+                            <p className="text-slate-500 text-sm mb-8 max-w-xs mx-auto">
+                                You have selected {currentHabits.length} habits to focus on. 
+                            </p>
+                            <div className="flex flex-col gap-3 max-w-xs mx-auto">
+                                <button 
+                                    onClick={() => setActiveTab('journal')}
+                                    className={`w-full py-3 ${theme.primary} text-white rounded-xl font-bold text-sm shadow-lg ${theme.primaryHover}`}
+                                >
+                                    Go to Daily Focus
+                                </button>
+                                <button 
+                                    onClick={handleRetakeAssessment}
+                                    className="w-full py-3 bg-white text-slate-500 border border-slate-200 rounded-xl font-bold text-sm hover:text-red-500 hover:border-red-200"
+                                >
+                                    Retake Assessment
+                                </button>
+                            </div>
+                        </div>
+                    ) : (
+                        <div>
+                            <CardSorter 
+                                cards={sortingDeck} 
+                                onComplete={handleAssessmentComplete} 
+                            />
+                        </div>
                     )}
-                </div>
+                </MotionDiv>
             ) : (
-                <div className="text-center py-12 px-4 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
-                    <div className="w-16 h-16 bg-slate-200 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
-                        <Layers size={32} />
+            <MotionDiv
+                key={`journal-${appMode}`}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+            >
+                {totalCount > 0 && (
+                    <div className="mb-8">
+                        <div className="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
+                            <span>Daily Progress</span>
+                            <span>{Math.round(progress)}%</span>
+                        </div>
+                        <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
+                            <MotionDiv 
+                                className={`h-full bg-gradient-to-r ${theme.progressGradient}`}
+                                initial={{ width: 0 }}
+                                animate={{ width: `${progress}%` }}
+                                transition={{ duration: 1, ease: "easeOut" }}
+                            />
+                        </div>
                     </div>
-                    <h3 className="text-lg font-bold text-slate-700 mb-2">No Active Habits</h3>
-                    <p className="text-slate-500 text-sm mb-6 max-w-xs mx-auto">
-                        Your habit list is currently empty. Complete the assessment to select your focus areas.
-                    </p>
-                    <button 
-                        onClick={() => {
-                            onUpdateAssessmentStatus(false);
-                            setActiveTab('assessment');
-                        }}
-                        className={`px-6 py-3 ${theme.primary} text-white rounded-xl font-bold text-sm shadow-md hover:opacity-90 flex items-center gap-2 mx-auto`}
-                    >
-                        <PlusCircle size={16} />
-                        Start Assessment
-                    </button>
-                </div>
+                )}
+
+                {currentHabits.length > 0 ? (
+                    <div className="space-y-4">
+                        <AnimatePresence mode="popLayout">
+                            {currentHabits.map((habit, index) => (
+                                <MotionDiv
+                                    key={habit.id}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: index * 0.1 }}
+                                >
+                                    <ActiveHabitCard 
+                                        habit={habit} 
+                                        onLog={() => handleHabitClick(habit)}
+                                    />
+                                </MotionDiv>
+                            ))}
+                        </AnimatePresence>
+
+                        {completedCount === totalCount && totalCount > 0 && (
+                            <MotionDiv 
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                className="bg-green-50 border border-green-100 rounded-2xl p-6 text-center mt-6"
+                            >
+                                <div className="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <CheckCircle2 size={32} />
+                                </div>
+                                <h3 className="text-lg font-bold text-green-800">All Done for Today!</h3>
+                                <p className="text-green-700/80 text-sm">Great job building your streak. Come back tomorrow.</p>
+                            </MotionDiv>
+                        )}
+                    </div>
+                ) : (
+                    <div className="text-center py-12 px-4 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
+                        <div className="w-16 h-16 bg-slate-200 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
+                            <Layers size={32} />
+                        </div>
+                        <h3 className="text-lg font-bold text-slate-700 mb-2">No Active Habits</h3>
+                        <p className="text-slate-500 text-sm mb-6 max-w-xs mx-auto">
+                            Your habit list is currently empty. Complete the assessment to select your focus areas.
+                        </p>
+                        <button 
+                            onClick={() => {
+                                onUpdateAssessmentStatus(false);
+                                setActiveTab('assessment');
+                            }}
+                            className={`px-6 py-3 ${theme.primary} text-white rounded-xl font-bold text-sm shadow-md hover:opacity-90 flex items-center gap-2 mx-auto`}
+                        >
+                            <PlusCircle size={16} />
+                            Start Assessment
+                        </button>
+                    </div>
+                )}
+            </MotionDiv>
             )}
-        </MotionDiv>
-        )}
-      </AnimatePresence>
+        </AnimatePresence>
 
       <AnimatePresence>
           {showRetakeWarning && (

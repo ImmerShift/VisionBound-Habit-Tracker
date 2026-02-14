@@ -92,11 +92,16 @@ const AppLayout: React.FC<AppLayoutProps> = ({
             </h1>
         </header>
 
-        {/* Scrollable Container - REMOVED lg:p-8 to fix sticky header overlap */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-0 relative scroll-smooth">
-            <div className="max-w-7xl mx-auto w-full">
+        {/* Scrollable Container - Smart Padding Logic */}
+        <main 
+          className={`
+            flex-1 overflow-y-auto overflow-x-hidden relative scroll-smooth
+            ${currentTab === 'deck' ? 'p-0' : 'px-4 py-6 lg:p-10'} 
+          `}
+        >
+            <div className={`mx-auto w-full ${currentTab === 'deck' ? 'max-w-7xl' : 'max-w-6xl'}`}>
                {children}
-               {/* Spacer for bottom scroll to ensure content clears mobile nav */}
+               {/* Spacer for bottom scroll */}
                <div className="h-28 lg:h-20" /> 
             </div>
         </main>

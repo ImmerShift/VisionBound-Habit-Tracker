@@ -7,6 +7,7 @@ import ProfileView from './ProfileView';
 import ManagerDashboard from './components/ManagerDashboard';
 import RewardsShopView from './components/RewardsShopView';
 import VisionBoundStoreView from './components/VisionBoundStoreView';
+import SuperAdminDashboard from './components/SuperAdminDashboard';
 import AuthView from './components/AuthView';
 import AppLayout from './components/AppLayout';
 import StreakCelebration from './components/StreakCelebration';
@@ -14,6 +15,7 @@ import CardLibraryView from './components/CardLibraryView';
 import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPostData } from './types';
 import { calculateStreakUpdate, getMilestoneMessage } from './helpers/StreakLogic';
 import { HabitProvider, useHabitContext } from './contexts/HabitContext';
+import { UNIVERSAL_CARDS as INITIAL_CARDS } from './data/cards';
 
 const MotionDiv = motion.div as any;
 
@@ -118,6 +120,15 @@ const AppContent: React.FC = () => {
   // Use Context hooks
   const { journalLogs, addJournalLog, serviceHabits, leadershipHabits } = useHabitContext();
 
+  // Lifted State for CMS
+  const [cards, setCards] = useState<CardData[]>(INITIAL_CARDS);
+  const [rewardsInventory, setRewardsInventory] = useState<Reward[]>([
+    { id: 1, title: 'Free Coffee', cost: 500, type: 'real', icon: 'coffee' },
+    { id: 2, title: 'Golden Theme', cost: 1000, type: 'digital', icon: 'crown' },
+    { id: 3, title: 'VIP Parking Spot', cost: 5000, type: 'real', icon: 'car' },
+    { id: 4, title: 'Extra Day Off', cost: 10000, type: 'real', icon: 'clock' }
+  ]);
+
   // Local State for specific views (Assessment, User settings)
   const [serviceAssessmentDone, setServiceAssessmentDone] = useState(false);
   const [leadershipAssessmentDone, setLeadershipAssessmentDone] = useState(false);
@@ -153,37 +164,53 @@ const AppContent: React.FC = () => {
     companyName: 'Merusaka',
     adminEmails: ['hr.manager@merusaka.com']
   });
-  const [rewardsInventory, setRewardsInventory] = useState<Reward[]>([
-    { id: 1, title: 'Free Coffee', cost: 500, type: 'real', icon: 'coffee' },
-    { id: 2, title: 'Golden Theme', cost: 1000, type: 'digital', icon: 'crown' },
-    { id: 3, title: 'VIP Parking Spot', cost: 5000, type: 'real', icon: 'car' },
-    { id: 4, title: 'Extra Day Off', cost: 10000, type: 'real', icon: 'clock' }
-  ]);
 
-  const user = { name: 'Enos Jonathan', role: 'manager' };
+  // DYNAMIC USER STATE
+  const [user, setUser] = useState({ name: 'Enos Jonathan', role: 'manager' });
 
   useEffect(() => {
     const storedAuth = localStorage.getItem('visionbound_auth');
-    if (storedAuth) setIsAuthenticated(true);
+    const storedRole = localStorage.getItem('visionbound_role');
     const storedAvatar = localStorage.getItem('visionbound_avatar');
-    if (storedAvatar) setAvatarImage(storedAvatar);
     const storedFocusArea = localStorage.getItem('visionbound_focus_area');
+
+    if (storedAuth) setIsAuthenticated(true);
+    if (storedRole) setUser(prev => ({ ...prev, role: storedRole }));
+    if (storedAvatar) setAvatarImage(storedAvatar);
     if (storedFocusArea) setFocusArea(storedFocusArea);
   }, []);
+
+  // Security Redirect: Protect Superadmin Route
+  useEffect(() => {
+    if (currentTab === 'superadmin' && user.role !== 'superadmin') {
+      setCurrentTab('focus');
+    }
+  }, [currentTab, user.role]);
 
   const handleUpdateAvatar = (newAvatar: string) => {
       setAvatarImage(newAvatar);
       localStorage.setItem('visionbound_avatar', newAvatar);
   };
 
-  const handleLogin = () => {
+  const handleLogin = (name: string, role: string) => {
     localStorage.setItem('visionbound_auth', 'true');
+    localStorage.setItem('visionbound_role', role);
+    setUser({ name, role });
     setIsAuthenticated(true);
+    
+    // Auto-route based on role
+    if (role === 'superadmin') {
+        setCurrentTab('superadmin');
+    } else {
+        setCurrentTab('focus');
+    }
   };
 
   const handleLogout = () => {
     localStorage.removeItem('visionbound_auth');
+    localStorage.removeItem('visionbound_role');
     setIsAuthenticated(false);
+    setUser({ name: 'User', role: 'guest' }); // Reset
   };
 
   const handleRedeemReward = (amount: number) => {
@@ -263,6 +290,7 @@ const AppContent: React.FC = () => {
   const getHeaderTitle = () => {
     switch (currentTab) {
       case 'manager': return 'Command Center';
+      case 'superadmin': return 'System Admin';
       case 'rewards': return 'Employee Rewards';
       case 'store': return 'VisionBound Store';
       case 'focus': return appMode === 'leadership' ? 'Leadership Focus' : 'Daily Focus';
@@ -274,7 +302,18 @@ const AppContent: React.FC = () => {
   };
 
   const renderContent = () => {
+    // Role-based protection check within render
+    if (currentTab === 'superadmin' && user.role !== 'superadmin') {
+        return null; // Will redirect via useEffect
+    }
+
     switch (currentTab) {
+      case 'superadmin': return (
+        <SuperAdminDashboard 
+            cards={cards}
+            onUpdateCards={setCards}
+        />
+      );
       case 'manager': return (
         <ManagerDashboard 
             rewardsInventory={rewardsInventory}
@@ -282,9 +321,6 @@ const AppContent: React.FC = () => {
             shopConfig={shopConfig}
             onUpdateShopConfig={setShopConfig}
             logs={journalLogs}
-            // onUpdateLogs - Managed via Context/State but ManagerDashboard expects prop. 
-            // For now, we can pass a dummy or refactor ManagerDashboard to use context too.
-            // Keeping props for backward compatibility within this refactor scope.
             onUpdateLogs={() => {}} 
             onShareLog={handleShareLogToFeed}
         />
@@ -333,6 +369,7 @@ const AppContent: React.FC = () => {
         <CardLibraryView 
             appMode={appMode}
             activeHabits={appMode === 'service' ? serviceHabits : leadershipHabits}
+            cards={cards}
         />
       );
       default: return null;

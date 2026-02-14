@@ -16,7 +16,7 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ currentTab, onTabChange, user, shopConfig, onLogout, appMode, onModeToggle, avatarImage }) => {
-  const isManager = user?.role === 'manager' || user?.role === 'admin';
+  const isManager = user?.role === 'manager' || user?.role === 'admin' || user?.role === 'superadmin';
   const isLeadership = appMode === 'leadership';
   
   // Theme Configuration
@@ -101,6 +101,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentTab, onTabChange, user, shopCo
 
         {/* Footer / User Profile & Mode Switch */}
         <div className={`px-6 py-6 border-t transition-colors duration-300 ${theme.footer} ${theme.footerBorder}`}>
+            
             {/* Mode Switcher */}
             {onModeToggle && (
                 <button 

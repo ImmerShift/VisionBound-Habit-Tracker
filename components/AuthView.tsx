@@ -1,26 +1,64 @@
-import React, { useState } from 'react';
+
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Lock, Loader2, ArrowRight } from 'lucide-react';
+import { Mail, Lock, Loader2, ArrowRight, ShieldAlert, Key } from 'lucide-react';
 import { LighthouseIcon } from './LighthouseIcon';
 
 const MotionDiv = motion.div as any;
 
 interface AuthViewProps {
-  onLogin: () => void;
+  onLogin: (name: string, role: string) => void;
 }
 
 const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
+  // Portal State
+  const [isAdminPortal, setIsAdminPortal] = useState(false);
+  const [adminId, setAdminId] = useState('');
+  const [adminKey, setAdminKey] = useState('');
+  const [attempts, setAttempts] = useState(0);
+
+  // Standard Login State
   const [isLogin, setIsLogin] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('portal') === 'sys_admin_secure') {
+      setIsAdminPortal(true);
+    }
+  }, []);
+
+  const handleAdminLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    // Simulate Server Check
+    setTimeout(() => {
+      if (adminId === 'admin' && adminKey === 'vision2026') {
+        onLogin('Enos Jonathan', 'superadmin');
+      } else {
+        setIsLoading(false);
+        const newAttempts = attempts + 1;
+        setAttempts(newAttempts);
+        alert('Access Denied: Invalid System Credentials');
+        
+        // Security Kick-out: Force redirect to clear query params
+        if (newAttempts >= 3) {
+          window.location.href = window.location.origin + window.location.pathname; 
+        }
+      }
+    }, 1500);
+  };
+
+  const handleStandardLogin = (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     
     // Simulate API delay
     setTimeout(() => {
       setIsLoading(false);
-      onLogin();
+      // CONSTRAINT: Standard login always defaults to manager, never superadmin
+      onLogin('Enos Jonathan', 'manager');
     }, 1500);
   };
 
@@ -45,6 +83,91 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
     </svg>
   );
 
+  // --- HIDDEN ADMIN PORTAL ---
+  if (isAdminPortal) {
+    return (
+      <div className="h-full flex flex-col items-center justify-center px-8 bg-slate-900 text-slate-200 font-sans">
+        <MotionDiv
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-full max-w-sm"
+        >
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-red-900/20 border border-red-900/50 rounded-2xl flex items-center justify-center mx-auto mb-6">
+               <ShieldAlert size={32} className="text-red-500" />
+            </div>
+            <h1 className="text-xl font-bold text-white uppercase tracking-widest mb-2">
+              Platform Administration
+            </h1>
+            <p className="text-slate-500 text-xs font-mono">
+              Secure System Access Only
+            </p>
+          </div>
+
+          <form onSubmit={handleAdminLogin} className="space-y-6">
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Admin ID</label>
+              <div className="relative">
+                <input 
+                  type="text" 
+                  value={adminId}
+                  onChange={(e) => setAdminId(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 text-white text-sm rounded-xl focus:ring-2 focus:ring-red-900 focus:border-red-900 block p-4 pl-11 outline-none transition-all font-mono tracking-wider"
+                  autoFocus
+                  placeholder="SYS-ID"
+                />
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <ShieldAlert className="h-4 w-4 text-slate-500" />
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Secure Key</label>
+              <div className="relative">
+                <input 
+                  type="password" 
+                  value={adminKey}
+                  onChange={(e) => setAdminKey(e.target.value)}
+                  className="w-full bg-slate-950 border border-slate-800 text-white text-sm rounded-xl focus:ring-2 focus:ring-red-900 focus:border-red-900 block p-4 pl-11 outline-none transition-all font-mono"
+                  placeholder="••••••••"
+                />
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <Key className="h-4 w-4 text-slate-500" />
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="w-full text-white bg-red-900 hover:bg-red-800 font-bold rounded-xl text-sm px-5 py-4 text-center flex items-center justify-center gap-2 transition-all mt-8 shadow-lg shadow-red-900/20 border border-red-800"
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="animate-spin" size={18} />
+                  <span>Verifying Credentials...</span>
+                </>
+              ) : (
+                <>
+                   <span>Authenticate</span>
+                   <ArrowRight size={18} />
+                </>
+              )}
+            </button>
+          </form>
+          
+          <div className="mt-12 text-center opacity-30 hover:opacity-100 transition-opacity">
+             <a href="/" className="text-xs text-slate-500 hover:text-white flex items-center justify-center gap-2">
+                <ArrowRight size={12} className="rotate-180" /> Return to Public Portal
+             </a>
+          </div>
+        </MotionDiv>
+      </div>
+    );
+  }
+
+  // --- STANDARD PUBLIC VIEW ---
   return (
     <div className="h-full flex flex-col items-center justify-center px-8 bg-white relative overflow-hidden">
       
@@ -75,7 +198,7 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
         <button 
           onClick={() => {
             setIsLoading(true);
-            setTimeout(onLogin, 1500);
+            setTimeout(() => onLogin('Enos Jonathan', 'manager'), 1500);
           }}
           className="w-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-3 transition-all mb-8 shadow-sm"
         >
@@ -93,7 +216,7 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
         </div>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleStandardLogin} className="space-y-4">
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Email</label>
             <div className="relative">

@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Filter, Compass, Layers, X, GraduationCap, School, Check } from 'lucide-react';
-import { CARDS as SERVICE_CARDS } from '../constants';
+import { CARDS as DEFAULT_SERVICE_CARDS } from '../constants';
 import { LEADERSHIP_CARDS } from '../data/leadershipCards';
 import { CardData, AppMode, ActiveHabit } from '../types';
 import HotTipCard from './HotTipCard';
@@ -10,6 +10,7 @@ import HotTipCard from './HotTipCard';
 interface CardLibraryViewProps {
   appMode?: AppMode;
   activeHabits?: ActiveHabit[];
+  cards?: CardData[]; // Updated Prop
 }
 
 // Filters configuration
@@ -50,7 +51,11 @@ const LibraryCardWrapper = ({ card, isApplied, isMastered }: { card: CardData, i
   );
 };
 
-const CardLibraryView: React.FC<CardLibraryViewProps> = ({ appMode = 'service', activeHabits = [] }) => {
+const CardLibraryView: React.FC<CardLibraryViewProps> = ({ 
+    appMode = 'service', 
+    activeHabits = [],
+    cards
+}) => {
   const [selectedDeck, setSelectedDeck] = useState<DeckType>(appMode as DeckType);
   const [activeFilter, setActiveFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -60,14 +65,17 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({ appMode = 'service', 
      else setSelectedDeck('service');
   }, [appMode]);
 
-  let activeDeckData = SERVICE_CARDS;
+  // Use Custom Cards if provided (from App state), otherwise fallback to constants
+  let activeDeckData = cards || DEFAULT_SERVICE_CARDS;
   let activeFilters = SERVICE_FILTERS;
 
   if (selectedDeck === 'leadership') {
       activeDeckData = LEADERSHIP_CARDS;
       activeFilters = LEADERSHIP_FILTERS;
   } else if (selectedDeck === 'teachers' || selectedDeck === 'students') {
-      activeDeckData = SERVICE_CARDS; 
+      // If we had specific datasets for these, we'd swap them here. 
+      // For now, assume 'cards' prop might contain them or fallback to default service.
+      activeDeckData = cards || DEFAULT_SERVICE_CARDS; 
       activeFilters = SERVICE_FILTERS;
   }
 
@@ -117,7 +125,7 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({ appMode = 'service', 
 
   return (
     <div className="min-h-full flex flex-col relative w-full">
-      {/* STICKY HEADER SECTION - Fixed z-index and padding sync */}
+      {/* STICKY HEADER SECTION - Updated Alignment */}
       <div className="sticky top-0 z-40 bg-slate-50 border-b border-slate-200 shadow-sm pt-8 pb-4 px-6 md:px-10">
           <div className="max-w-7xl mx-auto">
             {/* Title and Search Row */}
@@ -205,8 +213,8 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({ appMode = 'service', 
           </div>
       </div>
 
-      {/* SCROLLABLE CARDS GRID - Added pt-8 and synced px-10 to match header */}
-      <div className="pt-8 pb-24 px-6 md:px-10">
+      {/* SCROLLABLE CARDS GRID - Added max-w constraint and padding */}
+      <div className="pt-8 pb-24 px-6 md:px-10 max-w-7xl mx-auto w-full">
         {filteredCards.length > 0 ? (
             <motion.div 
                 layout

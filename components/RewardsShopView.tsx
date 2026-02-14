@@ -86,98 +86,98 @@ const RewardsShopView: React.FC<RewardsShopViewProps> = ({
 
   return (
     <div className="min-h-full pb-20">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-[#192f61] flex items-center gap-2">
-            <ShoppingBag className="text-indigo-500" />
-            Rewards Shop
-          </h1>
-          <p className="text-slate-500 text-sm">Redeem your hard-earned XP for real rewards.</p>
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <div>
+            <h1 className="text-2xl font-bold text-[#192f61] flex items-center gap-2">
+                <ShoppingBag className="text-indigo-500" />
+                Rewards Shop
+            </h1>
+            <p className="text-slate-500 text-sm">Redeem your hard-earned XP for real rewards.</p>
+            </div>
+            
+            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-2xl shadow-lg flex items-center gap-3">
+            <div className="text-right">
+                <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Your Balance</p>
+                <p className="text-2xl font-black">{xp} XP</p>
+            </div>
+            <Crown size={28} className="text-yellow-400 fill-yellow-400" />
+            </div>
         </div>
-        
-        <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-2xl shadow-lg flex items-center gap-3">
-           <div className="text-right">
-              <p className="text-[10px] font-bold uppercase tracking-wider opacity-80">Your Balance</p>
-              <p className="text-2xl font-black">{xp} XP</p>
-           </div>
-           <Crown size={28} className="text-yellow-400 fill-yellow-400" />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {inventory.map((reward) => (
+            <motion.div 
+                key={reward.id}
+                layout
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className={`bg-white rounded-2xl p-0 shadow-sm border border-slate-100 flex flex-col items-center text-center relative overflow-hidden group hover:shadow-lg transition-all ${xp < reward.cost ? 'opacity-60 grayscale' : ''}`}
+            >
+                {/* Image or Icon Area - Flexible Height */}
+                <div className="w-full h-40 bg-slate-50 relative overflow-hidden flex items-center justify-center">
+                    {reward.imageUrl ? (
+                        <img src={reward.imageUrl} alt={reward.title} className="w-full h-full object-cover" />
+                    ) : (
+                        <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-sm">
+                            {renderIcon(reward.icon)}
+                        </div>
+                    )}
+                    {reward.type === 'digital' && (
+                        <div className="absolute top-3 right-3 bg-purple-100 text-purple-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide">
+                            Digital
+                        </div>
+                    )}
+                </div>
+                
+                <div className="p-5 w-full flex-1 flex flex-col">
+                    <h3 className="font-bold text-slate-800 text-lg mb-1">{reward.title}</h3>
+                    <p className="text-xs text-slate-400 mb-4">{reward.type === 'real' ? 'Physical Item' : 'Digital Perk'}</p>
+
+                    <div className="mt-auto w-full">
+                        <button
+                        onClick={() => handleRedeem(reward)}
+                        disabled={xp < reward.cost}
+                        className={`w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
+                            xp >= reward.cost 
+                            ? 'bg-[#192f61] text-white hover:bg-[#122247] shadow-lg shadow-indigo-200' 
+                            : 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                        }`}
+                        >
+                        <span>{reward.cost} XP</span>
+                        </button>
+                    </div>
+                </div>
+            </motion.div>
+            ))}
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {inventory.map((reward) => (
-          <motion.div 
-            key={reward.id}
-            layout
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className={`bg-white rounded-2xl p-0 shadow-sm border border-slate-100 flex flex-col items-center text-center relative overflow-hidden group hover:shadow-lg transition-all ${xp < reward.cost ? 'opacity-60 grayscale' : ''}`}
-          >
-             {/* Image or Icon Area - Flexible Height */}
-             <div className="w-full h-40 bg-slate-50 relative overflow-hidden flex items-center justify-center">
-                 {reward.imageUrl ? (
-                     <img src={reward.imageUrl} alt={reward.title} className="w-full h-full object-cover" />
-                 ) : (
-                     <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center shadow-sm">
-                        {renderIcon(reward.icon)}
-                     </div>
-                 )}
-                 {reward.type === 'digital' && (
-                     <div className="absolute top-3 right-3 bg-purple-100 text-purple-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase tracking-wide">
-                         Digital
-                     </div>
-                 )}
-             </div>
-             
-             <div className="p-5 w-full flex-1 flex flex-col">
-                 <h3 className="font-bold text-slate-800 text-lg mb-1">{reward.title}</h3>
-                 <p className="text-xs text-slate-400 mb-4">{reward.type === 'real' ? 'Physical Item' : 'Digital Perk'}</p>
-
-                 <div className="mt-auto w-full">
-                    <button
-                    onClick={() => handleRedeem(reward)}
-                    disabled={xp < reward.cost}
-                    className={`w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
-                        xp >= reward.cost 
-                        ? 'bg-[#192f61] text-white hover:bg-[#122247] shadow-lg shadow-indigo-200' 
-                        : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                    }`}
-                    >
-                    <span>{reward.cost} XP</span>
-                    </button>
-                 </div>
-             </div>
-          </motion.div>
-        ))}
-      </div>
-
-      <AnimatePresence>
-        {redeemStatus === 'success' && selectedReward && (
-           <motion.div 
-             initial={{ opacity: 0, y: 50 }}
-             animate={{ opacity: 1, y: 0 }}
-             exit={{ opacity: 0, y: 50 }}
-             className="fixed bottom-8 left-0 right-0 mx-auto w-[90%] max-w-md bg-green-600 text-white p-4 rounded-2xl shadow-2xl z-50"
-           >
-              <div className="flex items-start gap-3">
-                  <div className="p-2 bg-green-500 rounded-full">
-                      <CheckCircle2 size={24} />
-                  </div>
-                  <div>
-                      <p className="font-bold text-lg mb-1">Redemption Successful!</p>
-                      <p className="text-sm opacity-90 mb-2">You redeemed <strong>{selectedReward.title}</strong>.</p>
-                      
-                      {notificationMsg && (
-                          <div className="bg-green-700/50 p-2 rounded-lg text-xs flex items-center gap-2 mt-2">
-                              <Mail size={14} />
-                              <span>{notificationMsg}</span>
-                          </div>
-                      )}
-                  </div>
-              </div>
-           </motion.div>
-        )}
-      </AnimatePresence>
+        <AnimatePresence>
+            {redeemStatus === 'success' && selectedReward && (
+            <motion.div 
+                initial={{ opacity: 0, y: 50 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 50 }}
+                className="fixed bottom-8 left-0 right-0 mx-auto w-[90%] max-w-md bg-green-600 text-white p-4 rounded-2xl shadow-2xl z-50"
+            >
+                <div className="flex items-start gap-3">
+                    <div className="p-2 bg-green-500 rounded-full">
+                        <CheckCircle2 size={24} />
+                    </div>
+                    <div>
+                        <p className="font-bold text-lg mb-1">Redemption Successful!</p>
+                        <p className="text-sm opacity-90 mb-2">You redeemed <strong>{selectedReward.title}</strong>.</p>
+                        
+                        {notificationMsg && (
+                            <div className="bg-green-700/50 p-2 rounded-lg text-xs flex items-center gap-2 mt-2">
+                                <Mail size={14} />
+                                <span>{notificationMsg}</span>
+                            </div>
+                        )}
+                    </div>
+                </div>
+            </motion.div>
+            )}
+        </AnimatePresence>
     </div>
   );
 };

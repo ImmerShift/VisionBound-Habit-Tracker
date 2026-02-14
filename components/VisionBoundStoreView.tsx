@@ -39,7 +39,7 @@ const VisionBoundStoreView: React.FC = () => {
     <div className="min-h-full pb-20">
       
       {/* --- HEADER --- */}
-      <div className="flex justify-between items-end mb-8 px-4 md:px-0">
+      <div className="flex justify-between items-end mb-8">
         <div>
            <h1 className="text-2xl font-bold text-[#192f61] flex items-center gap-2">
               <ShoppingCart className="text-indigo-500" />
@@ -52,7 +52,7 @@ const VisionBoundStoreView: React.FC = () => {
       </div>
 
       {/* --- STORE GRID --- */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-4 md:px-0">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {MATERIALS_CATALOG.map((item) => (
             <motion.div
                 layout

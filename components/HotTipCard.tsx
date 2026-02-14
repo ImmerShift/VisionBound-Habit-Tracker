@@ -48,7 +48,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
           className={`
             absolute inset-0 rounded-3xl shadow-lg overflow-hidden flex flex-col justify-between 
             select-none ${card.color} text-white backface-hidden
-            ${isCompact ? 'p-4' : 'p-6'} 
+            ${isCompact ? 'p-4' : 'p-5'} 
           `}
           style={{ backfaceVisibility: 'hidden' }}
         >
@@ -83,7 +83,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
           <div className="relative z-10 flex-1 flex flex-col justify-center">
               <h2 className={`
                 font-bold leading-tight drop-shadow-md mb-2
-                ${isCompact ? 'text-sm line-clamp-4' : 'text-xl line-clamp-4'}
+                ${isCompact ? 'text-sm line-clamp-4' : 'text-lg line-clamp-4'}
               `}>
                   {card.title}
               </h2>
@@ -126,7 +126,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
         <div 
           className={`
             absolute inset-0 rounded-3xl shadow-lg overflow-hidden text-center select-none ${card.color} text-white backface-hidden
-            ${isCompact ? 'p-4' : 'p-6'}
+            ${isCompact ? 'p-4' : 'p-5'}
           `}
           style={{ 
             backfaceVisibility: 'hidden', 

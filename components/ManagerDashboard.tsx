@@ -502,782 +502,780 @@ The Management Team`);
   };
 
   return (
-    <div className="min-h-full pb-20 px-4 md:px-0">
-        
-        {/* Header */}
-        <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
-            <div>
-                <h1 className="text-2xl font-black text-[#192f61] flex items-center gap-2">
-                    <BarChart3 className="text-indigo-500" />
-                    Command Center
-                </h1>
-                <p className="text-slate-500 text-sm">Real-time insights and management.</p>
+    <div className="min-h-full pb-20">
+            {/* Header */}
+            <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
+                <div>
+                    <h1 className="text-2xl font-black text-[#192f61] flex items-center gap-2">
+                        <BarChart3 className="text-indigo-500" />
+                        Command Center
+                    </h1>
+                    <p className="text-slate-500 text-sm">Real-time insights and management.</p>
+                </div>
+                
+                {/* Tab Navigation */}
+                <div className="flex bg-white p-1 rounded-xl shadow-sm border border-slate-200 overflow-x-auto w-full md:w-auto">
+                    {TABS.map(tab => (
+                        <button
+                            key={tab.id}
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`
+                                px-4 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                                ${activeTab === tab.id 
+                                    ? 'bg-[#192f61] text-white shadow-md' 
+                                    : 'text-slate-500 hover:bg-slate-50'
+                                }
+                            `}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
             </div>
-            
-            {/* Tab Navigation */}
-            <div className="flex bg-white p-1 rounded-xl shadow-sm border border-slate-200 overflow-x-auto w-full md:w-auto">
-                {TABS.map(tab => (
-                    <button
-                        key={tab.id}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`
-                            px-4 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap
-                            ${activeTab === tab.id 
-                                ? 'bg-[#192f61] text-white shadow-md' 
-                                : 'text-slate-500 hover:bg-slate-50'
-                            }
-                        `}
-                    >
-                        {tab.label}
-                    </button>
-                ))}
-            </div>
-        </div>
 
-        <AnimatePresence mode="wait">
-            
-            {/* OVERVIEW TAB */}
-            {activeTab === 'overview' && (
-                <MotionDiv 
-                    key="overview"
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="space-y-6"
-                >
-                    {/* KPI Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <MotionButton
-                            whileHover={{ y: -4 }}
-                            onClick={() => handleStatClick('scores')}
-                            className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-left group"
-                        >
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="p-2 bg-indigo-50 rounded-xl text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                                    <Activity size={20} />
-                                </div>
-                                <span className="text-xs font-bold text-green-500 flex items-center gap-1">
-                                    <ArrowUpRight size={12} /> +12%
-                                </span>
-                            </div>
-                            <h3 className="text-2xl font-black text-slate-800">78.4</h3>
-                            <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Avg VisionScore</p>
-                        </MotionButton>
-
-                        <MotionButton
-                            whileHover={{ y: -4 }}
-                            onClick={() => handleStatClick('habits')}
-                            className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-left group"
-                        >
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="p-2 bg-green-50 rounded-xl text-green-600 group-hover:bg-green-600 group-hover:text-white transition-colors">
-                                    <CheckCircle2 size={20} />
-                                </div>
-                                <span className="text-xs font-bold text-green-500 flex items-center gap-1">
-                                    <ArrowUpRight size={12} /> +8%
-                                </span>
-                            </div>
-                            <h3 className="text-2xl font-black text-slate-800">{logs.length}</h3>
-                            <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Habits Logged</p>
-                        </MotionButton>
-
-                        <MotionButton
-                            whileHover={{ y: -4 }}
-                            onClick={() => handleStatClick('crisis')}
-                            className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-left group"
-                        >
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="p-2 bg-rose-50 rounded-xl text-rose-600 group-hover:bg-rose-600 group-hover:text-white transition-colors">
-                                    <ShieldAlert size={20} />
-                                </div>
-                                <span className="text-xs font-bold text-rose-500">
-                                    2 Pending
-                                </span>
-                            </div>
-                            <h3 className="text-2xl font-black text-slate-800">Alerts</h3>
-                            <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Service Recoveries</p>
-                        </MotionButton>
-                    </div>
-
-                    {/* Detailed Stats Modal Overlay */}
-                    {selectedStat && (
-                        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-                            <div className="w-full max-w-2xl">
-                                {renderDetailedStats()}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Activity Graph */}
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
-                        <div className="flex justify-between items-center mb-6">
-                            <h3 className="font-bold text-slate-800">Engagement Trend</h3>
-                            <div className="flex bg-slate-50 p-1 rounded-lg">
-                                <button 
-                                    onClick={() => setGraphRange('week')} 
-                                    className={`px-3 py-1 rounded text-xs font-bold transition-all ${graphRange === 'week' ? 'bg-white shadow-sm text-[#192f61]' : 'text-slate-400'}`}
-                                >
-                                    Week
-                                </button>
-                                <button 
-                                    onClick={() => setGraphRange('month')}
-                                    className={`px-3 py-1 rounded text-xs font-bold transition-all ${graphRange === 'month' ? 'bg-white shadow-sm text-[#192f61]' : 'text-slate-400'}`}
-                                >
-                                    Month
-                                </button>
-                            </div>
-                        </div>
-                        
-                        <div className="h-40 w-full flex items-end justify-between gap-2 relative">
-                            {/* SVG Graph Line */}
-                            <svg className="absolute inset-0 w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 50">
-                                <defs>
-                                    <linearGradient id="gradient" x1="0" x2="0" y1="0" y2="1">
-                                        <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.2" />
-                                        <stop offset="100%" stopColor="#4f46e5" stopOpacity="0" />
-                                    </linearGradient>
-                                </defs>
-                                <MotionPath
-                                    d={getGraphPath(GRAPH_DATA[graphRange])}
-                                    fill="none"
-                                    stroke="#4f46e5"
-                                    strokeWidth="2"
-                                    initial={{ pathLength: 0 }}
-                                    animate={{ pathLength: 1 }}
-                                    transition={{ duration: 1.5, ease: "easeInOut" }}
-                                    vectorEffect="non-scaling-stroke"
-                                />
-                                <path 
-                                    d={`${getGraphPath(GRAPH_DATA[graphRange])} L 100,50 L 0,50 Z`} 
-                                    fill="url(#gradient)" 
-                                    stroke="none"
-                                />
-                            </svg>
-                        </div>
-                    </div>
-                </MotionDiv>
-            )}
-
-            {/* TEAM TAB */}
-            {activeTab === 'team' && (
-                <MotionDiv
-                    key="team"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden"
-                >
-                    <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                        <h3 className="font-bold text-slate-800">Team Roster</h3>
-                        <button 
-                            onClick={() => setIsAddingMember(true)}
-                            className="bg-[#192f61] text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 hover:bg-[#122247]"
-                        >
-                            <UserPlus size={14} /> Add Member
-                        </button>
-                    </div>
-                    
-                    {/* Add Member Form */}
-                    <AnimatePresence>
-                        {isAddingMember && (
-                            <MotionDiv 
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: 'auto', opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                className="bg-indigo-50 border-b border-indigo-100 overflow-hidden"
-                            >
-                                <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-3">
-                                    <input 
-                                        type="text" 
-                                        placeholder="Full Name" 
-                                        value={newMemberName}
-                                        onChange={(e) => setNewMemberName(e.target.value)}
-                                        className="px-3 py-2 rounded-lg border border-indigo-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#192f61]"
-                                    />
-                                    <input 
-                                        type="email" 
-                                        placeholder="Email Address" 
-                                        value={newMemberEmail}
-                                        onChange={(e) => setNewMemberEmail(e.target.value)}
-                                        className="px-3 py-2 rounded-lg border border-indigo-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#192f61]"
-                                    />
-                                    <div className="flex gap-2">
-                                        <button 
-                                            onClick={handleAddMember}
-                                            className="bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-bold flex-1"
-                                        >
-                                            Save
-                                        </button>
-                                        <button 
-                                            onClick={() => setIsAddingMember(false)}
-                                            className="bg-white text-slate-600 border border-slate-200 px-4 py-2 rounded-lg text-xs font-bold"
-                                        >
-                                            Cancel
-                                        </button>
-                                    </div>
-                                </div>
-                            </MotionDiv>
-                        )}
-                    </AnimatePresence>
-
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="bg-white text-slate-500 font-bold uppercase text-[10px] border-b border-slate-100">
-                                <tr>
-                                    <th className="px-6 py-4">Employee</th>
-                                    <th className="px-6 py-4">Role</th>
-                                    <th className="px-6 py-4">Status</th>
-                                    <th className="px-6 py-4">VisionScore</th>
-                                    <th className="px-6 py-4 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-50">
-                                {team.map(member => (
-                                    <tr key={member.id} className="hover:bg-slate-50/50 transition-colors group">
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-600">
-                                                    {member.avatar}
-                                                </div>
-                                                <div>
-                                                    <div className="font-bold text-slate-700">{member.name}</div>
-                                                    <div className="text-xs text-slate-400">{member.email}</div>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 text-slate-600">{member.role}</td>
-                                        <td className="px-6 py-4">
-                                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${member.status === 'active' ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-500'}`}>
-                                                <span className={`w-1.5 h-1.5 rounded-full ${member.status === 'active' ? 'bg-green-500 animate-pulse' : 'bg-slate-400'}`} />
-                                                {member.status}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-2">
-                                                <div className="w-full max-w-[60px] h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                                    <div className="h-full bg-[#192f61]" style={{ width: `${member.visionScore}%` }} />
-                                                </div>
-                                                <span className="text-xs font-bold text-[#192f61]">{member.visionScore}</span>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <button 
-                                                onClick={() => handleRemoveMember(member.id)}
-                                                className="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
-                                            >
-                                                <Trash2 size={16} />
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </MotionDiv>
-            )}
-
-            {/* LOGS TAB */}
-            {activeTab === 'logs' && (
-                <MotionDiv
-                    key="logs"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="space-y-4"
-                >
-                    {/* Search & Filter */}
-                    <div className="flex gap-2 mb-4">
-                        <div className="relative flex-1">
-                            <input 
-                                type="text" 
-                                placeholder="Search logs by name or habit..." 
-                                value={logSearch}
-                                onChange={(e) => setLogSearch(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-[#192f61] focus:outline-none"
-                            />
-                            <Search size={16} className="absolute left-3 top-3 text-slate-400" />
-                        </div>
-                    </div>
-
-                    <div className="space-y-3">
-                        {filteredLogs.map(log => (
-                            <div key={log.id} className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
-                                <div className="flex justify-between items-start mb-3">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600">
-                                            {log.userAvatar}
-                                        </div>
-                                        <div>
-                                            <h4 className="font-bold text-sm text-slate-800">{log.userName}</h4>
-                                            <p className="text-[10px] text-slate-500">{new Date(log.timestamp).toLocaleString()} • {log.userRole}</p>
-                                        </div>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <span className={`text-[10px] font-bold px-2 py-1 rounded-full bg-slate-100 text-slate-500 uppercase tracking-wide`}>
-                                            {log.status}
-                                        </span>
-                                        {/* Status Toggle */}
-                                        {log.status === 'pending' && (
-                                            <button 
-                                                onClick={() => markLogReviewed(log.id)}
-                                                className="text-green-600 hover:bg-green-50 p-1.5 rounded-full transition-colors"
-                                                title="Mark Reviewed"
-                                            >
-                                                <CheckCircle2 size={18} />
-                                            </button>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className="pl-13 ml-13 mb-4">
-                                    <div className="flex items-center gap-2 mb-2">
-                                        <span className="text-xs font-bold text-[#192f61] bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
-                                            {log.cardCategory}
-                                        </span>
-                                        <span className="text-xs font-semibold text-slate-700">{log.cardTitle}</span>
-                                    </div>
-                                    <p className="text-sm text-slate-600 bg-slate-50 p-3 rounded-lg italic border-l-4 border-indigo-200">
-                                        "{log.entryText}"
-                                    </p>
-                                </div>
-
-                                {/* Manager Actions */}
-                                <div className="flex items-center gap-4 pt-3 border-t border-slate-100">
-                                    <button 
-                                        onClick={() => toggleLikeLog(log.id)}
-                                        className={`flex items-center gap-1.5 text-xs font-bold transition-colors ${log.isLiked ? 'text-rose-500' : 'text-slate-400 hover:text-rose-500'}`}
-                                    >
-                                        <Heart size={14} className={log.isLiked ? 'fill-rose-500' : ''} />
-                                        Like
-                                    </button>
-                                    
-                                    <button 
-                                        onClick={() => setCommentingLogId(commentingLogId === log.id ? null : log.id)}
-                                        className="flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-indigo-600 transition-colors"
-                                    >
-                                        <MessageCircle size={14} />
-                                        Comment
-                                    </button>
-
-                                    <button 
-                                        onClick={() => handleShareToTribe(log)}
-                                        disabled={log.isSharedToFeed}
-                                        className={`flex items-center gap-1.5 text-xs font-bold transition-colors ${log.isSharedToFeed ? 'text-green-600 cursor-default' : 'text-slate-400 hover:text-indigo-600'}`}
-                                    >
-                                        {log.isSharedToFeed ? <Check size={14} /> : <Share2 size={14} />}
-                                        {log.isSharedToFeed ? 'Shared' : 'Share to Tribe'}
-                                    </button>
-                                </div>
-
-                                {/* Comments Section */}
-                                {(commentingLogId === log.id || (log.managerComments && log.managerComments.length > 0)) && (
-                                    <div className="mt-3 bg-slate-50 p-3 rounded-xl animate-in fade-in slide-in-from-top-2">
-                                        {log.managerComments && log.managerComments.length > 0 && (
-                                            <div className="space-y-2 mb-3">
-                                                {log.managerComments.map((comment, idx) => (
-                                                    <div key={idx} className="flex gap-2 items-start group">
-                                                        <div className="w-1 bg-[#192f61] h-full rounded-full self-stretch" />
-                                                        <div className="flex-1">
-                                                            {editingComment?.logId === log.id && editingComment.index === idx ? (
-                                                                <div className="flex gap-2">
-                                                                    <input 
-                                                                        type="text" 
-                                                                        value={editingComment.text}
-                                                                        onChange={(e) => setEditingComment({...editingComment, text: e.target.value})}
-                                                                        className="flex-1 text-xs p-1 border rounded"
-                                                                    />
-                                                                    <button onClick={handleSaveEditedComment} className="text-green-600"><Check size={12}/></button>
-                                                                </div>
-                                                            ) : (
-                                                                <p className="text-xs text-slate-600 font-medium">{comment}</p>
-                                                            )}
-                                                        </div>
-                                                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                            <button onClick={() => handleEditComment(log.id, idx, comment)} className="text-slate-400 hover:text-blue-500"><Pencil size={10} /></button>
-                                                            <button onClick={() => handleDeleteComment(log.id, idx)} className="text-slate-400 hover:text-red-500"><X size={10} /></button>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                        
-                                        {commentingLogId === log.id && (
-                                            <div className="flex gap-2">
-                                                <input 
-                                                    type="text" 
-                                                    placeholder="Write feedback..." 
-                                                    value={commentText}
-                                                    onChange={(e) => setCommentText(e.target.value)}
-                                                    className="flex-1 text-xs px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-[#192f61]"
-                                                    autoFocus
-                                                />
-                                                <button 
-                                                    onClick={() => handleAddComment(log.id)}
-                                                    className="bg-[#192f61] text-white p-2 rounded-lg hover:bg-[#122247]"
-                                                >
-                                                    <Send size={14} />
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                </MotionDiv>
-            )}
-
-            {/* REWARDS TAB */}
-            {activeTab === 'rewards' && (
-                <MotionDiv
-                    key="rewards"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="space-y-6"
-                >
-                    {/* Config Section */}
-                    <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
-                        <div className="flex justify-between items-start mb-4">
-                            <div>
-                                <h3 className="font-bold text-slate-800 text-sm">Shop Configuration</h3>
-                                <p className="text-xs text-slate-500">Manage notification emails for redemption requests.</p>
-                            </div>
-                            <button 
-                                onClick={() => setIsEditingEmails(!isEditingEmails)}
-                                className="text-indigo-600 text-xs font-bold hover:underline"
-                            >
-                                {isEditingEmails ? 'Done' : 'Edit Emails'}
-                            </button>
-                        </div>
-                        
-                        <div className="flex flex-wrap gap-2 mb-3">
-                            {configuredEmails.map(email => (
-                                <div key={email} className="flex items-center gap-1 bg-indigo-50 text-indigo-700 px-2 py-1 rounded text-xs font-bold border border-indigo-100">
-                                    <Mail size={12} />
-                                    {email}
-                                    {isEditingEmails && (
-                                        <button onClick={() => handleRemoveAdminEmail(email)} className="hover:text-indigo-900"><X size={12}/></button>
-                                    )}
-                                </div>
-                            ))}
-                            {configuredEmails.length === 0 && (
-                                <span className="text-xs text-slate-400 italic">No admin emails configured.</span>
-                            )}
-                        </div>
-
-                        {isEditingEmails && (
-                            <div className="flex gap-2">
-                                <input 
-                                    type="email" 
-                                    placeholder="Add admin email..." 
-                                    value={emailInput}
-                                    onChange={(e) => setEmailInput(e.target.value)}
-                                    onKeyDown={(e) => e.key === 'Enter' && handleAddAdminEmail()}
-                                    className="flex-1 text-sm px-3 py-2 rounded-lg border border-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
-                                />
-                                <button 
-                                    onClick={(e) => handleAddAdminEmail(e)}
-                                    className="bg-indigo-600 text-white px-3 py-2 rounded-lg text-xs font-bold"
-                                >
-                                    Add
-                                </button>
-                                <button 
-                                    onClick={handleSaveConfig}
-                                    className="bg-green-600 text-white px-3 py-2 rounded-lg text-xs font-bold ml-auto flex items-center gap-1"
-                                >
-                                    {saveStatus === 'saved' ? <Check size={14}/> : 'Save'}
-                                </button>
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="flex bg-slate-100 p-1 rounded-lg w-fit mb-4">
-                        <button 
-                            onClick={() => setRewardSubTab('inventory')}
-                            className={`px-4 py-2 rounded-md text-xs font-bold transition-all ${rewardSubTab === 'inventory' ? 'bg-white shadow-sm text-[#192f61]' : 'text-slate-500'}`}
-                        >
-                            Inventory
-                        </button>
-                        <button 
-                            onClick={() => setRewardSubTab('requests')}
-                            className={`px-4 py-2 rounded-md text-xs font-bold transition-all ${rewardSubTab === 'requests' ? 'bg-white shadow-sm text-[#192f61]' : 'text-slate-500'} flex items-center gap-2`}
-                        >
-                            Requests
-                            {redemptionRequests.filter(r => r.status === 'pending').length > 0 && (
-                                <span className="bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full">
-                                    {redemptionRequests.filter(r => r.status === 'pending').length}
-                                </span>
-                            )}
-                        </button>
-                    </div>
-
-                    {rewardSubTab === 'inventory' ? (
-                        <div>
-                            <div className="flex justify-between items-center mb-4">
-                                <h3 className="font-bold text-slate-700">Active Rewards</h3>
-                                <button 
-                                    onClick={() => setIsAddingReward(true)}
-                                    className="bg-[#192f61] text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 hover:bg-[#122247]"
-                                >
-                                    <PlusCircle size={14} /> Add Item
-                                </button>
-                            </div>
-
-                            {/* Add Item Form */}
-                            <AnimatePresence>
-                                {isAddingReward && (
-                                    <MotionDiv 
-                                        initial={{ height: 0, opacity: 0 }}
-                                        animate={{ height: 'auto', opacity: 1 }}
-                                        exit={{ height: 0, opacity: 0 }}
-                                        className="bg-white border border-indigo-100 rounded-xl p-4 mb-6 shadow-sm overflow-hidden"
-                                    >
-                                        <h4 className="font-bold text-sm text-[#192f61] mb-3">New Reward Item</h4>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                                            <input 
-                                                type="text" 
-                                                placeholder="Item Title (e.g. Free Lunch)"
-                                                value={newReward.title}
-                                                onChange={(e) => setNewReward({...newReward, title: e.target.value})}
-                                                className="px-3 py-2 rounded-lg border border-slate-200 text-sm w-full"
-                                            />
-                                            <div className="relative">
-                                                <input 
-                                                    type="number" 
-                                                    placeholder="Cost (XP)"
-                                                    value={newReward.cost}
-                                                    onChange={(e) => setNewReward({...newReward, cost: parseInt(e.target.value)})}
-                                                    className="px-3 py-2 pl-8 rounded-lg border border-slate-200 text-sm w-full"
-                                                />
-                                                <span className="absolute left-3 top-2 text-slate-400 text-xs font-bold">XP</span>
-                                            </div>
-                                        </div>
-                                        
-                                        <div className="mb-4">
-                                            <div className="flex gap-4 mb-2">
-                                                <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
-                                                    <input 
-                                                        type="radio" 
-                                                        checked={rewardImageType === 'icon'} 
-                                                        onChange={() => setRewardImageType('icon')}
-                                                        className="accent-[#192f61]" 
-                                                    /> 
-                                                    Use Icon
-                                                </label>
-                                                <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
-                                                    <input 
-                                                        type="radio" 
-                                                        checked={rewardImageType === 'image'} 
-                                                        onChange={() => setRewardImageType('image')}
-                                                        className="accent-[#192f61]" 
-                                                    /> 
-                                                    Upload Image
-                                                </label>
-                                            </div>
-
-                                            {rewardImageType === 'icon' ? (
-                                                <div className="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100 max-h-32 overflow-y-auto custom-scrollbar">
-                                                    {Object.keys(ICON_MAP).map(iconKey => (
-                                                        <button
-                                                            key={iconKey}
-                                                            onClick={() => setNewReward({...newReward, icon: iconKey})}
-                                                            className={`p-2 rounded-lg hover:bg-white transition-all ${newReward.icon === iconKey ? 'bg-[#192f61] text-white shadow-md' : 'text-slate-500'}`}
-                                                        >
-                                                            {renderIcon(iconKey, "w-5 h-5")}
-                                                        </button>
-                                                    ))}
-                                                </div>
-                                            ) : (
-                                                <div className="flex items-center gap-4">
-                                                    <div 
-                                                        onClick={() => fileInputRef.current?.click()}
-                                                        className="w-20 h-20 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl flex items-center justify-center cursor-pointer hover:bg-slate-100 transition-colors"
-                                                    >
-                                                        {newReward.imageUrl ? (
-                                                            <img src={newReward.imageUrl} alt="Preview" className="w-full h-full object-cover rounded-lg" />
-                                                        ) : (
-                                                            <ImageIcon size={24} className="text-slate-400" />
-                                                        )}
-                                                    </div>
-                                                    <div className="flex-1">
-                                                        <p className="text-xs text-slate-500 mb-2">Upload a photo of the actual reward (optional).</p>
-                                                        <input 
-                                                            type="file" 
-                                                            ref={fileInputRef}
-                                                            onChange={handleImageUpload}
-                                                            accept="image/*"
-                                                            className="hidden"
-                                                        />
-                                                        <button 
-                                                            onClick={() => fileInputRef.current?.click()}
-                                                            className="text-xs font-bold text-indigo-600 hover:underline"
-                                                        >
-                                                            Choose File
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        <div className="flex justify-end gap-2">
-                                            <button onClick={() => setIsAddingReward(false)} className="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50 rounded-lg">Cancel</button>
-                                            <button onClick={handleAddReward} className="px-4 py-2 text-xs font-bold text-white bg-[#192f61] rounded-lg hover:bg-[#122247]">Add to Inventory</button>
-                                        </div>
-                                    </MotionDiv>
-                                )}
-                            </AnimatePresence>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                                {rewardsInventory.map(reward => (
-                                    <div key={reward.id} className="bg-white rounded-xl border border-slate-200 p-4 relative group">
-                                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                            {rewardToDelete === reward.id ? (
-                                                <div className="flex items-center gap-1 bg-white shadow-lg p-1 rounded-lg border border-red-100">
-                                                    <button onClick={confirmDeleteReward} className="text-red-600 text-xs font-bold px-2 py-1 bg-red-50 rounded hover:bg-red-100">Confirm</button>
-                                                    <button onClick={() => setRewardToDelete(null)} className="text-slate-400 p-1 hover:text-slate-600"><X size={14}/></button>
-                                                </div>
-                                            ) : (
-                                                <button onClick={() => initiateDeleteReward(reward.id)} className="p-1.5 bg-white text-slate-400 hover:text-red-500 rounded-lg shadow-sm border border-slate-100 hover:border-red-100">
-                                                    <Trash2 size={14} />
-                                                </button>
-                                            )}
-                                        </div>
-                                        
-                                        <div className="flex items-center gap-3 mb-3">
-                                            <div className="w-12 h-12 bg-slate-50 rounded-lg flex items-center justify-center">
-                                                {reward.imageUrl ? (
-                                                    <img src={reward.imageUrl} alt="" className="w-full h-full object-cover rounded-lg" />
-                                                ) : (
-                                                    renderIcon(reward.icon, "text-[#192f61] w-6 h-6")
-                                                )}
-                                            </div>
-                                            <div>
-                                                <h4 className="font-bold text-sm text-slate-800">{reward.title}</h4>
-                                                <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{reward.cost} XP</span>
-                                            </div>
-                                        </div>
-                                        <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{reward.type}</div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    ) : (
-                        <div>
-                            <h3 className="font-bold text-slate-700 mb-4">Redemption Requests</h3>
-                            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
-                                <table className="w-full text-left text-sm">
-                                    <thead className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] border-b border-slate-100">
-                                        <tr>
-                                            <th className="px-6 py-4">Employee</th>
-                                            <th className="px-6 py-4">Reward</th>
-                                            <th className="px-6 py-4">Requested</th>
-                                            <th className="px-6 py-4">Status</th>
-                                            <th className="px-6 py-4 text-right">Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-50">
-                                        {redemptionRequests.map(req => (
-                                            <tr key={req.id}>
-                                                <td className="px-6 py-4 font-bold text-slate-700">{req.userName} <span className="block text-xs font-normal text-slate-400">{req.userRole}</span></td>
-                                                <td className="px-6 py-4">{req.rewardTitle} <span className="block text-xs text-slate-400">{req.cost} XP</span></td>
-                                                <td className="px-6 py-4 text-slate-500">{req.requestedAt}</td>
-                                                <td className="px-6 py-4">
-                                                    <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${req.status === 'pending' ? 'bg-orange-50 text-orange-600' : 'bg-green-50 text-green-600'}`}>
-                                                        {req.status}
-                                                    </span>
-                                                </td>
-                                                <td className="px-6 py-4 text-right">
-                                                    {req.status === 'pending' && (
-                                                        <button 
-                                                            onClick={() => openDeliveryModal(req)}
-                                                            className="bg-[#192f61] text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-[#122247] shadow-sm"
-                                                        >
-                                                            Fulfill
-                                                        </button>
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        ))}
-                                        {redemptionRequests.length === 0 && (
-                                            <tr>
-                                                <td colSpan={5} className="px-6 py-8 text-center text-slate-400">No active requests.</td>
-                                            </tr>
-                                        )}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    )}
-                </MotionDiv>
-            )}
-
-        </AnimatePresence>
-
-        {/* DELIVERY EMAIL MODAL */}
-        <AnimatePresence>
-            {deliveryModalOpen && selectedRequest && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <AnimatePresence mode="wait">
+                
+                {/* OVERVIEW TAB */}
+                {activeTab === 'overview' && (
                     <MotionDiv 
-                        initial={{ scale: 0.9, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        exit={{ scale: 0.9, opacity: 0 }}
-                        className="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden"
+                        key="overview"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -10 }}
+                        className="space-y-6"
                     >
-                        <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-                            <h3 className="font-bold text-slate-800 flex items-center gap-2">
-                                <Mail size={18} className="text-[#192f61]" />
-                                Deliver Reward
-                            </h3>
-                            <button onClick={() => setDeliveryModalOpen(false)} className="text-slate-400 hover:text-slate-600"><X size={20}/></button>
+                        {/* KPI Cards */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <MotionButton
+                                whileHover={{ y: -4 }}
+                                onClick={() => handleStatClick('scores')}
+                                className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-left group"
+                            >
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className="p-2 bg-indigo-50 rounded-xl text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                                        <Activity size={20} />
+                                    </div>
+                                    <span className="text-xs font-bold text-green-500 flex items-center gap-1">
+                                        <ArrowUpRight size={12} /> +12%
+                                    </span>
+                                </div>
+                                <h3 className="text-2xl font-black text-slate-800">78.4</h3>
+                                <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Avg VisionScore</p>
+                            </MotionButton>
+
+                            <MotionButton
+                                whileHover={{ y: -4 }}
+                                onClick={() => handleStatClick('habits')}
+                                className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-left group"
+                            >
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className="p-2 bg-green-50 rounded-xl text-green-600 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                                        <CheckCircle2 size={20} />
+                                    </div>
+                                    <span className="text-xs font-bold text-green-500 flex items-center gap-1">
+                                        <ArrowUpRight size={12} /> +8%
+                                    </span>
+                                </div>
+                                <h3 className="text-2xl font-black text-slate-800">{logs.length}</h3>
+                                <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Habits Logged</p>
+                            </MotionButton>
+
+                            <MotionButton
+                                whileHover={{ y: -4 }}
+                                onClick={() => handleStatClick('crisis')}
+                                className="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 text-left group"
+                            >
+                                <div className="flex justify-between items-start mb-4">
+                                    <div className="p-2 bg-rose-50 rounded-xl text-rose-600 group-hover:bg-rose-600 group-hover:text-white transition-colors">
+                                        <ShieldAlert size={20} />
+                                    </div>
+                                    <span className="text-xs font-bold text-rose-500">
+                                        2 Pending
+                                    </span>
+                                </div>
+                                <h3 className="text-2xl font-black text-slate-800">Alerts</h3>
+                                <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Service Recoveries</p>
+                            </MotionButton>
                         </div>
-                        <div className="p-6">
-                            <div className="mb-4 space-y-3">
-                                <div>
-                                    <label className="text-xs font-bold text-slate-500 uppercase">To</label>
-                                    <div className="text-sm font-medium text-slate-800">{selectedRequest.userName} ({selectedRequest.email})</div>
-                                </div>
-                                <div>
-                                    <label className="text-xs font-bold text-slate-500 uppercase">Subject</label>
-                                    <input 
-                                        type="text" 
-                                        value={emailSubject} 
-                                        onChange={(e) => setEmailSubject(e.target.value)}
-                                        className="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#192f61]"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-bold text-slate-500 uppercase">Message</label>
-                                    <textarea 
-                                        value={emailBody} 
-                                        onChange={(e) => setEmailBody(e.target.value)}
-                                        rows={6}
-                                        className="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#192f61] resize-none font-mono"
-                                    />
+
+                        {/* Detailed Stats Modal Overlay */}
+                        {selectedStat && (
+                            <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+                                <div className="w-full max-w-2xl">
+                                    {renderDetailedStats()}
                                 </div>
                             </div>
-                            <div className="flex justify-end gap-3">
-                                <button 
-                                    onClick={() => setDeliveryModalOpen(false)}
-                                    className="px-4 py-2 text-slate-500 font-bold text-xs hover:bg-slate-50 rounded-lg"
-                                >
-                                    Cancel
-                                </button>
-                                <button 
-                                    onClick={handleSendDelivery}
-                                    disabled={sendingEmail}
-                                    className="bg-green-600 text-white px-6 py-2 rounded-lg text-xs font-bold hover:bg-green-700 flex items-center gap-2 disabled:opacity-70"
-                                >
-                                    {sendingEmail ? 'Sending...' : (
-                                        <>
-                                            <Send size={14} /> Send & Mark Delivered
-                                        </>
-                                    )}
-                                </button>
+                        )}
+
+                        {/* Activity Graph */}
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <div className="flex justify-between items-center mb-6">
+                                <h3 className="font-bold text-slate-800">Engagement Trend</h3>
+                                <div className="flex bg-slate-50 p-1 rounded-lg">
+                                    <button 
+                                        onClick={() => setGraphRange('week')} 
+                                        className={`px-3 py-1 rounded text-xs font-bold transition-all ${graphRange === 'week' ? 'bg-white shadow-sm text-[#192f61]' : 'text-slate-400'}`}
+                                    >
+                                        Week
+                                    </button>
+                                    <button 
+                                        onClick={() => setGraphRange('month')}
+                                        className={`px-3 py-1 rounded text-xs font-bold transition-all ${graphRange === 'month' ? 'bg-white shadow-sm text-[#192f61]' : 'text-slate-400'}`}
+                                    >
+                                        Month
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div className="h-40 w-full flex items-end justify-between gap-2 relative">
+                                {/* SVG Graph Line */}
+                                <svg className="absolute inset-0 w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 50">
+                                    <defs>
+                                        <linearGradient id="gradient" x1="0" x2="0" y1="0" y2="1">
+                                            <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.2" />
+                                            <stop offset="100%" stopColor="#4f46e5" stopOpacity="0" />
+                                        </linearGradient>
+                                    </defs>
+                                    <MotionPath
+                                        d={getGraphPath(GRAPH_DATA[graphRange])}
+                                        fill="none"
+                                        stroke="#4f46e5"
+                                        strokeWidth="2"
+                                        initial={{ pathLength: 0 }}
+                                        animate={{ pathLength: 1 }}
+                                        transition={{ duration: 1.5, ease: "easeInOut" }}
+                                        vectorEffect="non-scaling-stroke"
+                                    />
+                                    <path 
+                                        d={`${getGraphPath(GRAPH_DATA[graphRange])} L 100,50 L 0,50 Z`} 
+                                        fill="url(#gradient)" 
+                                        stroke="none"
+                                    />
+                                </svg>
                             </div>
                         </div>
                     </MotionDiv>
-                </div>
-            )}
-        </AnimatePresence>
+                )}
 
+                {/* TEAM TAB */}
+                {activeTab === 'team' && (
+                    <MotionDiv
+                        key="team"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden"
+                    >
+                        <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                            <h3 className="font-bold text-slate-800">Team Roster</h3>
+                            <button 
+                                onClick={() => setIsAddingMember(true)}
+                                className="bg-[#192f61] text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-2 hover:bg-[#122247]"
+                            >
+                                <UserPlus size={14} /> Add Member
+                            </button>
+                        </div>
+                        
+                        {/* Add Member Form */}
+                        <AnimatePresence>
+                            {isAddingMember && (
+                                <MotionDiv 
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={{ height: 'auto', opacity: 1 }}
+                                    exit={{ height: 0, opacity: 0 }}
+                                    className="bg-indigo-50 border-b border-indigo-100 overflow-hidden"
+                                >
+                                    <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-3">
+                                        <input 
+                                            type="text" 
+                                            placeholder="Full Name" 
+                                            value={newMemberName}
+                                            onChange={(e) => setNewMemberName(e.target.value)}
+                                            className="px-3 py-2 rounded-lg border border-indigo-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#192f61]"
+                                        />
+                                        <input 
+                                            type="email" 
+                                            placeholder="Email Address" 
+                                            value={newMemberEmail}
+                                            onChange={(e) => setNewMemberEmail(e.target.value)}
+                                            className="px-3 py-2 rounded-lg border border-indigo-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#192f61]"
+                                        />
+                                        <div className="flex gap-2">
+                                            <button 
+                                                onClick={handleAddMember}
+                                                className="bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-bold flex-1"
+                                            >
+                                                Save
+                                            </button>
+                                            <button 
+                                                onClick={() => setIsAddingMember(false)}
+                                                className="bg-white text-slate-600 border border-slate-200 px-4 py-2 rounded-lg text-xs font-bold"
+                                            >
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    </div>
+                                </MotionDiv>
+                            )}
+                        </AnimatePresence>
+
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-sm">
+                                <thead className="bg-white text-slate-500 font-bold uppercase text-[10px] border-b border-slate-100">
+                                    <tr>
+                                        <th className="px-6 py-4">Employee</th>
+                                        <th className="px-6 py-4">Role</th>
+                                        <th className="px-6 py-4">Status</th>
+                                        <th className="px-6 py-4">VisionScore</th>
+                                        <th className="px-6 py-4 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-50">
+                                    {team.map(member => (
+                                        <tr key={member.id} className="hover:bg-slate-50/50 transition-colors group">
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-600">
+                                                        {member.avatar}
+                                                    </div>
+                                                    <div>
+                                                        <div className="font-bold text-slate-700">{member.name}</div>
+                                                        <div className="text-xs text-slate-400">{member.email}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 text-slate-600">{member.role}</td>
+                                            <td className="px-6 py-4">
+                                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${member.status === 'active' ? 'bg-green-50 text-green-600' : 'bg-slate-100 text-slate-500'}`}>
+                                                    <span className={`w-1.5 h-1.5 rounded-full ${member.status === 'active' ? 'bg-green-500 animate-pulse' : 'bg-slate-400'}`} />
+                                                    {member.status}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="flex items-center gap-2">
+                                                    <div className="w-full max-w-[60px] h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                                        <div className="h-full bg-[#192f61]" style={{ width: `${member.visionScore}%` }} />
+                                                    </div>
+                                                    <span className="text-xs font-bold text-[#192f61]">{member.visionScore}</span>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <button 
+                                                    onClick={() => handleRemoveMember(member.id)}
+                                                    className="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                                                >
+                                                    <Trash2 size={16} />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </MotionDiv>
+                )}
+
+                {/* LOGS TAB */}
+                {activeTab === 'logs' && (
+                    <MotionDiv
+                        key="logs"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="space-y-4"
+                    >
+                        {/* Search & Filter */}
+                        <div className="flex gap-2 mb-4">
+                            <div className="relative flex-1">
+                                <input 
+                                    type="text" 
+                                    placeholder="Search logs by name or habit..." 
+                                    value={logSearch}
+                                    onChange={(e) => setLogSearch(e.target.value)}
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-[#192f61] focus:outline-none"
+                                />
+                                <Search size={16} className="absolute left-3 top-3 text-slate-400" />
+                            </div>
+                        </div>
+
+                        <div className="space-y-3">
+                            {filteredLogs.map(log => (
+                                <div key={log.id} className="bg-white p-4 rounded-xl border border-slate-100 shadow-sm hover:shadow-md transition-all">
+                                    <div className="flex justify-between items-start mb-3">
+                                        <div className="flex items-center gap-3">
+                                            <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-xs font-bold text-slate-600">
+                                                {log.userAvatar}
+                                            </div>
+                                            <div>
+                                                <h4 className="font-bold text-sm text-slate-800">{log.userName}</h4>
+                                                <p className="text-[10px] text-slate-500">{new Date(log.timestamp).toLocaleString()} • {log.userRole}</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center gap-2">
+                                            <span className={`text-[10px] font-bold px-2 py-1 rounded-full bg-slate-100 text-slate-500 uppercase tracking-wide`}>
+                                                {log.status}
+                                            </span>
+                                            {/* Status Toggle */}
+                                            {log.status === 'pending' && (
+                                                <button 
+                                                    onClick={() => markLogReviewed(log.id)}
+                                                    className="text-green-600 hover:bg-green-50 p-1.5 rounded-full transition-colors"
+                                                    title="Mark Reviewed"
+                                                >
+                                                    <CheckCircle2 size={18} />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    <div className="pl-13 ml-13 mb-4">
+                                        <div className="flex items-center gap-2 mb-2">
+                                            <span className="text-xs font-bold text-[#192f61] bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+                                                {log.cardCategory}
+                                            </span>
+                                            <span className="text-xs font-semibold text-slate-700">{log.cardTitle}</span>
+                                        </div>
+                                        <p className="text-sm text-slate-600 bg-slate-50 p-3 rounded-lg italic border-l-4 border-indigo-200">
+                                            "{log.entryText}"
+                                        </p>
+                                    </div>
+
+                                    {/* Manager Actions */}
+                                    <div className="flex items-center gap-4 pt-3 border-t border-slate-100">
+                                        <button 
+                                            onClick={() => toggleLikeLog(log.id)}
+                                            className={`flex items-center gap-1.5 text-xs font-bold transition-colors ${log.isLiked ? 'text-rose-500' : 'text-slate-400 hover:text-rose-500'}`}
+                                        >
+                                            <Heart size={14} className={log.isLiked ? 'fill-rose-500' : ''} />
+                                            Like
+                                        </button>
+                                        
+                                        <button 
+                                            onClick={() => setCommentingLogId(commentingLogId === log.id ? null : log.id)}
+                                            className="flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-indigo-600 transition-colors"
+                                        >
+                                            <MessageCircle size={14} />
+                                            Comment
+                                        </button>
+
+                                        <button 
+                                            onClick={() => handleShareToTribe(log)}
+                                            disabled={log.isSharedToFeed}
+                                            className={`flex items-center gap-1.5 text-xs font-bold transition-colors ${log.isSharedToFeed ? 'text-green-600 cursor-default' : 'text-slate-400 hover:text-indigo-600'}`}
+                                        >
+                                            {log.isSharedToFeed ? <Check size={14} /> : <Share2 size={14} />}
+                                            {log.isSharedToFeed ? 'Shared' : 'Share to Tribe'}
+                                        </button>
+                                    </div>
+
+                                    {/* Comments Section */}
+                                    {(commentingLogId === log.id || (log.managerComments && log.managerComments.length > 0)) && (
+                                        <div className="mt-3 bg-slate-50 p-3 rounded-xl animate-in fade-in slide-in-from-top-2">
+                                            {log.managerComments && log.managerComments.length > 0 && (
+                                                <div className="space-y-2 mb-3">
+                                                    {log.managerComments.map((comment, idx) => (
+                                                        <div key={idx} className="flex gap-2 items-start group">
+                                                            <div className="w-1 bg-[#192f61] h-full rounded-full self-stretch" />
+                                                            <div className="flex-1">
+                                                                {editingComment?.logId === log.id && editingComment.index === idx ? (
+                                                                    <div className="flex gap-2">
+                                                                        <input 
+                                                                            type="text" 
+                                                                            value={editingComment.text}
+                                                                            onChange={(e) => setEditingComment({...editingComment, text: e.target.value})}
+                                                                            className="flex-1 text-xs p-1 border rounded"
+                                                                        />
+                                                                        <button onClick={handleSaveEditedComment} className="text-green-600"><Check size={12}/></button>
+                                                                    </div>
+                                                                ) : (
+                                                                    <p className="text-xs text-slate-600 font-medium">{comment}</p>
+                                                                )}
+                                                            </div>
+                                                            <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                                <button onClick={() => handleEditComment(log.id, idx, comment)} className="text-slate-400 hover:text-blue-500"><Pencil size={10} /></button>
+                                                                <button onClick={() => handleDeleteComment(log.id, idx)} className="text-slate-400 hover:text-red-500"><X size={10} /></button>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            )}
+                                            
+                                            {commentingLogId === log.id && (
+                                                <div className="flex gap-2">
+                                                    <input 
+                                                        type="text" 
+                                                        placeholder="Write feedback..." 
+                                                        value={commentText}
+                                                        onChange={(e) => setCommentText(e.target.value)}
+                                                        className="flex-1 text-xs px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:ring-1 focus:ring-[#192f61]"
+                                                        autoFocus
+                                                    />
+                                                    <button 
+                                                        onClick={() => handleAddComment(log.id)}
+                                                        className="bg-[#192f61] text-white p-2 rounded-lg hover:bg-[#122247]"
+                                                    >
+                                                        <Send size={14} />
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    </MotionDiv>
+                )}
+
+                {/* REWARDS TAB */}
+                {activeTab === 'rewards' && (
+                    <MotionDiv
+                        key="rewards"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="space-y-6"
+                    >
+                        {/* Config Section */}
+                        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6">
+                            <div className="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 className="font-bold text-slate-800 text-sm">Shop Configuration</h3>
+                                    <p className="text-xs text-slate-500">Manage notification emails for redemption requests.</p>
+                                </div>
+                                <button 
+                                    onClick={() => setIsEditingEmails(!isEditingEmails)}
+                                    className="text-indigo-600 text-xs font-bold hover:underline"
+                                >
+                                    {isEditingEmails ? 'Done' : 'Edit Emails'}
+                                </button>
+                            </div>
+                            
+                            <div className="flex flex-wrap gap-2 mb-3">
+                                {configuredEmails.map(email => (
+                                    <div key={email} className="flex items-center gap-1 bg-indigo-50 text-indigo-700 px-2 py-1 rounded text-xs font-bold border border-indigo-100">
+                                        <Mail size={12} />
+                                        {email}
+                                        {isEditingEmails && (
+                                            <button onClick={() => handleRemoveAdminEmail(email)} className="hover:text-indigo-900"><X size={12}/></button>
+                                        )}
+                                    </div>
+                                ))}
+                                {configuredEmails.length === 0 && (
+                                    <span className="text-xs text-slate-400 italic">No admin emails configured.</span>
+                                )}
+                            </div>
+
+                            {isEditingEmails && (
+                                <div className="flex gap-2">
+                                    <input 
+                                        type="email" 
+                                        placeholder="Add admin email..." 
+                                        value={emailInput}
+                                        onChange={(e) => setEmailInput(e.target.value)}
+                                        onKeyDown={(e) => e.key === 'Enter' && handleAddAdminEmail()}
+                                        className="flex-1 text-sm px-3 py-2 rounded-lg border border-slate-200 focus:ring-1 focus:ring-indigo-500 outline-none"
+                                    />
+                                    <button 
+                                        onClick={(e) => handleAddAdminEmail(e)}
+                                        className="bg-indigo-600 text-white px-3 py-2 rounded-lg text-xs font-bold"
+                                    >
+                                        Add
+                                    </button>
+                                    <button 
+                                        onClick={handleSaveConfig}
+                                        className="bg-green-600 text-white px-3 py-2 rounded-lg text-xs font-bold ml-auto flex items-center gap-1"
+                                    >
+                                        {saveStatus === 'saved' ? <Check size={14}/> : 'Save'}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="flex bg-slate-100 p-1 rounded-lg w-fit mb-4">
+                            <button 
+                                onClick={() => setRewardSubTab('inventory')}
+                                className={`px-4 py-2 rounded-md text-xs font-bold transition-all ${rewardSubTab === 'inventory' ? 'bg-white shadow-sm text-[#192f61]' : 'text-slate-500'}`}
+                            >
+                                Inventory
+                            </button>
+                            <button 
+                                onClick={() => setRewardSubTab('requests')}
+                                className={`px-4 py-2 rounded-md text-xs font-bold transition-all ${rewardSubTab === 'requests' ? 'bg-white shadow-sm text-[#192f61]' : 'text-slate-500'} flex items-center gap-2`}
+                            >
+                                Requests
+                                {redemptionRequests.filter(r => r.status === 'pending').length > 0 && (
+                                    <span className="bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full">
+                                        {redemptionRequests.filter(r => r.status === 'pending').length}
+                                    </span>
+                                )}
+                            </button>
+                        </div>
+
+                        {rewardSubTab === 'inventory' ? (
+                            <div>
+                                <div className="flex justify-between items-center mb-4">
+                                    <h3 className="font-bold text-slate-700">Active Rewards</h3>
+                                    <button 
+                                        onClick={() => setIsAddingReward(true)}
+                                        className="bg-[#192f61] text-white px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-2 hover:bg-[#122247]"
+                                    >
+                                        <PlusCircle size={14} /> Add Item
+                                    </button>
+                                </div>
+
+                                {/* Add Item Form */}
+                                <AnimatePresence>
+                                    {isAddingReward && (
+                                        <MotionDiv 
+                                            initial={{ height: 0, opacity: 0 }}
+                                            animate={{ height: 'auto', opacity: 1 }}
+                                            exit={{ height: 0, opacity: 0 }}
+                                            className="bg-white border border-indigo-100 rounded-xl p-4 mb-6 shadow-sm overflow-hidden"
+                                        >
+                                            <h4 className="font-bold text-sm text-[#192f61] mb-3">New Reward Item</h4>
+                                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                                <input 
+                                                    type="text" 
+                                                    placeholder="Item Title (e.g. Free Lunch)"
+                                                    value={newReward.title}
+                                                    onChange={(e) => setNewReward({...newReward, title: e.target.value})}
+                                                    className="px-3 py-2 rounded-lg border border-slate-200 text-sm w-full"
+                                                />
+                                                <div className="relative">
+                                                    <input 
+                                                        type="number" 
+                                                        placeholder="Cost (XP)"
+                                                        value={newReward.cost}
+                                                        onChange={(e) => setNewReward({...newReward, cost: parseInt(e.target.value)})}
+                                                        className="px-3 py-2 pl-8 rounded-lg border border-slate-200 text-sm w-full"
+                                                    />
+                                                    <span className="absolute left-3 top-2 text-slate-400 text-xs font-bold">XP</span>
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="mb-4">
+                                                <div className="flex gap-4 mb-2">
+                                                    <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+                                                        <input 
+                                                            type="radio" 
+                                                            checked={rewardImageType === 'icon'} 
+                                                            onChange={() => setRewardImageType('icon')}
+                                                            className="accent-[#192f61]" 
+                                                        /> 
+                                                        Use Icon
+                                                    </label>
+                                                    <label className="flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+                                                        <input 
+                                                            type="radio" 
+                                                            checked={rewardImageType === 'image'} 
+                                                            onChange={() => setRewardImageType('image')}
+                                                            className="accent-[#192f61]" 
+                                                        /> 
+                                                        Upload Image
+                                                    </label>
+                                                </div>
+
+                                                {rewardImageType === 'icon' ? (
+                                                    <div className="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-xl border border-slate-100 max-h-32 overflow-y-auto custom-scrollbar">
+                                                        {Object.keys(ICON_MAP).map(iconKey => (
+                                                            <button
+                                                                key={iconKey}
+                                                                onClick={() => setNewReward({...newReward, icon: iconKey})}
+                                                                className={`p-2 rounded-lg hover:bg-white transition-all ${newReward.icon === iconKey ? 'bg-[#192f61] text-white shadow-md' : 'text-slate-500'}`}
+                                                            >
+                                                                {renderIcon(iconKey, "w-5 h-5")}
+                                                            </button>
+                                                        ))}
+                                                    </div>
+                                                ) : (
+                                                    <div className="flex items-center gap-4">
+                                                        <div 
+                                                            onClick={() => fileInputRef.current?.click()}
+                                                            className="w-20 h-20 bg-slate-50 border-2 border-dashed border-slate-300 rounded-xl flex items-center justify-center cursor-pointer hover:bg-slate-100 transition-colors"
+                                                        >
+                                                            {newReward.imageUrl ? (
+                                                                <img src={newReward.imageUrl} alt="Preview" className="w-full h-full object-cover rounded-lg" />
+                                                            ) : (
+                                                                <ImageIcon size={24} className="text-slate-400" />
+                                                            )}
+                                                        </div>
+                                                        <div className="flex-1">
+                                                            <p className="text-xs text-slate-500 mb-2">Upload a photo of the actual reward (optional).</p>
+                                                            <input 
+                                                                type="file" 
+                                                                ref={fileInputRef}
+                                                                onChange={handleImageUpload}
+                                                                accept="image/*"
+                                                                className="hidden"
+                                                            />
+                                                            <button 
+                                                                onClick={() => fileInputRef.current?.click()}
+                                                                className="text-xs font-bold text-indigo-600 hover:underline"
+                                                            >
+                                                                Choose File
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+
+                                            <div className="flex justify-end gap-2">
+                                                <button onClick={() => setIsAddingReward(false)} className="px-4 py-2 text-xs font-bold text-slate-500 hover:bg-slate-50 rounded-lg">Cancel</button>
+                                                <button onClick={handleAddReward} className="px-4 py-2 text-xs font-bold text-white bg-[#192f61] rounded-lg hover:bg-[#122247]">Add to Inventory</button>
+                                            </div>
+                                        </MotionDiv>
+                                    )}
+                                </AnimatePresence>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                                    {rewardsInventory.map(reward => (
+                                        <div key={reward.id} className="bg-white rounded-xl border border-slate-200 p-4 relative group">
+                                            <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                {rewardToDelete === reward.id ? (
+                                                    <div className="flex items-center gap-1 bg-white shadow-lg p-1 rounded-lg border border-red-100">
+                                                        <button onClick={confirmDeleteReward} className="text-red-600 text-xs font-bold px-2 py-1 bg-red-50 rounded hover:bg-red-100">Confirm</button>
+                                                        <button onClick={() => setRewardToDelete(null)} className="text-slate-400 p-1 hover:text-slate-600"><X size={14}/></button>
+                                                    </div>
+                                                ) : (
+                                                    <button onClick={() => initiateDeleteReward(reward.id)} className="p-1.5 bg-white text-slate-400 hover:text-red-500 rounded-lg shadow-sm border border-slate-100 hover:border-red-100">
+                                                        <Trash2 size={14} />
+                                                    </button>
+                                                )}
+                                            </div>
+                                            
+                                            <div className="flex items-center gap-3 mb-3">
+                                                <div className="w-12 h-12 bg-slate-50 rounded-lg flex items-center justify-center">
+                                                    {reward.imageUrl ? (
+                                                        <img src={reward.imageUrl} alt="" className="w-full h-full object-cover rounded-lg" />
+                                                    ) : (
+                                                        renderIcon(reward.icon, "text-[#192f61] w-6 h-6")
+                                                    )}
+                                                </div>
+                                                <div>
+                                                    <h4 className="font-bold text-sm text-slate-800">{reward.title}</h4>
+                                                    <span className="text-xs font-bold text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded">{reward.cost} XP</span>
+                                                </div>
+                                            </div>
+                                            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{reward.type}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        ) : (
+                            <div>
+                                <h3 className="font-bold text-slate-700 mb-4">Redemption Requests</h3>
+                                <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+                                    <table className="w-full text-left text-sm">
+                                        <thead className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] border-b border-slate-100">
+                                            <tr>
+                                                <th className="px-6 py-4">Employee</th>
+                                                <th className="px-6 py-4">Reward</th>
+                                                <th className="px-6 py-4">Requested</th>
+                                                <th className="px-6 py-4">Status</th>
+                                                <th className="px-6 py-4 text-right">Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-50">
+                                            {redemptionRequests.map(req => (
+                                                <tr key={req.id}>
+                                                    <td className="px-6 py-4 font-bold text-slate-700">{req.userName} <span className="block text-xs font-normal text-slate-400">{req.userRole}</span></td>
+                                                    <td className="px-6 py-4">{req.rewardTitle} <span className="block text-xs text-slate-400">{req.cost} XP</span></td>
+                                                    <td className="px-6 py-4 text-slate-500">{req.requestedAt}</td>
+                                                    <td className="px-6 py-4">
+                                                        <span className={`px-2 py-1 rounded-full text-[10px] font-bold uppercase ${req.status === 'pending' ? 'bg-orange-50 text-orange-600' : 'bg-green-50 text-green-600'}`}>
+                                                            {req.status}
+                                                        </span>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right">
+                                                        {req.status === 'pending' && (
+                                                            <button 
+                                                                onClick={() => openDeliveryModal(req)}
+                                                                className="bg-[#192f61] text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-[#122247] shadow-sm"
+                                                            >
+                                                                Fulfill
+                                                            </button>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            {redemptionRequests.length === 0 && (
+                                                <tr>
+                                                    <td colSpan={5} className="px-6 py-8 text-center text-slate-400">No active requests.</td>
+                                                </tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        )}
+                    </MotionDiv>
+                )}
+
+            </AnimatePresence>
+
+            {/* DELIVERY EMAIL MODAL */}
+            <AnimatePresence>
+                {deliveryModalOpen && selectedRequest && (
+                    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+                        <MotionDiv 
+                            initial={{ scale: 0.9, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1 }}
+                            exit={{ scale: 0.9, opacity: 0 }}
+                            className="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden"
+                        >
+                            <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                                <h3 className="font-bold text-slate-800 flex items-center gap-2">
+                                    <Mail size={18} className="text-[#192f61]" />
+                                    Deliver Reward
+                                </h3>
+                                <button onClick={() => setDeliveryModalOpen(false)} className="text-slate-400 hover:text-slate-600"><X size={20}/></button>
+                            </div>
+                            <div className="p-6">
+                                <div className="mb-4 space-y-3">
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-500 uppercase">To</label>
+                                        <div className="text-sm font-medium text-slate-800">{selectedRequest.userName} ({selectedRequest.email})</div>
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-500 uppercase">Subject</label>
+                                        <input 
+                                            type="text" 
+                                            value={emailSubject} 
+                                            onChange={(e) => setEmailSubject(e.target.value)}
+                                            className="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#192f61]"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="text-xs font-bold text-slate-500 uppercase">Message</label>
+                                        <textarea 
+                                            value={emailBody} 
+                                            onChange={(e) => setEmailBody(e.target.value)}
+                                            rows={6}
+                                            className="w-full mt-1 px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#192f61] resize-none font-mono"
+                                        />
+                                    </div>
+                                </div>
+                                <div className="flex justify-end gap-3">
+                                    <button 
+                                        onClick={() => setDeliveryModalOpen(false)}
+                                        className="px-4 py-2 text-slate-500 font-bold text-xs hover:bg-slate-50 rounded-lg"
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button 
+                                        onClick={handleSendDelivery}
+                                        disabled={sendingEmail}
+                                        className="bg-green-600 text-white px-6 py-2 rounded-lg text-xs font-bold hover:bg-green-700 flex items-center gap-2 disabled:opacity-70"
+                                    >
+                                        {sendingEmail ? 'Sending...' : (
+                                            <>
+                                                <Send size={14} /> Send & Mark Delivered
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
+                            </div>
+                        </MotionDiv>
+                    </div>
+                )}
+            </AnimatePresence>
     </div>
   );
 };
