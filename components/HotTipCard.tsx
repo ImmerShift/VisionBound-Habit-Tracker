@@ -83,7 +83,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
           <div className="relative z-10 flex-1 flex flex-col justify-center">
               <h2 className={`
                 font-bold leading-tight drop-shadow-md mb-2
-                ${isCompact ? 'text-sm line-clamp-4' : 'text-2xl md:text-3xl line-clamp-4 md:line-clamp-none'}
+                ${isCompact ? 'text-sm line-clamp-4' : 'text-lg md:text-xl line-clamp-4 md:line-clamp-none'}
               `}>
                   {card.title}
               </h2>

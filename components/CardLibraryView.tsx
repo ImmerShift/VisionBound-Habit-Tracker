@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Compass, Layers, X, GraduationCap, School, Filter } from 'lucide-react';
+import { Search, Filter, Compass, Layers, X, GraduationCap, School } from 'lucide-react';
 import { CARDS as SERVICE_CARDS } from '../constants';
 import { LEADERSHIP_CARDS } from '../data/leadershipCards';
 import { CardData, AppMode, ActiveHabit } from '../types';
@@ -24,7 +24,7 @@ const LibraryCardWrapper = ({ card }: { card: CardData }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   
   return (
-    <div className="aspect-[3/4] w-full">
+    <div className="aspect-[3/4] w-full mx-auto">
         <HotTipCard 
           card={card} 
           isFlipped={isFlipped} 
@@ -88,38 +88,40 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({ appMode = 'service', 
   };
 
   return (
-    <div className="min-h-full flex flex-col">
+    <div className="min-h-full flex flex-col relative">
       {/* STICKY HEADER SECTION */}
-      <div className="sticky top-0 z-30 bg-slate-50/95 backdrop-blur-md border-b border-slate-200/50 shadow-sm -mx-4 md:-mx-0 md:mx-0 pt-4 pb-2 transition-all px-6 md:px-0">
+      {/* Added z-40 and solid bg-slate-50 to prevent overlap/transparency issues */}
+      <div className="sticky top-0 z-40 bg-slate-50 border-b border-slate-200 shadow-sm pt-8 pb-4 px-6 md:px-0">
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4">
-                <div>
-                <h1 className="text-xl md:text-3xl font-black text-[#192f61]">
-                    VisionBound Library
-                </h1>
-                <p className="text-slate-500 font-medium text-xs md:text-sm hidden md:block">
-                    Browse the complete collection of principles.
-                </p>
+            {/* Title and Search Row */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                <div className="flex-1">
+                    <h1 className="text-xl md:text-3xl font-black text-[#192f61]">
+                        VisionBound Library
+                    </h1>
+                    <p className="text-slate-500 font-medium text-xs md:text-sm hidden md:block">
+                        Browse the complete collection of principles.
+                    </p>
                 </div>
 
-                {/* Search Bar */}
-                <div className="relative w-full md:w-72">
-                <input 
-                    type="text" 
-                    placeholder={`Search ${selectedDeck} cards...`}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-9 py-2.5 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-[#192f61] focus:border-transparent outline-none shadow-sm transition-all"
-                />
-                <Search size={16} className="absolute left-3 top-3 text-slate-400" />
-                {searchQuery && (
-                    <button 
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-3 text-slate-300 hover:text-slate-500"
-                    >
-                    <X size={16} />
-                    </button>
-                )}
+                {/* Search Bar - Anchored Right */}
+                <div className="relative w-full md:w-auto md:min-w-[320px]">
+                    <input 
+                        type="text" 
+                        placeholder={`Search ${selectedDeck} cards...`}
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-9 py-2.5 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-[#192f61] focus:border-transparent outline-none shadow-sm transition-all"
+                    />
+                    <Search size={16} className="absolute left-3 top-3 text-slate-400" />
+                    {searchQuery && (
+                        <button 
+                        onClick={() => setSearchQuery('')}
+                        className="absolute right-3 top-3 text-slate-300 hover:text-slate-500"
+                        >
+                        <X size={16} />
+                        </button>
+                    )}
                 </div>
             </div>
 
@@ -177,12 +179,12 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({ appMode = 'service', 
       </div>
 
       {/* SCROLLABLE CARDS GRID */}
-      {/* 1 column on mobile, generous padding */}
-      <div className="pt-6 pb-24 px-6 md:px-0">
+      {/* Added pt-8 for spacing below sticky header */}
+      <div className="pt-8 pb-24 px-6 md:px-0">
         {filteredCards.length > 0 ? (
             <motion.div 
                 layout
-                className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8"
+                className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"
             >
                 <AnimatePresence mode="popLayout">
                     {filteredCards.map((card) => (
