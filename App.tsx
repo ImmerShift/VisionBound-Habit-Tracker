@@ -14,7 +14,7 @@ import StreakCelebration from './components/StreakCelebration';
 import CardLibraryView from './components/CardLibraryView';
 import AcademyView from './components/AcademyView'; 
 import NotificationsView from './components/NotificationsView';
-import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPostData, UserCourseProgress, CoachingSlot, StoreItem, GamificationConfig, FeedbackTicket, AppNotification } from './types';
+import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPostData, UserCourseProgress, CoachingSlot, StoreItem, GamificationConfig, FeedbackTicket, AppNotification, Announcement } from './types';
 import { calculateStreakUpdate, getMilestoneMessage } from './helpers/StreakLogic';
 import { checkStreakRisk, checkInactivity, generateSocialAlert } from './services/NotificationLogic';
 import { HabitProvider, useHabitContext } from './contexts/HabitContext';
@@ -173,6 +173,18 @@ const INITIAL_NOTIFICATIONS: AppNotification[] = [
   }
 ];
 
+// Initial Announcements
+const INITIAL_ANNOUNCEMENTS: Announcement[] = [
+    {
+        id: 'ann-1',
+        level: 'platform',
+        authorName: 'VisionBound HQ',
+        message: 'System Maintenance scheduled for Sunday at 2 AM EST.',
+        expiresAt: new Date(Date.now() + 86400000 * 7).toISOString(),
+        createdAt: new Date(Date.now() - 86400000).toISOString()
+    }
+];
+
 const AppContent: React.FC<{ 
     gameConfig: GamificationConfig, 
     onUpdateGameConfig: (config: GamificationConfig) => void 
@@ -212,6 +224,9 @@ const AppContent: React.FC<{
   // NOTIFICATIONS STATE
   const [notifications, setNotifications] = useState<AppNotification[]>(INITIAL_NOTIFICATIONS);
 
+  // ANNOUNCEMENTS STATE
+  const [announcements, setAnnouncements] = useState<Announcement[]>(INITIAL_ANNOUNCEMENTS);
+
   // Local State for specific views (Assessment, User settings)
   const [serviceAssessmentDone, setServiceAssessmentDone] = useState(false);
   const [leadershipAssessmentDone, setLeadershipAssessmentDone] = useState(false);
@@ -249,7 +264,12 @@ const AppContent: React.FC<{
   });
 
   // DYNAMIC USER STATE
-  const [user, setUser] = useState({ name: 'Enos Jonathan', role: 'manager', email: 'enos@merusaka.com' });
+  const [user, setUser] = useState({ 
+      name: 'Enos Jonathan', 
+      role: 'manager', 
+      email: 'enos@merusaka.com',
+      companyId: 1 // Merusaka Mock ID
+  });
 
   // --- THE WATCHTOWER: AUTO-GENERATED NOTIFICATIONS ---
   useEffect(() => {
@@ -304,7 +324,7 @@ const AppContent: React.FC<{
   const handleLogin = (name: string, role: string) => {
     localStorage.setItem('visionbound_auth', 'true');
     localStorage.setItem('visionbound_role', role);
-    setUser({ name, role, email: 'enos@merusaka.com' });
+    setUser({ name, role, email: 'enos@merusaka.com', companyId: 1 });
     setIsAuthenticated(true);
     
     // Auto-route based on role
@@ -319,7 +339,7 @@ const AppContent: React.FC<{
     localStorage.removeItem('visionbound_auth');
     localStorage.removeItem('visionbound_role');
     setIsAuthenticated(false);
-    setUser({ name: 'User', role: 'guest', email: '' }); // Reset
+    setUser({ name: 'User', role: 'guest', email: '', companyId: 0 }); // Reset
   };
 
   const handleRedeemReward = (amount: number) => {
@@ -372,6 +392,19 @@ const AppContent: React.FC<{
           handleTriggerNotification(notification);
       }, 5000); // 5 second delay for realism
   };
+
+  // --- ANNOUNCEMENT HANDLER ---
+  const handleBroadcastAnnouncement = (announcement: Announcement) => {
+      setAnnouncements(prev => [announcement, ...prev]);
+  };
+
+  // --- FILTER ANNOUNCEMENTS FOR CURRENT USER ---
+  const activeAnnouncements = announcements.filter(a => {
+      const isPlatform = a.level === 'platform';
+      const isCompany = a.level === 'company' && a.companyId === user.companyId;
+      const isExpired = new Date(a.expiresAt) < new Date();
+      return (isPlatform || isCompany) && !isExpired;
+  });
 
   const handleHabitLog = (logData?: any) => {
     setJournalIntent(null);
@@ -524,6 +557,7 @@ const AppContent: React.FC<{
             onUpdateGameConfig={onUpdateGameConfig} // Pass setter
             tickets={feedbackTickets}
             onResolveTicket={handleResolveTicket}
+            onBroadcast={handleBroadcastAnnouncement}
         />
       );
       case 'manager': return (
@@ -537,6 +571,8 @@ const AppContent: React.FC<{
             onShareLog={handleShareLogToFeed}
             slots={coachingSlots}
             onBookSlot={handleBookSlot}
+            onBroadcast={handleBroadcastAnnouncement}
+            currentUser={{ name: user.name, companyId: user.companyId }}
         />
       );
       case 'rewards': return (
@@ -647,6 +683,7 @@ const AppContent: React.FC<{
                     onModeToggle={handleModeToggle}
                     avatarImage={avatarImage}
                     unreadNotificationsCount={unreadNotificationsCount}
+                    announcements={activeAnnouncements}
                 >
                 {renderContent()}
                 </AppLayout>

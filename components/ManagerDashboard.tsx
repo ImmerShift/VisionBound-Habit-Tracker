@@ -6,9 +6,9 @@ import {
   UserPlus, Trash2, Gift, Plus, Settings, Coffee, Car, Clock, Crown, Image as ImageIcon, 
   Mail, X, PlusCircle, Check, FileText, Search, CheckCircle2, Heart, MessageCircle, Share2,
   FileSpreadsheet, ChevronDown, Crop, AlertTriangle, Send, PackageCheck, Pencil, Copy,
-  Calendar
+  Calendar, Megaphone
 } from 'lucide-react';
-import { Reward, ShopConfig, JournalLog, CoachingSlot } from '../types';
+import { Reward, ShopConfig, JournalLog, CoachingSlot, Announcement } from '../types';
 import BookingModal from './BookingModal';
 // Reward Icons
 import {
@@ -34,6 +34,8 @@ interface ManagerDashboardProps {
     onShareLog?: (log: JournalLog) => void;
     slots?: CoachingSlot[];
     onBookSlot?: (slotId: string) => void;
+    onBroadcast?: (announcement: Announcement) => void;
+    currentUser?: { name: string; companyId: number };
 }
 
 // --- MOCK TEAM DATA ---
@@ -106,7 +108,9 @@ const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
     onUpdateLogs,
     onShareLog,
     slots = [],
-    onBookSlot
+    onBookSlot,
+    onBroadcast,
+    currentUser
 }) => {
   // Tabs Config
   const TABS = [
@@ -162,6 +166,10 @@ const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
 
   // --- BOOKING STATE ---
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
+
+  // --- BROADCAST STATE ---
+  const [broadcastMessage, setBroadcastMessage] = useState('');
+  const [broadcastExpiry, setBroadcastExpiry] = useState('24h');
 
   // Initialize Config
   useEffect(() => {
@@ -378,6 +386,33 @@ The Management Team`);
       log.cardTitle.toLowerCase().includes(logSearch.toLowerCase())
   );
 
+  // --- BROADCAST HANDLER ---
+  const handleInternalBroadcast = () => {
+      if (!broadcastMessage.trim() || !onBroadcast || !currentUser) return;
+
+      const now = new Date();
+      let expiresAt = new Date();
+      
+      switch(broadcastExpiry) {
+          case '24h': expiresAt.setHours(now.getHours() + 24); break;
+          case '48h': expiresAt.setHours(now.getHours() + 48); break;
+          case '1week': expiresAt.setDate(now.getDate() + 7); break;
+      }
+
+      onBroadcast({
+          id: `ann-${Date.now()}`,
+          level: 'company',
+          companyId: currentUser.companyId,
+          authorName: currentUser.name,
+          message: broadcastMessage,
+          expiresAt: expiresAt.toISOString(),
+          createdAt: now.toISOString()
+      });
+
+      setBroadcastMessage('');
+      alert('Internal broadcast sent to team members.');
+  };
+
   // --- HELPER: GRAPH PATH GENERATOR ---
   const getGraphPath = (data: number[]) => {
       const max = Math.max(...data) * 1.1;
@@ -562,6 +597,41 @@ The Management Team`);
                         exit={{ opacity: 0, y: -10 }}
                         className="space-y-6"
                     >
+                        {/* Internal Broadcast Widget */}
+                        <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                            <div className="flex items-center gap-2 mb-4">
+                                <div className="p-2 bg-purple-50 text-purple-600 rounded-lg">
+                                    <Megaphone size={18} />
+                                </div>
+                                <h3 className="font-bold text-slate-800">Internal Broadcast</h3>
+                            </div>
+                            <div className="flex gap-4">
+                                <input 
+                                    type="text" 
+                                    placeholder="Type urgent message for your team..." 
+                                    value={broadcastMessage}
+                                    onChange={(e) => setBroadcastMessage(e.target.value)}
+                                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                />
+                                <select 
+                                    value={broadcastExpiry}
+                                    onChange={(e) => setBroadcastExpiry(e.target.value)}
+                                    className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 text-slate-600 font-bold"
+                                >
+                                    <option value="24h">24 Hours</option>
+                                    <option value="48h">48 Hours</option>
+                                    <option value="1week">1 Week</option>
+                                </select>
+                                <button 
+                                    onClick={handleInternalBroadcast}
+                                    disabled={!broadcastMessage}
+                                    className="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition-colors flex items-center gap-2 disabled:opacity-50"
+                                >
+                                    Broadcast <Send size={16} />
+                                </button>
+                            </div>
+                        </div>
+
                         {/* Booking Widget */}
                         <div className="bg-gradient-to-r from-indigo-900 to-[#192f61] rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
                             <div className="relative z-10 flex justify-between items-center">

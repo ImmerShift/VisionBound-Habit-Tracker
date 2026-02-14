@@ -30,6 +30,18 @@ export interface AppNotification {
   icon?: string; // 'zap', 'heart', 'book'
 }
 
+export interface Announcement {
+  id: string;
+  level: 'platform' | 'company'; // 'platform' = from Superadmin, 'company' = from Manager
+  companyId?: number; // Null if platform-level
+  authorName: string;
+  message: string;
+  ctaLink?: string; // Optional link to a Course, Card, or External URL
+  ctaLabel?: string; // e.g., 'Join Meeting' or 'View SOP'
+  expiresAt: string; // ISO date to auto-hide the banner
+  createdAt: string;
+}
+
 export interface FeedbackTicket {
   id: string;
   userId: string; // The user who reported it

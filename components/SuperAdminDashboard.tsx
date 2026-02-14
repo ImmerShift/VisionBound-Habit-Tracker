@@ -8,9 +8,9 @@ import {
   Lock, Unlock, ChevronRight, Activity, Clock, RefreshCw,
   ShoppingBag, Upload, Download, FileSpreadsheet, Eye, X,
   ArrowLeft, Mail, UserPlus, FileDown, ArrowRight, TrendingUp, DollarSign,
-  Inbox, Check
+  Inbox, Check, Megaphone, Send
 } from 'lucide-react';
-import { CardData, CoachingSlot, StoreItem, ClientUser, GamificationConfig, FeedbackTicket } from '../types';
+import { CardData, CoachingSlot, StoreItem, ClientUser, GamificationConfig, FeedbackTicket, Announcement } from '../types';
 
 interface SuperAdminDashboardProps {
   cards: CardData[];
@@ -23,6 +23,7 @@ interface SuperAdminDashboardProps {
   onUpdateGameConfig?: (config: GamificationConfig) => void;
   tickets?: FeedbackTicket[];
   onResolveTicket?: (id: string) => void;
+  onBroadcast?: (announcement: Announcement) => void;
 }
 
 // --- MOCK DATA ---
@@ -49,13 +50,18 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
     gameConfig,
     onUpdateGameConfig,
     tickets = [],
-    onResolveTicket
+    onResolveTicket,
+    onBroadcast
 }) => {
   const [activeTab, setActiveTab] = useState<'clients' | 'cms' | 'booking' | 'store' | 'broadcast' | 'economy' | 'inbox'>('clients');
   
   // Local State
   const [clients, setClients] = useState(MOCK_CLIENTS);
+  
+  // Broadcast State
   const [broadcastMsg, setBroadcastMsg] = useState('');
+  const [broadcastExpiry, setBroadcastExpiry] = useState('24h');
+  const [broadcastLink, setBroadcastLink] = useState('');
   
   // Client Management State
   const [selectedClient, setSelectedClient] = useState<typeof MOCK_CLIENTS[0] | null>(null);
@@ -85,10 +91,32 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
     setClients(prev => prev.map(c => c.id === id ? { ...c, status: c.status === 'active' ? 'suspended' : 'active' } : c));
   };
 
-  const handleBroadcast = () => {
-    if (!broadcastMsg) return;
-    alert(`Broadcast sent to ${clients.reduce((acc, c) => acc + c.users, 0)} users.`);
+  const handleBroadcastSubmit = () => {
+    if (!broadcastMsg.trim() || !onBroadcast) return;
+
+    const now = new Date();
+    let expiresAt = new Date();
+    
+    switch(broadcastExpiry) {
+        case '24h': expiresAt.setHours(now.getHours() + 24); break;
+        case '48h': expiresAt.setHours(now.getHours() + 48); break;
+        case '1week': expiresAt.setDate(now.getDate() + 7); break;
+    }
+
+    onBroadcast({
+        id: `sys-ann-${Date.now()}`,
+        level: 'platform',
+        authorName: 'VisionBound HQ',
+        message: broadcastMsg,
+        ctaLink: broadcastLink || undefined,
+        ctaLabel: broadcastLink ? 'View Details' : undefined,
+        expiresAt: expiresAt.toISOString(),
+        createdAt: now.toISOString()
+    });
+
     setBroadcastMsg('');
+    setBroadcastLink('');
+    alert(`System-wide broadcast sent to ${clients.reduce((acc, c) => acc + c.users, 0)} users.`);
   };
 
   const handleAddCard = () => {
@@ -1075,23 +1103,48 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                          <div className="w-16 h-16 bg-indigo-900/20 text-indigo-500 rounded-2xl flex items-center justify-center mb-6 border border-indigo-500/20">
                              <Radio size={32} />
                          </div>
-                         <h2 className="text-2xl font-bold text-white mb-2">System Broadcast</h2>
+                         <h2 className="text-2xl font-bold text-white mb-2">Platform Broadcaster</h2>
                          <p className="text-slate-400 text-sm mb-8 leading-relaxed">
-                             This message will be pushed to all active devices immediately. Use for urgent system updates or global announcements.
+                             This message will be pushed to ALL active devices across ALL companies immediately. Use for urgent system updates or global announcements.
                          </p>
                          
                          <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Notification Message</label>
                          <textarea 
                             value={broadcastMsg}
                             onChange={(e) => setBroadcastMsg(e.target.value)}
-                            placeholder="Type your message here..."
-                            className="w-full bg-slate-900 border border-slate-700 rounded-xl p-4 text-white mb-6 h-32 focus:border-indigo-500 focus:outline-none resize-none font-medium"
+                            placeholder="Type your system-wide message here..."
+                            className="w-full bg-slate-900 border border-slate-700 rounded-xl p-4 text-white mb-4 h-32 focus:border-indigo-500 focus:outline-none resize-none font-medium"
                          />
+
+                         <div className="flex gap-4 mb-6">
+                             <div className="flex-1">
+                                 <label className="block text-xs font-bold text-slate-500 uppercase mb-2">Expiration</label>
+                                 <select 
+                                    value={broadcastExpiry}
+                                    onChange={(e) => setBroadcastExpiry(e.target.value)}
+                                    className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white focus:border-indigo-500 focus:outline-none"
+                                 >
+                                     <option value="24h">24 Hours</option>
+                                     <option value="48h">48 Hours</option>
+                                     <option value="1week">1 Week</option>
+                                 </select>
+                             </div>
+                             <div className="flex-1">
+                                 <label className="block text-xs font-bold text-slate-500 uppercase mb-2">CTA Link (Optional)</label>
+                                 <input 
+                                    type="text"
+                                    value={broadcastLink}
+                                    onChange={(e) => setBroadcastLink(e.target.value)}
+                                    placeholder="https://..."
+                                    className="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-white focus:border-indigo-500 focus:outline-none"
+                                 />
+                             </div>
+                         </div>
                          
                          <div className="flex justify-between items-center">
                              <span className="text-xs text-slate-500 font-mono">Target: All Users (1,219)</span>
                              <button 
-                                onClick={handleBroadcast}
+                                onClick={handleBroadcastSubmit}
                                 disabled={!broadcastMsg}
                                 className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-8 rounded-xl flex items-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                              >

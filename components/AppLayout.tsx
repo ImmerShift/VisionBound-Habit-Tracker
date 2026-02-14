@@ -6,8 +6,9 @@ import Sidebar from './Sidebar';
 import BottomNav from './BottomNav';
 import EmergencyModal from './EmergencyModal';
 import MobileMenu from './MobileMenu';
+import AnnouncementBanner from './AnnouncementBanner';
 import { LighthouseIcon } from './LighthouseIcon';
-import { ShopConfig, CardData, AppMode } from '../types';
+import { ShopConfig, CardData, AppMode, Announcement } from '../types';
 import { useHabitContext } from '../contexts/HabitContext';
 
 const MotionButton = motion.button as any;
@@ -24,6 +25,7 @@ interface AppLayoutProps {
   onModeToggle?: () => void;
   avatarImage?: string | null;
   unreadNotificationsCount?: number;
+  announcements?: Announcement[];
 }
 
 const AppLayout: React.FC<AppLayoutProps> = ({ 
@@ -37,7 +39,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   appMode,
   onModeToggle,
   avatarImage,
-  unreadNotificationsCount = 0
+  unreadNotificationsCount = 0,
+  announcements = []
 }) => {
   const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -63,60 +66,66 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   const showRewards = shopConfig?.isActive || isManager;
 
   return (
-    <div className="flex h-screen bg-slate-50 overflow-hidden relative">
-      {/* Sidebar - Fixed Left (Hidden on Mobile/Tablet) */}
-      <div className="hidden lg:block">
-        <Sidebar 
-            currentTab={currentTab} 
-            onTabChange={onTabChange} 
-            user={{ ...user, role: 'manager' }} 
-            shopConfig={shopConfig}
-            onLogout={onLogout}
-            appMode={appMode}
-            onModeToggle={onModeToggle}
-            avatarImage={avatarImage}
-            unreadNotificationsCount={unreadNotificationsCount}
-        />
-      </div>
+    <div className="flex h-screen bg-slate-50 overflow-hidden relative flex-col">
+      
+      {/* Announcement Banner (Top of Everything) */}
+      <AnnouncementBanner announcements={announcements} />
 
-      {/* Main Content Area - Scrollable */}
-      <div className="flex-1 flex flex-col h-full lg:ml-64 transition-all duration-300 relative">
-        
-        {/* Mobile/Tablet Header (Sticky) */}
-        <header className="lg:hidden bg-white/90 backdrop-blur-md sticky top-0 z-30 px-4 pt-safe-top pb-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0 shadow-sm">
-            <div className="flex items-center gap-2">
-                <div className={`p-1.5 rounded-lg text-white shadow-sm ${isStressDetected ? 'bg-orange-500 animate-pulse' : 'bg-[#192f61]'}`}>
-                    <LighthouseIcon size={18} />
-                </div>
-                <span className="font-bold text-[#192f61] tracking-tight text-sm">VisionBound</span>
-            </div>
-            <h1 className="text-xs font-bold text-slate-500 uppercase tracking-wide bg-slate-100 px-2 py-1 rounded-md">
-                {getHeaderTitle()}
-            </h1>
-        </header>
-
-        {/* Scrollable Container - Smart Padding Logic */}
-        <main 
-          className={`
-            flex-1 overflow-y-auto overflow-x-hidden relative scroll-smooth
-            ${currentTab === 'deck' ? 'p-0' : 'px-4 py-6 lg:p-10'} 
-          `}
-        >
-            <div className={`mx-auto w-full ${currentTab === 'deck' ? 'max-w-7xl' : 'max-w-6xl'}`}>
-               {children}
-               {/* Spacer for bottom scroll */}
-               <div className="h-28 lg:h-20" /> 
-            </div>
-        </main>
-
-        {/* Mobile/Tablet Bottom Nav (Absolute Bottom) */}
-        <div className="lg:hidden absolute bottom-0 left-0 right-0 z-50">
-            <BottomNav 
+      <div className="flex flex-1 overflow-hidden relative">
+        {/* Sidebar - Fixed Left (Hidden on Mobile/Tablet) */}
+        <div className="hidden lg:block h-full">
+            <Sidebar 
                 currentTab={currentTab} 
                 onTabChange={onTabChange} 
-                onMenuClick={() => setIsMobileMenuOpen(true)}
-                showRewards={showRewards}
+                user={{ ...user, role: 'manager' }} 
+                shopConfig={shopConfig}
+                onLogout={onLogout}
+                appMode={appMode}
+                onModeToggle={onModeToggle}
+                avatarImage={avatarImage}
+                unreadNotificationsCount={unreadNotificationsCount}
             />
+        </div>
+
+        {/* Main Content Area - Scrollable */}
+        <div className="flex-1 flex flex-col h-full lg:ml-64 transition-all duration-300 relative">
+            
+            {/* Mobile/Tablet Header (Sticky) */}
+            <header className="lg:hidden bg-white/90 backdrop-blur-md sticky top-0 z-30 px-4 pt-safe-top pb-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0 shadow-sm">
+                <div className="flex items-center gap-2">
+                    <div className={`p-1.5 rounded-lg text-white shadow-sm ${isStressDetected ? 'bg-orange-500 animate-pulse' : 'bg-[#192f61]'}`}>
+                        <LighthouseIcon size={18} />
+                    </div>
+                    <span className="font-bold text-[#192f61] tracking-tight text-sm">VisionBound</span>
+                </div>
+                <h1 className="text-xs font-bold text-slate-500 uppercase tracking-wide bg-slate-100 px-2 py-1 rounded-md">
+                    {getHeaderTitle()}
+                </h1>
+            </header>
+
+            {/* Scrollable Container - Smart Padding Logic */}
+            <main 
+            className={`
+                flex-1 overflow-y-auto overflow-x-hidden relative scroll-smooth
+                ${currentTab === 'deck' ? 'p-0' : 'px-4 py-6 lg:p-10'} 
+            `}
+            >
+                <div className={`mx-auto w-full ${currentTab === 'deck' ? 'max-w-7xl' : 'max-w-6xl'}`}>
+                {children}
+                {/* Spacer for bottom scroll */}
+                <div className="h-28 lg:h-20" /> 
+                </div>
+            </main>
+
+            {/* Mobile/Tablet Bottom Nav (Absolute Bottom) */}
+            <div className="lg:hidden absolute bottom-0 left-0 right-0 z-50">
+                <BottomNav 
+                    currentTab={currentTab} 
+                    onTabChange={onTabChange} 
+                    onMenuClick={() => setIsMobileMenuOpen(true)}
+                    showRewards={showRewards}
+                />
+            </div>
         </div>
       </div>
 
