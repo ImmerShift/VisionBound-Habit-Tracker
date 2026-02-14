@@ -1,70 +1,106 @@
 
-export enum CardCategory {
-  Foundation = 'Foundation',
-  Interaction = 'Interaction',
-  Team = 'Team', // Mapped to Empathy/Culture in new schema if needed, or kept for backward compat
-  Gratitude = 'Gratitude',
-  Culture = 'Culture',
-  SelfCare = 'Self-Care',
-  Empathy = 'Empathy' // Added Empathy
+export interface StoreItem {
+  id: string; // UUID format
+  name: string;
+  description: string;
+  price: number;
+  imageUrl: string;
+  category: 'physical' | 'digital' | 'service';
+  inStock: boolean;
+}
+
+export interface GamificationConfig {
+  pointsPerHabit: number;       // Default: 10
+  pointsPerStreakBonus: number; // Default: 50
+  pointsPerPerfectDay: number;  // Default: 100
+  storeInflationRate: number;   // Default: 1.0 (Normal prices)
+}
+
+export type NotificationType = 'info' | 'success' | 'warning' | 'alert';
+
+export interface AppNotification {
+  id: string;
+  userId: string;
+  title: string;
+  message: string;
+  type: NotificationType;
+  link?: string; // e.g. 'tribe' or 'academy'
+  isRead: boolean;
+  createdAt: string; // ISO Date
+  icon?: string; // 'zap', 'heart', 'book'
+}
+
+export interface FeedbackTicket {
+  id: string;
+  userId: string; // The user who reported it
+  userEmail: string;
+  targetId: string | number; // ID of the Card or Video
+  targetTitle: string; // Title of the content
+  issueType: 'broken_link' | 'typo' | 'disagreement' | 'suggestion';
+  message: string;
+  status: 'open' | 'resolved';
+  createdAt: string; // ISO Date
+}
+
+export interface ClientUser {
+  id: string;
+  name: string;
+  email: string;
+  department: string; // e.g., 'Front Office', 'F&B'
+  role: 'manager' | 'employee';
+  status: 'active' | 'pending'; // 'pending' means invite sent
+  companyId: number; // Links to MOCK_CLIENTS
+}
+
+export interface CardData {
+  id: string | number;
+  number?: string;
+  category: string;
+  title: string;
+  text?: string;
+  prompt?: string;
+  description?: string;
+  quote: string;
+  author: string;
+  color: string;
+  icon?: any;
+  status?: string;
 }
 
 export enum BucketType {
-  NeedsWork = 'NEEDS_WORK',
-  Neutral = 'NEUTRAL',
-  Mastered = 'MASTERED'
+  NeedsWork = 'needs_work',
+  Neutral = 'neutral',
+  Mastered = 'mastered'
 }
 
 export type AppMode = 'service' | 'leadership';
 
-export interface CardData {
-  id: number | string;
-  category: string;
-  color: string;
-  
-  // Universal Schema
-  title: string;
-  description: string;
-  prompt: string;
-  icon?: any; // Lucide Icon Component
-  status?: 'active' | 'pool' | 'mastered'; // Added status field
-
-  // Legacy/Backwards Compatibility (Optional)
-  number?: string; 
-  text?: string; 
-  quote?: string;
-  author?: string; 
-}
-
-export interface AssessmentState {
-  needsWork: CardData[];
-  neutral: CardData[];
-  mastered: CardData[];
-}
-
-export interface AssessmentHistoryEntry {
-  id: string;
-  date: number;
-  mode: AppMode;
-  counts: {
-    needsWork: number;
-    neutral: number;
-    mastered: number;
-  };
-}
-
 export interface ActiveHabit extends CardData {
-  streak: number; // 0-21 (Individual habit streak)
+  streak: number;
   todayLogged: boolean;
-  lastLogged?: Date;
 }
 
-export type PostType = 'habit' | 'manual' | 'milestone';
+export interface JournalLog {
+  id: string;
+  userName: string;
+  userRole: string;
+  userAvatar: string;
+  cardId: string | number;
+  cardTitle: string;
+  cardCategory: string;
+  entryText: string;
+  timestamp: string;
+  status: 'pending' | 'reviewed';
+  likes?: number;
+  isLiked?: boolean;
+  managerComments?: string[];
+  isSharedToFeed?: boolean;
+}
 
 export interface Comment {
   id: number;
   user: string;
-  role: string;
+  role?: string;
   avatar: string;
   text: string;
   timestamp: string;
@@ -74,29 +110,21 @@ export interface Comment {
 
 export interface FeedPostData {
   id: number;
-  type: PostType;
+  type: 'habit' | 'manual' | 'milestone';
   user: string;
   role: string;
-  avatar: string; // Initials
-  
-  // Content
-  actionText: string;
-  imageUrl?: string;
-  
-  // For Habit Logs
-  cardId?: number | string;
-  cardColor?: string;
-
-  // For Milestones
-  milestoneTitle?: string;
-  milestoneIcon?: 'fire' | 'trophy' | 'star';
-  
-  // Social
-  likes: number;
-  comments: number; // Keep for display count
-  commentsList?: Comment[]; // Actual data
+  avatar: string;
   timestamp: string;
+  actionText?: string;
+  cardId?: string | number;
+  cardColor?: string;
+  imageUrl?: string;
+  likes: number;
   likedByMe: boolean;
+  comments: number;
+  commentsList?: Comment[];
+  milestoneTitle?: string;
+  milestoneIcon?: string;
 }
 
 export interface TribeMember {
@@ -111,7 +139,7 @@ export interface TribeMember {
 export interface StreakState {
   current: number;
   longest: number;
-  lastLogDate: string | null; // YYYY-MM-DD
+  lastLogDate: string | null;
   milestonesHit: number[];
 }
 
@@ -121,17 +149,23 @@ export interface UserStats {
   company: string;
   email: string;
   visionScore: number;
-  streak: StreakState; // Updated to complex object
+  streak: StreakState;
   cardsMastered: number;
   cardsNeedsWork: number;
   cardsNeutral: number;
-  masteredList: (number | string)[]; // IDs of mastered cards
+  masteredList: string[]; // Card IDs
   subscription: {
     plan: string;
     payer: string;
-    status: 'active' | 'expired';
+    status: string;
     renewalDate: string;
   };
+}
+
+export interface ShopConfig {
+  isActive: boolean;
+  companyName: string;
+  adminEmails: string[];
 }
 
 export interface Reward {
@@ -140,30 +174,48 @@ export interface Reward {
   cost: number;
   type: 'real' | 'digital';
   icon: string;
-  imageUrl?: string; // New: Support for real photos
+  imageUrl?: string;
 }
 
-export interface ShopConfig {
-  isActive: boolean;
-  companyName: string;
-  adminEmails?: string[]; // Changed to array for multiple emails
-}
-
-export interface JournalLog {
+export interface CoachingSlot {
   id: string;
-  userName: string;
-  userRole: string;
-  userAvatar: string;
-  cardId: string | number;
-  cardTitle: string;
-  cardCategory: string;
-  entryText: string;
-  timestamp: string; // ISO String or readable string
-  status: 'reviewed' | 'pending';
-  
-  // New interactions
-  likes?: number;
-  isLiked?: boolean;
-  managerComments?: string[]; // Simple array of comment strings for now
-  isSharedToFeed?: boolean;
+  date: string;
+  time: string;
+  status: 'open' | 'booked' | 'closed';
+  bookedBy?: string;
+  bookedByCompany?: string;
+}
+
+export interface Lesson {
+  id: string;
+  title: string;
+  type: 'video' | 'quiz';
+  duration: string;
+  videoUrl?: string;
+  associatedCardId?: string;
+  quiz?: any[]; // Simplified
+}
+
+export interface Module {
+  id: string;
+  title: string;
+  description: string;
+  lessons: Lesson[];
+}
+
+export interface Course {
+  id: string;
+  title: string;
+  description: string;
+  thumbnailUrl: string;
+  level: string;
+  totalDuration: string;
+  modules: Module[];
+}
+
+export interface UserCourseProgress {
+  courseId: string;
+  isCompleted: boolean;
+  completedLessonIds: string[];
+  currentLessonId?: string;
 }

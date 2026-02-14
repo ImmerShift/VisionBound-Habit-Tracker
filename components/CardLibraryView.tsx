@@ -4,13 +4,14 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Filter, Compass, Layers, X, GraduationCap, School, Check } from 'lucide-react';
 import { CARDS as DEFAULT_SERVICE_CARDS } from '../constants';
 import { LEADERSHIP_CARDS } from '../data/leadershipCards';
-import { CardData, AppMode, ActiveHabit } from '../types';
+import { CardData, AppMode, ActiveHabit, FeedbackTicket } from '../types';
 import HotTipCard from './HotTipCard';
 
 interface CardLibraryViewProps {
   appMode?: AppMode;
   activeHabits?: ActiveHabit[];
-  cards?: CardData[]; // Updated Prop
+  cards?: CardData[]; 
+  onReportIssue?: (targetId: string | number, targetTitle: string, issueType: FeedbackTicket['issueType'], message: string) => void;
 }
 
 // Filters configuration
@@ -21,7 +22,17 @@ const LEADERSHIP_FILTERS = ['All', 'See the Future', 'Engage the Team', 'Reinven
 type DeckType = 'service' | 'leadership' | 'teachers' | 'students';
 
 // Wrapper component to maintain individual flip state
-const LibraryCardWrapper = ({ card, isApplied, isMastered }: { card: CardData, isApplied: boolean, isMastered: boolean }) => {
+const LibraryCardWrapper = ({ 
+    card, 
+    isApplied, 
+    isMastered, 
+    onReportIssue 
+}: { 
+    card: CardData, 
+    isApplied: boolean, 
+    isMastered: boolean,
+    onReportIssue?: (targetId: string | number, targetTitle: string, issueType: FeedbackTicket['issueType'], message: string) => void;
+}) => {
   const [isFlipped, setIsFlipped] = useState(false);
   
   return (
@@ -31,10 +42,11 @@ const LibraryCardWrapper = ({ card, isApplied, isMastered }: { card: CardData, i
           isFlipped={isFlipped} 
           onClick={() => setIsFlipped(!isFlipped)} 
           variant="standard"
+          onReportIssue={onReportIssue}
         />
         {/* Mastery/Applied Badges */}
         {(isMastered || isApplied) && (
-            <div className="absolute top-2 right-2 z-20 flex gap-1">
+            <div className="absolute top-2 right-2 z-20 flex gap-1 pointer-events-none">
                 {isMastered && (
                     <div className="bg-green-500 text-white p-1 rounded-full shadow-sm" title="Mastered">
                         <Check size={12} strokeWidth={3} />
@@ -54,7 +66,8 @@ const LibraryCardWrapper = ({ card, isApplied, isMastered }: { card: CardData, i
 const CardLibraryView: React.FC<CardLibraryViewProps> = ({ 
     appMode = 'service', 
     activeHabits = [],
-    cards
+    cards,
+    onReportIssue
 }) => {
   const [selectedDeck, setSelectedDeck] = useState<DeckType>(appMode as DeckType);
   const [activeFilter, setActiveFilter] = useState('All');
@@ -237,6 +250,7 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({
                                     card={cardWithStreak} 
                                     isApplied={status.isApplied} 
                                     isMastered={status.isMastered} 
+                                    onReportIssue={onReportIssue}
                                 />
                             </motion.div>
                         );

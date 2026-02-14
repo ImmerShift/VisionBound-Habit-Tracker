@@ -1,6 +1,6 @@
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { ActiveHabit, JournalLog, AppMode } from '../types';
+import { ActiveHabit, JournalLog, AppMode, GamificationConfig } from '../types';
 
 interface HabitContextType {
   serviceHabits: ActiveHabit[];
@@ -10,11 +10,24 @@ interface HabitContextType {
   journalLogs: JournalLog[];
   addJournalLog: (log: JournalLog) => void;
   updateHabit: (habit: ActiveHabit, mode: AppMode) => void;
+  gameConfig: GamificationConfig; // Added config
 }
 
 const HabitContext = createContext<HabitContextType | undefined>(undefined);
 
-export const HabitProvider: React.FC<{ children: ReactNode; initialLogs?: JournalLog[] }> = ({ children, initialLogs = [] }) => {
+// Default config if none provided (Fallbacks)
+const DEFAULT_CONFIG: GamificationConfig = {
+  pointsPerHabit: 10,
+  pointsPerStreakBonus: 50,
+  pointsPerPerfectDay: 100,
+  storeInflationRate: 1.0,
+};
+
+export const HabitProvider: React.FC<{ 
+  children: ReactNode; 
+  initialLogs?: JournalLog[];
+  config?: GamificationConfig; // Optional prop
+}> = ({ children, initialLogs = [], config = DEFAULT_CONFIG }) => {
   const [serviceHabits, setServiceHabits] = useState<ActiveHabit[]>([]);
   const [leadershipHabits, setLeadershipHabits] = useState<ActiveHabit[]>([]);
   const [journalLogs, setJournalLogs] = useState<JournalLog[]>(initialLogs);
@@ -39,7 +52,8 @@ export const HabitProvider: React.FC<{ children: ReactNode; initialLogs?: Journa
       setLeadershipHabits,
       journalLogs,
       addJournalLog,
-      updateHabit
+      updateHabit,
+      gameConfig: config
     }}>
       {children}
     </HabitContext.Provider>

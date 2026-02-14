@@ -41,6 +41,7 @@ interface TribeFeedViewProps {
   posts: FeedPostData[];
   onUpdatePosts: (posts: FeedPostData[]) => void;
   onClearSharedPost?: () => void;
+  onSimulateInteraction?: () => void;
 }
 
 const TribeFeedView: React.FC<TribeFeedViewProps> = ({ 
@@ -49,7 +50,8 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
     currentUserAvatar,
     posts,
     onUpdatePosts,
-    onClearSharedPost
+    onClearSharedPost,
+    onSimulateInteraction
 }) => {
   const [members, setMembers] = useState<TribeMember[]>(MOCK_MEMBERS);
   const [searchQuery, setSearchQuery] = useState('');
@@ -198,6 +200,10 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
     }
 
     onUpdatePosts([newPost, ...posts]);
+    
+    if (onSimulateInteraction) {
+        onSimulateInteraction();
+    }
     
     // Reset form
     setPostInput('');
@@ -624,3 +630,4 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
 };
 
 export default TribeFeedView;
+    

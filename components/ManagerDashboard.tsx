@@ -5,9 +5,11 @@ import {
   Users, TrendingUp, Activity, ShieldAlert, BarChart3, ArrowUpRight, 
   UserPlus, Trash2, Gift, Plus, Settings, Coffee, Car, Clock, Crown, Image as ImageIcon, 
   Mail, X, PlusCircle, Check, FileText, Search, CheckCircle2, Heart, MessageCircle, Share2,
-  FileSpreadsheet, ChevronDown, Crop, AlertTriangle, Send, PackageCheck, Pencil, Copy
+  FileSpreadsheet, ChevronDown, Crop, AlertTriangle, Send, PackageCheck, Pencil, Copy,
+  Calendar
 } from 'lucide-react';
-import { Reward, ShopConfig, JournalLog } from '../types';
+import { Reward, ShopConfig, JournalLog, CoachingSlot } from '../types';
+import BookingModal from './BookingModal';
 // Reward Icons
 import {
   Plane, Ticket, Music, Camera, Gamepad, Smartphone, Laptop, Watch, Headphones,
@@ -30,6 +32,8 @@ interface ManagerDashboardProps {
     logs?: JournalLog[];
     onUpdateLogs?: (logs: JournalLog[]) => void;
     onShareLog?: (log: JournalLog) => void;
+    slots?: CoachingSlot[];
+    onBookSlot?: (slotId: string) => void;
 }
 
 // --- MOCK TEAM DATA ---
@@ -100,7 +104,9 @@ const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
     onUpdateShopConfig,
     logs = [],
     onUpdateLogs,
-    onShareLog
+    onShareLog,
+    slots = [],
+    onBookSlot
 }) => {
   // Tabs Config
   const TABS = [
@@ -153,6 +159,9 @@ const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
   const [commentText, setCommentText] = useState('');
   // For Editing Comments
   const [editingComment, setEditingComment] = useState<{ logId: string, index: number, text: string } | null>(null);
+
+  // --- BOOKING STATE ---
+  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
   // Initialize Config
   useEffect(() => {
@@ -501,6 +510,15 @@ The Management Team`);
       );
   };
 
+  // Get next available slot for widget
+  const getNextSlot = () => {
+      if (!slots) return null;
+      const now = new Date();
+      const available = slots.filter(s => s.status === 'open' && new Date(`${s.date} ${s.time}`) > now);
+      return available.sort((a,b) => new Date(`${a.date} ${a.time}`).getTime() - new Date(`${b.date} ${b.time}`).getTime())[0];
+  };
+  const nextSlot = getNextSlot();
+
   return (
     <div className="min-h-full pb-20">
             {/* Header */}
@@ -544,6 +562,35 @@ The Management Team`);
                         exit={{ opacity: 0, y: -10 }}
                         className="space-y-6"
                     >
+                        {/* Booking Widget */}
+                        <div className="bg-gradient-to-r from-indigo-900 to-[#192f61] rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+                            <div className="relative z-10 flex justify-between items-center">
+                                <div>
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <div className="bg-white/20 p-1.5 rounded-lg">
+                                            <Calendar size={18} />
+                                        </div>
+                                        <span className="text-xs font-bold uppercase tracking-wider text-indigo-200">Consultant Access</span>
+                                    </div>
+                                    <h3 className="text-xl font-bold mb-1">Book 1-on-1 Strategy Session</h3>
+                                    <p className="text-sm text-indigo-100 max-w-md">
+                                        {nextSlot 
+                                            ? `Next Available: ${new Date(nextSlot.date).toLocaleDateString('en-US', {weekday: 'short'})} at ${nextSlot.time}`
+                                            : "Check availability for upcoming slots."}
+                                    </p>
+                                </div>
+                                <button 
+                                    onClick={() => setIsBookingModalOpen(true)}
+                                    className="bg-white text-[#192f61] px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-50 transition-colors shadow-lg"
+                                >
+                                    Book Session
+                                </button>
+                            </div>
+                            
+                            {/* Background decoration */}
+                            <div className="absolute right-0 top-0 h-full w-1/3 bg-white/5 skew-x-12" />
+                        </div>
+
                         {/* KPI Cards */}
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <MotionButton
@@ -1276,6 +1323,16 @@ The Management Team`);
                     </div>
                 )}
             </AnimatePresence>
+
+            {/* BOOKING MODAL */}
+            {onBookSlot && (
+                <BookingModal 
+                    isOpen={isBookingModalOpen}
+                    onClose={() => setIsBookingModalOpen(false)}
+                    slots={slots}
+                    onBookSlot={onBookSlot}
+                />
+            )}
     </div>
   );
 };

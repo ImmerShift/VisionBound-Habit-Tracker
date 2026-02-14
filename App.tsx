@@ -12,10 +12,14 @@ import AuthView from './components/AuthView';
 import AppLayout from './components/AppLayout';
 import StreakCelebration from './components/StreakCelebration';
 import CardLibraryView from './components/CardLibraryView';
-import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPostData } from './types';
+import AcademyView from './components/AcademyView'; 
+import NotificationsView from './components/NotificationsView';
+import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPostData, UserCourseProgress, CoachingSlot, StoreItem, GamificationConfig, FeedbackTicket, AppNotification } from './types';
 import { calculateStreakUpdate, getMilestoneMessage } from './helpers/StreakLogic';
+import { checkStreakRisk, checkInactivity, generateSocialAlert } from './services/NotificationLogic';
 import { HabitProvider, useHabitContext } from './contexts/HabitContext';
 import { UNIVERSAL_CARDS as INITIAL_CARDS } from './data/cards';
+import { COURSES } from './data/lmsContent'; 
 
 const MotionDiv = motion.div as any;
 
@@ -112,7 +116,67 @@ const INITIAL_POSTS: FeedPostData[] = [
   }
 ];
 
-const AppContent: React.FC = () => {
+// Initial Store Items
+const INITIAL_STORE_ITEMS: StoreItem[] = [
+  { 
+    id: 'prod_1', 
+    name: 'VisionBound Hoodie', 
+    description: 'Premium cotton blend hoodie with embroidered logo.', 
+    price: 49.99, 
+    imageUrl: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80', 
+    category: 'physical', 
+    inStock: true 
+  },
+  { 
+    id: 'prod_2', 
+    name: 'Consultation Credit', 
+    description: '1-hour strategy session with a VisionBound expert.', 
+    price: 150.00, 
+    imageUrl: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80', 
+    category: 'service', 
+    inStock: true 
+  }
+];
+
+const INITIAL_NOTIFICATIONS: AppNotification[] = [
+  {
+    id: 'n1',
+    userId: 'current',
+    title: 'Welcome to VisionBound!',
+    message: 'We are excited to have you on board. Check your profile to get started.',
+    type: 'info',
+    isRead: false,
+    createdAt: new Date(Date.now() - 100000000).toISOString(),
+    icon: 'heart'
+  },
+  {
+    id: 'n2',
+    userId: 'current',
+    title: "Your 'Listen First' habit is trending!",
+    message: 'Your recent log has received 5 high fives from the tribe.',
+    type: 'success',
+    isRead: false,
+    link: 'tribe',
+    createdAt: new Date(Date.now() - 50000000).toISOString(),
+    icon: 'heart'
+  },
+  {
+    id: 'n3',
+    userId: 'current',
+    title: 'New Course: The L.A.S.T. Framework',
+    message: 'Master service recovery with our latest module in the Academy.',
+    type: 'info',
+    link: 'academy',
+    isRead: true,
+    createdAt: new Date(Date.now() - 20000000).toISOString(),
+    icon: 'book'
+  }
+];
+
+const AppContent: React.FC<{ 
+    gameConfig: GamificationConfig, 
+    onUpdateGameConfig: (config: GamificationConfig) => void 
+}> = ({ gameConfig, onUpdateGameConfig }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [currentTab, setCurrentTab] = useState('focus');
   const [appMode, setAppMode] = useState<AppMode>('service');
@@ -128,6 +192,25 @@ const AppContent: React.FC = () => {
     { id: 3, title: 'VIP Parking Spot', cost: 5000, type: 'real', icon: 'car' },
     { id: 4, title: 'Extra Day Off', cost: 10000, type: 'real', icon: 'clock' }
   ]);
+
+  // STORE INVENTORY STATE
+  const [storeItems, setStoreItems] = useState<StoreItem[]>(INITIAL_STORE_ITEMS);
+
+  // LMS State
+  const [courseProgress, setCourseProgress] = useState<UserCourseProgress[]>([]);
+
+  // BOOKING ENGINE STATE
+  const [coachingSlots, setCoachingSlots] = useState<CoachingSlot[]>([
+      { id: '1', date: new Date().toISOString().split('T')[0], time: '09:00 AM', status: 'open' },
+      { id: '2', date: new Date().toISOString().split('T')[0], time: '10:00 AM', status: 'booked', bookedBy: 'Sarah Jenkins', bookedByCompany: 'Merusaka' },
+      { id: '3', date: new Date().toISOString().split('T')[0], time: '02:00 PM', status: 'open' },
+  ]);
+
+  // FEEDBACK TICKETS STATE
+  const [feedbackTickets, setFeedbackTickets] = useState<FeedbackTicket[]>([]);
+
+  // NOTIFICATIONS STATE
+  const [notifications, setNotifications] = useState<AppNotification[]>(INITIAL_NOTIFICATIONS);
 
   // Local State for specific views (Assessment, User settings)
   const [serviceAssessmentDone, setServiceAssessmentDone] = useState(false);
@@ -166,7 +249,33 @@ const AppContent: React.FC = () => {
   });
 
   // DYNAMIC USER STATE
-  const [user, setUser] = useState({ name: 'Enos Jonathan', role: 'manager' });
+  const [user, setUser] = useState({ name: 'Enos Jonathan', role: 'manager', email: 'enos@merusaka.com' });
+
+  // --- THE WATCHTOWER: AUTO-GENERATED NOTIFICATIONS ---
+  useEffect(() => {
+    if (isAuthenticated && user.role !== 'guest') {
+       // 1. Check Streak Risk
+       const streakRisk = checkStreakRisk(streakState.lastLogDate);
+       if (streakRisk) {
+           setNotifications(prev => {
+               // De-dupe: Check if this risk alert (by ID which includes date) already exists
+               const exists = prev.some(n => n.id === streakRisk.id);
+               if (!exists) return [streakRisk, ...prev];
+               return prev;
+           });
+       }
+
+       // 2. Check Inactivity (Using lastLogDate as proxy for now)
+       const inactivityAlert = checkInactivity(streakState.lastLogDate);
+       if (inactivityAlert) {
+           setNotifications(prev => {
+               const exists = prev.some(n => n.id === inactivityAlert.id);
+               if (!exists) return [inactivityAlert, ...prev];
+               return prev;
+           });
+       }
+    }
+  }, [streakState.lastLogDate, isAuthenticated, user.role]);
 
   useEffect(() => {
     const storedAuth = localStorage.getItem('visionbound_auth');
@@ -195,7 +304,7 @@ const AppContent: React.FC = () => {
   const handleLogin = (name: string, role: string) => {
     localStorage.setItem('visionbound_auth', 'true');
     localStorage.setItem('visionbound_role', role);
-    setUser({ name, role });
+    setUser({ name, role, email: 'enos@merusaka.com' });
     setIsAuthenticated(true);
     
     // Auto-route based on role
@@ -210,15 +319,65 @@ const AppContent: React.FC = () => {
     localStorage.removeItem('visionbound_auth');
     localStorage.removeItem('visionbound_role');
     setIsAuthenticated(false);
-    setUser({ name: 'User', role: 'guest' }); // Reset
+    setUser({ name: 'User', role: 'guest', email: '' }); // Reset
   };
 
   const handleRedeemReward = (amount: number) => {
     setUserXP(prev => Math.max(0, prev - amount));
   };
 
+  // --- REPORT ISSUE HANDLER ---
+  const handleReportIssue = (targetId: string | number, targetTitle: string, issueType: FeedbackTicket['issueType'], message: string) => {
+      const newTicket: FeedbackTicket = {
+          id: Date.now().toString(),
+          userId: user.name, // In real app, this would be an ID
+          userEmail: user.email,
+          targetId,
+          targetTitle,
+          issueType,
+          message,
+          status: 'open',
+          createdAt: new Date().toISOString()
+      };
+      
+      setFeedbackTickets(prev => [newTicket, ...prev]);
+      alert('Thank you! Your feedback has been sent to the content team.');
+  };
+
+  // --- RESOLVE TICKET HANDLER ---
+  const handleResolveTicket = (ticketId: string) => {
+      setFeedbackTickets(prev => prev.map(t => 
+          t.id === ticketId ? { ...t, status: 'resolved' } : t
+      ));
+  };
+
+  // --- NOTIFICATION HANDLERS ---
+  const markNotificationRead = (id: string) => {
+      setNotifications(prev => prev.map(n => 
+          n.id === id ? { ...n, isRead: true } : n
+      ));
+  };
+
+  const markAllNotificationsRead = () => {
+      setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+  };
+
+  const handleTriggerNotification = (notification: AppNotification) => {
+      setNotifications(prev => [notification, ...prev]);
+  };
+
+  const handleSimulateSocialInteraction = () => {
+      setTimeout(() => {
+          const notification = generateSocialAlert('Kevin Miller', 'like');
+          handleTriggerNotification(notification);
+      }, 5000); // 5 second delay for realism
+  };
+
   const handleHabitLog = (logData?: any) => {
     setJournalIntent(null);
+
+    // Apply Economy Logic: Add points for simply logging a habit
+    setUserXP(prev => prev + gameConfig.pointsPerHabit);
 
     if (logData) {
         const newLog: JournalLog = {
@@ -241,11 +400,15 @@ const AppContent: React.FC = () => {
     const { newState, milestoneReached, justIncremented } = calculateStreakUpdate(streakState);
     setStreakState(newState);
 
-    if (justIncremented) setUserXP(prev => prev + 50);
+    // Apply Economy Logic: Add bonus points for streak increment
+    if (justIncremented) {
+        setUserXP(prev => prev + gameConfig.pointsPerStreakBonus);
+    }
 
     if (milestoneReached) {
       setCelebrationStreak(milestoneReached);
       setShowCelebration(true);
+      // Milestone bonus logic could also be dynamic if needed, staying static for now (200)
       setUserXP(prev => prev + 200);
     }
   };
@@ -287,6 +450,42 @@ const AppContent: React.FC = () => {
       setAppMode(prev => prev === 'service' ? 'leadership' : 'service');
   };
 
+  // --- LMS HANDLER ---
+  const handleLessonComplete = (courseId: string, lessonId: string) => {
+      setCourseProgress(prev => {
+          const existingProgress = prev.find(p => p.courseId === courseId);
+          if (existingProgress) {
+              if (existingProgress.completedLessonIds.includes(lessonId)) return prev;
+              
+              return prev.map(p => 
+                  p.courseId === courseId 
+                  ? { 
+                      ...p, 
+                      completedLessonIds: [...p.completedLessonIds, lessonId],
+                      currentLessonId: lessonId 
+                    } 
+                  : p
+              );
+          } else {
+              return [...prev, {
+                  courseId,
+                  isCompleted: false,
+                  completedLessonIds: [lessonId],
+                  currentLessonId: lessonId
+              }];
+          }
+      });
+  };
+
+  // --- BOOKING HANDLER ---
+  const handleBookSlot = (slotId: string) => {
+      setCoachingSlots(prev => prev.map(slot => 
+          slot.id === slotId 
+          ? { ...slot, status: 'booked' as const, bookedBy: user.name, bookedByCompany: shopConfig.companyName } 
+          : slot
+      ));
+  };
+
   const getHeaderTitle = () => {
     switch (currentTab) {
       case 'manager': return 'Command Center';
@@ -295,11 +494,16 @@ const AppContent: React.FC = () => {
       case 'store': return 'VisionBound Store';
       case 'focus': return appMode === 'leadership' ? 'Leadership Focus' : 'Daily Focus';
       case 'tribe': return 'Tribe Feed';
+      case 'academy': return 'Academy'; 
       case 'profile': return 'My Profile';
       case 'deck': return 'Card Library';
+      case 'notifications': return 'Notifications';
       default: return 'VisionBound';
     }
   };
+
+  // Calculate unread count
+  const unreadNotificationsCount = notifications.filter(n => !n.isRead).length;
 
   const renderContent = () => {
     // Role-based protection check within render
@@ -312,6 +516,14 @@ const AppContent: React.FC = () => {
         <SuperAdminDashboard 
             cards={cards}
             onUpdateCards={setCards}
+            slots={coachingSlots}
+            onUpdateSlots={setCoachingSlots}
+            storeItems={storeItems}
+            onUpdateStoreItems={setStoreItems}
+            gameConfig={gameConfig} // Pass config
+            onUpdateGameConfig={onUpdateGameConfig} // Pass setter
+            tickets={feedbackTickets}
+            onResolveTicket={handleResolveTicket}
         />
       );
       case 'manager': return (
@@ -323,6 +535,8 @@ const AppContent: React.FC = () => {
             logs={journalLogs}
             onUpdateLogs={() => {}} 
             onShareLog={handleShareLogToFeed}
+            slots={coachingSlots}
+            onBookSlot={handleBookSlot}
         />
       );
       case 'rewards': return (
@@ -336,7 +550,24 @@ const AppContent: React.FC = () => {
           onRedeem={handleRedeemReward}
         />
       );
-      case 'store': return <VisionBoundStoreView />;
+      case 'store': return (
+        <VisionBoundStoreView 
+            items={storeItems} 
+            gameConfig={gameConfig} // Pass config for inflation
+        />
+      );
+      case 'academy': return (
+        <AcademyView 
+            courses={COURSES} 
+            progress={courseProgress} 
+            onLessonComplete={handleLessonComplete}
+            onNavigateToHabit={(cardId) => {
+                // Future: Add navigation logic to specific card in Deck View or Focus View
+                // For now, simpler to just acknowledge the unlock
+            }}
+            onNotify={handleTriggerNotification}
+        />
+      );
       case 'focus': 
         return (
           <DailyFocusView 
@@ -356,6 +587,7 @@ const AppContent: React.FC = () => {
           posts={feedPosts}
           onUpdatePosts={setFeedPosts}
           onClearSharedPost={() => setSharedPostFromManager(null)}
+          onSimulateInteraction={handleSimulateSocialInteraction}
         />
       );
       case 'profile': return (
@@ -370,6 +602,15 @@ const AppContent: React.FC = () => {
             appMode={appMode}
             activeHabits={appMode === 'service' ? serviceHabits : leadershipHabits}
             cards={cards}
+            onReportIssue={handleReportIssue}
+        />
+      );
+      case 'notifications': return (
+        <NotificationsView 
+            notifications={notifications}
+            onMarkRead={markNotificationRead}
+            onMarkAllRead={markAllNotificationsRead}
+            onNavigate={setCurrentTab}
         />
       );
       default: return null;
@@ -405,6 +646,7 @@ const AppContent: React.FC = () => {
                     appMode={appMode}
                     onModeToggle={handleModeToggle}
                     avatarImage={avatarImage}
+                    unreadNotificationsCount={unreadNotificationsCount}
                 >
                 {renderContent()}
                 </AppLayout>
@@ -422,9 +664,17 @@ const AppContent: React.FC = () => {
 };
 
 const App: React.FC = () => {
+  // Global Economy Config State
+  const [gameConfig, setGameConfig] = useState<GamificationConfig>({
+    pointsPerHabit: 10,
+    pointsPerStreakBonus: 50,
+    pointsPerPerfectDay: 100,
+    storeInflationRate: 1.0,
+  });
+
   return (
-    <HabitProvider initialLogs={INITIAL_LOGS}>
-      <AppContent />
+    <HabitProvider initialLogs={INITIAL_LOGS} config={gameConfig}>
+      <AppContent gameConfig={gameConfig} onUpdateGameConfig={setGameConfig} />
     </HabitProvider>
   );
 };

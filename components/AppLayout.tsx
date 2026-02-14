@@ -23,6 +23,7 @@ interface AppLayoutProps {
   appMode?: AppMode;
   onModeToggle?: () => void;
   avatarImage?: string | null;
+  unreadNotificationsCount?: number;
 }
 
 const AppLayout: React.FC<AppLayoutProps> = ({ 
@@ -35,7 +36,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   onApplyPrinciple,
   appMode,
   onModeToggle,
-  avatarImage
+  avatarImage,
+  unreadNotificationsCount = 0
 }) => {
   const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -73,6 +75,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
             appMode={appMode}
             onModeToggle={onModeToggle}
             avatarImage={avatarImage}
+            unreadNotificationsCount={unreadNotificationsCount}
         />
       </div>
 

@@ -9,30 +9,42 @@ import {
   Layers,
   ShoppingCart
 } from 'lucide-react';
+import { StoreItem, GamificationConfig } from '../types';
 
-// Mock Data for VisionBound Materials (Real Purchases)
-const MATERIALS_CATALOG = [
-  { id: 201, title: 'VB Hot Tip Cards (Service Deck)', price: 29.95, type: 'real', icon: 'layers', desc: 'The classic 33-card deck for service excellence.' },
-  { id: 202, title: 'Customers Only Want Two Things (Book)', price: 19.95, type: 'real', icon: 'book', desc: 'Bestselling book on the core philosophy of VisionBound.' },
-  { id: 203, title: 'Leadership Pillar Cards', price: 29.95, type: 'real', icon: 'layers', desc: 'Master the 5 pillars of transformational leadership.' },
-  { id: 204, title: 'Service Recovery Brochure Pack', price: 45.00, type: 'real', icon: 'file', desc: '50-pack of tri-fold guides for the L.A.S.T. protocol.' },
-];
+interface VisionBoundStoreViewProps {
+  items?: StoreItem[];
+  gameConfig?: GamificationConfig;
+}
 
-const VisionBoundStoreView: React.FC = () => {
+const VisionBoundStoreView: React.FC<VisionBoundStoreViewProps> = ({ items = [], gameConfig }) => {
   const handleBuyMaterial = (title: string) => {
       // Mock external navigation
       window.open('https://visionbound.com/store', '_blank');
   };
 
+  // Only show in-stock items
+  const displayItems = items.filter(item => item.inStock);
+
   // Helper to render dynamic icon
-  const renderIcon = (iconName: string, className: string) => {
+  const renderIcon = (category: string, className: string) => {
     const props = { className };
-    switch (iconName) {
-      case 'book': return <Book {...props} />;
-      case 'file': return <FileText {...props} />;
-      case 'layers': return <Layers {...props} />;
-      default: return <ShoppingBag {...props} />;
-    }
+    if (category === 'service') return <FileText {...props} />;
+    if (category === 'digital') return <Layers {...props} />;
+    return <ShoppingBag {...props} />;
+  };
+
+  const getPrice = (price: number) => {
+      if (!gameConfig) return price;
+      // Note: While the store logic is mainly for external $ purchases, if these were point costs, 
+      // this is where inflation applies. For consistency with the "Economy" prompt, we display 
+      // the possibly inflated value if it were points, or just keep $ if not.
+      // Since VisionBound Store is $ based (real money), usually we don't inflate $ with game config.
+      // BUT the prompt says "a 100pt item instantly becomes 120pts".
+      // Assuming for this specific view we might display Points or just apply the logic to the $ for visual feedback of the "engine" working.
+      // Let's assume these are $ prices but affected by "Inflation" for demonstration, or we treat them as Points.
+      // The prompt specifically says "display the price as Math.ceil(item.price * gameConfig.storeInflationRate)".
+      
+      return Math.ceil(price * gameConfig.storeInflationRate);
   };
 
   return (
@@ -53,28 +65,36 @@ const VisionBoundStoreView: React.FC = () => {
 
       {/* --- STORE GRID --- */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        {MATERIALS_CATALOG.map((item) => (
+        {displayItems.length > 0 ? displayItems.map((item) => (
             <motion.div
                 layout
                 key={item.id}
                 className="bg-white p-0 rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-lg transition-all flex flex-col"
             >
-                <div className="h-40 bg-slate-100 flex items-center justify-center relative">
-                        <div className="absolute inset-0 bg-noise opacity-50 mix-blend-overlay" />
-                        <div className="w-16 h-16 bg-white rounded-xl shadow-sm flex items-center justify-center">
-                            {renderIcon(item.icon, "w-8 h-8 text-slate-700")}
+                <div className="h-48 bg-slate-100 flex items-center justify-center relative overflow-hidden">
+                        {item.imageUrl ? (
+                            <img src={item.imageUrl} alt={item.name} className="w-full h-full object-cover transition-transform hover:scale-105" />
+                        ) : (
+                            <div className="absolute inset-0 bg-noise opacity-50 mix-blend-overlay flex items-center justify-center">
+                                <div className="w-16 h-16 bg-white rounded-xl shadow-sm flex items-center justify-center">
+                                    {renderIcon(item.category, "w-8 h-8 text-slate-700")}
+                                </div>
+                            </div>
+                        )}
+                        <div className="absolute top-3 right-3 bg-white/90 backdrop-blur px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider text-slate-600 shadow-sm border border-slate-100">
+                            {item.category}
                         </div>
                 </div>
                 
                 <div className="p-5 flex-1 flex flex-col">
                     <div className="flex justify-between items-start mb-2">
-                            <h3 className="font-bold text-slate-800 text-base leading-tight">{item.title}</h3>
-                            <span className="font-black text-lg text-[#192f61]">${item.price}</span>
+                            <h3 className="font-bold text-slate-800 text-base leading-tight">{item.name}</h3>
+                            <span className="font-black text-lg text-[#192f61]">${getPrice(item.price).toFixed(2)}</span>
                     </div>
-                    <p className="text-sm text-slate-500 mb-6 flex-1">{item.desc}</p>
+                    <p className="text-sm text-slate-500 mb-6 flex-1 line-clamp-3">{item.description}</p>
                     
                     <button 
-                        onClick={() => handleBuyMaterial(item.title)}
+                        onClick={() => handleBuyMaterial(item.name)}
                         className="w-full py-3 border-2 border-[#192f61] text-[#192f61] rounded-xl font-bold text-sm flex items-center justify-center gap-2 hover:bg-[#192f61] hover:text-white transition-all group"
                     >
                         <span>Buy Now</span>
@@ -82,7 +102,11 @@ const VisionBoundStoreView: React.FC = () => {
                     </button>
                 </div>
             </motion.div>
-        ))}
+        )) : (
+            <div className="col-span-full py-12 text-center text-slate-400 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                <p>No products currently available.</p>
+            </div>
+        )}
         
         {/* Promo Box */}
         <div className="bg-indigo-900 rounded-2xl p-6 text-white flex flex-col justify-center items-center text-center">

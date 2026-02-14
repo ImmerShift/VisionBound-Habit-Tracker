@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { CheckCircle, Users, User, Layers, LogOut, BarChart3, Gift, Compass, ShoppingBag } from 'lucide-react';
+import { CheckCircle, Users, User, Layers, LogOut, BarChart3, Gift, Compass, ShoppingBag, GraduationCap, Bell } from 'lucide-react';
 import { LighthouseIcon } from './LighthouseIcon';
 import { ShopConfig, AppMode } from '../types';
 
@@ -13,9 +13,20 @@ interface SidebarProps {
   appMode?: AppMode;
   onModeToggle?: () => void;
   avatarImage?: string | null;
+  unreadNotificationsCount?: number;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ currentTab, onTabChange, user, shopConfig, onLogout, appMode, onModeToggle, avatarImage }) => {
+const Sidebar: React.FC<SidebarProps> = ({ 
+  currentTab, 
+  onTabChange, 
+  user, 
+  shopConfig, 
+  onLogout, 
+  appMode, 
+  onModeToggle, 
+  avatarImage,
+  unreadNotificationsCount = 0
+}) => {
   const isManager = user?.role === 'manager' || user?.role === 'admin' || user?.role === 'superadmin';
   const isLeadership = appMode === 'leadership';
   
@@ -36,6 +47,8 @@ const Sidebar: React.FC<SidebarProps> = ({ currentTab, onTabChange, user, shopCo
   const navItems = [
     { id: 'focus', label: 'Daily Focus', icon: CheckCircle },
     { id: 'tribe', label: 'Tribe Feed', icon: Users },
+    { id: 'notifications', label: 'Notifications', icon: Bell }, // Added Notifications
+    { id: 'academy', label: 'Academy', icon: GraduationCap },
   ];
 
   const showRewards = isManager || (shopConfig?.isActive);
@@ -81,7 +94,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentTab, onTabChange, user, shopCo
                   key={item.id}
                   onClick={() => onTabChange(item.id)}
                   className={`
-                    w-full flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200 group
+                    w-full flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200 group relative
                     ${isActive 
                       ? `bg-white ${theme.activeItem} font-bold shadow-lg` 
                       : `${theme.inactiveItemText}`
@@ -93,6 +106,13 @@ const Sidebar: React.FC<SidebarProps> = ({ currentTab, onTabChange, user, shopCo
                     className={isActive ? theme.activeItem : theme.inactiveItemIcon} 
                   />
                   <span className="text-sm tracking-wide">{item.label}</span>
+                  
+                  {/* Notification Badge */}
+                  {item.id === 'notifications' && unreadNotificationsCount > 0 && (
+                      <span className="absolute right-4 top-1/2 -translate-y-1/2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full min-w-[20px] text-center">
+                          {unreadNotificationsCount}
+                      </span>
+                  )}
                 </button>
               );
             })}
