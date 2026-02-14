@@ -6,7 +6,7 @@ import {
   UserPlus, Trash2, Gift, Plus, Settings, Coffee, Car, Clock, Crown, Image as ImageIcon, 
   Mail, X, PlusCircle, Check, FileText, Search, CheckCircle2, Heart, MessageCircle, Share2,
   FileSpreadsheet, ChevronDown, Crop, AlertTriangle, Send, PackageCheck, Pencil, Copy,
-  Calendar, Megaphone
+  Calendar, Megaphone, Eye, EyeOff
 } from 'lucide-react';
 import { Reward, ShopConfig, JournalLog, CoachingSlot, Announcement } from '../types';
 import BookingModal from './BookingModal';
@@ -36,6 +36,7 @@ interface ManagerDashboardProps {
     onBookSlot?: (slotId: string) => void;
     onBroadcast?: (announcement: Announcement) => void;
     currentUser?: { name: string; companyId: number };
+    announcements?: Announcement[];
 }
 
 // --- MOCK TEAM DATA ---
@@ -110,7 +111,8 @@ const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
     slots = [],
     onBookSlot,
     onBroadcast,
-    currentUser
+    currentUser,
+    announcements = []
 }) => {
   // Tabs Config
   const TABS = [
@@ -170,6 +172,7 @@ const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
   // --- BROADCAST STATE ---
   const [broadcastMessage, setBroadcastMessage] = useState('');
   const [broadcastExpiry, setBroadcastExpiry] = useState('24h');
+  const [viewingAnalyticsId, setViewingAnalyticsId] = useState<string | null>(null);
 
   // Initialize Config
   useEffect(() => {
@@ -406,7 +409,8 @@ The Management Team`);
           authorName: currentUser.name,
           message: broadcastMessage,
           expiresAt: expiresAt.toISOString(),
-          createdAt: now.toISOString()
+          createdAt: now.toISOString(),
+          readReceipts: []
       });
 
       setBroadcastMessage('');
@@ -545,6 +549,76 @@ The Management Team`);
       );
   };
 
+  // --- ANALYTICS MODAL ---
+  const renderAnalyticsModal = () => {
+      const activeAnnouncement = announcements.find(a => a.id === viewingAnalyticsId);
+      if (!activeAnnouncement) return null;
+
+      // Logic: Pending users = All Team Members who are NOT in readReceipts
+      // Note: In a real app we'd match by User ID. For this mock, we'll match by Name or assume all team members are eligible.
+      const seenUserIds = activeAnnouncement.readReceipts.map(r => r.userId);
+      // For mock consistency, we can match by name if ID is missing in mock data, but assuming ID is preferred.
+      // Mock Team IDs are numbers, App IDs are strings... let's match by name for the demo or convert.
+      // Let's assume for the demo that if "Sarah Jenkins" is in receipts, she is seen.
+      
+      const seenNames = activeAnnouncement.readReceipts.map(r => r.userName);
+      
+      const pendingUsers = team.filter(member => !seenNames.includes(member.name));
+      const seenUsers = team.filter(member => seenNames.includes(member.name));
+
+      const isOld = new Date(activeAnnouncement.createdAt).getTime() < Date.now() - 86400000; // 24h
+
+      return (
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[80vh]">
+                  <div className="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                      <div>
+                          <h3 className="font-bold text-slate-800">Broadcast Analytics</h3>
+                          <p className="text-xs text-slate-500 truncate max-w-sm">{activeAnnouncement.message}</p>
+                      </div>
+                      <button onClick={() => setViewingAnalyticsId(null)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 h-full min-h-[300px]">
+                      {/* SEEN COLUMN */}
+                      <div className="border-r border-slate-100 flex flex-col">
+                          <div className="p-3 bg-green-50 border-b border-green-100 text-green-700 font-bold text-xs flex justify-between uppercase tracking-wider">
+                              <span>Seen ({seenUsers.length})</span>
+                              <Eye size={14} />
+                          </div>
+                          <div className="flex-1 overflow-y-auto p-2">
+                              {seenUsers.map(u => (
+                                  <div key={u.id} className="flex items-center gap-2 p-2 hover:bg-slate-50 rounded-lg">
+                                      <div className="w-6 h-6 bg-slate-200 rounded-full flex items-center justify-center text-[9px] font-bold text-slate-500">{u.avatar}</div>
+                                      <span className="text-sm text-slate-700 font-medium">{u.name}</span>
+                                  </div>
+                              ))}
+                              {seenUsers.length === 0 && <p className="text-xs text-slate-400 p-4 text-center">No views yet.</p>}
+                          </div>
+                      </div>
+
+                      {/* PENDING COLUMN */}
+                      <div className="flex flex-col">
+                          <div className="p-3 bg-orange-50 border-b border-orange-100 text-orange-700 font-bold text-xs flex justify-between uppercase tracking-wider">
+                              <span>Pending ({pendingUsers.length})</span>
+                              <EyeOff size={14} />
+                          </div>
+                          <div className="flex-1 overflow-y-auto p-2">
+                              {pendingUsers.map(u => (
+                                  <div key={u.id} className="flex items-center gap-2 p-2 hover:bg-slate-50 rounded-lg">
+                                      <div className="w-6 h-6 bg-slate-200 rounded-full flex items-center justify-center text-[9px] font-bold text-slate-500">{u.avatar}</div>
+                                      <span className={`text-sm font-medium ${isOld ? 'text-red-500' : 'text-slate-500'}`}>{u.name}</span>
+                                  </div>
+                              ))}
+                              {pendingUsers.length === 0 && <p className="text-xs text-slate-400 p-4 text-center">Everyone has seen this!</p>}
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      );
+  };
+
   // Get next available slot for widget
   const getNextSlot = () => {
       if (!slots) return null;
@@ -553,6 +627,13 @@ The Management Team`);
       return available.sort((a,b) => new Date(`${a.date} ${a.time}`).getTime() - new Date(`${b.date} ${b.time}`).getTime())[0];
   };
   const nextSlot = getNextSlot();
+
+  // Filter Active Broadcasts created by this manager
+  const myActiveBroadcasts = announcements.filter(a => 
+      a.level === 'company' && 
+      a.companyId === currentUser?.companyId && 
+      new Date(a.expiresAt) > new Date()
+  );
 
   return (
     <div className="min-h-full pb-20">
@@ -605,7 +686,7 @@ The Management Team`);
                                 </div>
                                 <h3 className="font-bold text-slate-800">Internal Broadcast</h3>
                             </div>
-                            <div className="flex gap-4">
+                            <div className="flex gap-4 mb-4">
                                 <input 
                                     type="text" 
                                     placeholder="Type urgent message for your team..." 
@@ -630,6 +711,29 @@ The Management Team`);
                                     Broadcast <Send size={16} />
                                 </button>
                             </div>
+
+                            {/* Active Broadcasts List */}
+                            {myActiveBroadcasts.length > 0 && (
+                                <div className="mt-4 pt-4 border-t border-slate-100">
+                                    <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wide mb-2">Active Broadcasts</h4>
+                                    <div className="space-y-2">
+                                        {myActiveBroadcasts.map(b => (
+                                            <div key={b.id} className="flex justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                                <div className="truncate flex-1 pr-4">
+                                                    <p className="text-sm font-bold text-slate-700 truncate">{b.message}</p>
+                                                    <p className="text-[10px] text-slate-400">Expires: {new Date(b.expiresAt).toLocaleDateString()}</p>
+                                                </div>
+                                                <button 
+                                                    onClick={() => setViewingAnalyticsId(b.id)}
+                                                    className="text-xs font-bold text-purple-600 hover:bg-purple-50 px-3 py-1.5 rounded-lg transition-colors border border-purple-100 flex items-center gap-1"
+                                                >
+                                                    <BarChart3 size={14} /> Analytics
+                                                </button>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                         {/* Booking Widget */}
@@ -1393,6 +1497,9 @@ The Management Team`);
                     </div>
                 )}
             </AnimatePresence>
+
+            {/* ANALYTICS MODAL */}
+            {viewingAnalyticsId && renderAnalyticsModal()}
 
             {/* BOOKING MODAL */}
             {onBookSlot && (

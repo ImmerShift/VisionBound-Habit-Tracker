@@ -30,6 +30,14 @@ export interface AppNotification {
   icon?: string; // 'zap', 'heart', 'book'
 }
 
+export interface AnnouncementReadReceipt {
+  announcementId: string;
+  userId: string;
+  userName: string;
+  userDepartment: string;
+  readAt: string; // ISO Date
+}
+
 export interface Announcement {
   id: string;
   level: 'platform' | 'company'; // 'platform' = from Superadmin, 'company' = from Manager
@@ -40,6 +48,7 @@ export interface Announcement {
   ctaLabel?: string; // e.g., 'Join Meeting' or 'View SOP'
   expiresAt: string; // ISO date to auto-hide the banner
   createdAt: string;
+  readReceipts: AnnouncementReadReceipt[];
 }
 
 export interface FeedbackTicket {

@@ -6,9 +6,10 @@ import { Announcement } from '../types';
 
 interface AnnouncementBannerProps {
   announcements: Announcement[];
+  onMarkAsRead?: (id: string) => void;
 }
 
-const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({ announcements }) => {
+const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({ announcements, onMarkAsRead }) => {
   const [visible, setVisible] = useState(true);
   const [activeAnnouncement, setActiveAnnouncement] = useState<Announcement | null>(null);
 
@@ -23,6 +24,22 @@ const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({ announcements }
       setActiveAnnouncement(null);
     }
   }, [announcements]);
+
+  const handleDismiss = () => {
+      setVisible(false);
+      // Short delay to allow animation to start before state update potentially removes it from DOM
+      setTimeout(() => {
+          if (activeAnnouncement && onMarkAsRead) {
+              onMarkAsRead(activeAnnouncement.id);
+          }
+      }, 300);
+  };
+
+  const handleActionClick = () => {
+      if (activeAnnouncement && onMarkAsRead) {
+          onMarkAsRead(activeAnnouncement.id);
+      }
+  };
 
   if (!activeAnnouncement || !visible) return null;
 
@@ -62,6 +79,7 @@ const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({ announcements }
                   href={activeAnnouncement.ctaLink}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={handleActionClick}
                   className="hidden sm:flex items-center gap-1 bg-white text-indigo-700 px-3 py-1.5 rounded-full text-xs font-bold hover:bg-indigo-50 transition-colors shadow-sm"
                 >
                   {activeAnnouncement.ctaLabel || 'View Now'}
@@ -70,7 +88,7 @@ const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({ announcements }
               )}
               
               <button 
-                onClick={() => setVisible(false)}
+                onClick={handleDismiss}
                 className="p-1 hover:bg-white/20 rounded-full transition-colors"
                 title="Dismiss"
               >

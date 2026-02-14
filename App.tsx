@@ -14,7 +14,7 @@ import StreakCelebration from './components/StreakCelebration';
 import CardLibraryView from './components/CardLibraryView';
 import AcademyView from './components/AcademyView'; 
 import NotificationsView from './components/NotificationsView';
-import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPostData, UserCourseProgress, CoachingSlot, StoreItem, GamificationConfig, FeedbackTicket, AppNotification, Announcement } from './types';
+import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPostData, UserCourseProgress, CoachingSlot, StoreItem, GamificationConfig, FeedbackTicket, AppNotification, Announcement, AnnouncementReadReceipt } from './types';
 import { calculateStreakUpdate, getMilestoneMessage } from './helpers/StreakLogic';
 import { checkStreakRisk, checkInactivity, generateSocialAlert } from './services/NotificationLogic';
 import { HabitProvider, useHabitContext } from './contexts/HabitContext';
@@ -181,7 +181,8 @@ const INITIAL_ANNOUNCEMENTS: Announcement[] = [
         authorName: 'VisionBound HQ',
         message: 'System Maintenance scheduled for Sunday at 2 AM EST.',
         expiresAt: new Date(Date.now() + 86400000 * 7).toISOString(),
-        createdAt: new Date(Date.now() - 86400000).toISOString()
+        createdAt: new Date(Date.now() - 86400000).toISOString(),
+        readReceipts: []
     }
 ];
 
@@ -265,6 +266,7 @@ const AppContent: React.FC<{
 
   // DYNAMIC USER STATE
   const [user, setUser] = useState({ 
+      id: 'usr-123',
       name: 'Enos Jonathan', 
       role: 'manager', 
       email: 'enos@merusaka.com',
@@ -324,7 +326,7 @@ const AppContent: React.FC<{
   const handleLogin = (name: string, role: string) => {
     localStorage.setItem('visionbound_auth', 'true');
     localStorage.setItem('visionbound_role', role);
-    setUser({ name, role, email: 'enos@merusaka.com', companyId: 1 });
+    setUser({ id: 'usr-123', name, role, email: 'enos@merusaka.com', companyId: 1 });
     setIsAuthenticated(true);
     
     // Auto-route based on role
@@ -339,7 +341,7 @@ const AppContent: React.FC<{
     localStorage.removeItem('visionbound_auth');
     localStorage.removeItem('visionbound_role');
     setIsAuthenticated(false);
-    setUser({ name: 'User', role: 'guest', email: '', companyId: 0 }); // Reset
+    setUser({ id: '', name: 'User', role: 'guest', email: '', companyId: 0 }); // Reset
   };
 
   const handleRedeemReward = (amount: number) => {
@@ -398,12 +400,35 @@ const AppContent: React.FC<{
       setAnnouncements(prev => [announcement, ...prev]);
   };
 
+  const handleMarkAnnouncementRead = (id: string) => {
+      setAnnouncements(prev => prev.map(announcement => {
+          if (announcement.id === id) {
+              // Avoid duplicate receipts
+              if (announcement.readReceipts.some(r => r.userId === user.id)) {
+                  return announcement;
+              }
+              const receipt: AnnouncementReadReceipt = {
+                  announcementId: id,
+                  userId: user.id,
+                  userName: user.name,
+                  userDepartment: 'Management', // Mock
+                  readAt: new Date().toISOString()
+              };
+              return { ...announcement, readReceipts: [...announcement.readReceipts, receipt] };
+          }
+          return announcement;
+      }));
+  };
+
   // --- FILTER ANNOUNCEMENTS FOR CURRENT USER ---
   const activeAnnouncements = announcements.filter(a => {
       const isPlatform = a.level === 'platform';
       const isCompany = a.level === 'company' && a.companyId === user.companyId;
       const isExpired = new Date(a.expiresAt) < new Date();
-      return (isPlatform || isCompany) && !isExpired;
+      // Only show if user hasn't seen it yet
+      const hasRead = a.readReceipts.some(r => r.userId === user.id);
+      
+      return (isPlatform || isCompany) && !isExpired && !hasRead;
   });
 
   const handleHabitLog = (logData?: any) => {
@@ -558,6 +583,7 @@ const AppContent: React.FC<{
             tickets={feedbackTickets}
             onResolveTicket={handleResolveTicket}
             onBroadcast={handleBroadcastAnnouncement}
+            announcements={announcements}
         />
       );
       case 'manager': return (
@@ -573,6 +599,7 @@ const AppContent: React.FC<{
             onBookSlot={handleBookSlot}
             onBroadcast={handleBroadcastAnnouncement}
             currentUser={{ name: user.name, companyId: user.companyId }}
+            announcements={announcements}
         />
       );
       case 'rewards': return (
@@ -684,6 +711,7 @@ const AppContent: React.FC<{
                     avatarImage={avatarImage}
                     unreadNotificationsCount={unreadNotificationsCount}
                     announcements={activeAnnouncements}
+                    onMarkAnnouncementRead={handleMarkAnnouncementRead}
                 >
                 {renderContent()}
                 </AppLayout>

@@ -26,6 +26,7 @@ interface AppLayoutProps {
   avatarImage?: string | null;
   unreadNotificationsCount?: number;
   announcements?: Announcement[];
+  onMarkAnnouncementRead?: (id: string) => void;
 }
 
 const AppLayout: React.FC<AppLayoutProps> = ({ 
@@ -40,7 +41,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   onModeToggle,
   avatarImage,
   unreadNotificationsCount = 0,
-  announcements = []
+  announcements = [],
+  onMarkAnnouncementRead
 }) => {
   const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -69,7 +71,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     <div className="flex h-screen bg-slate-50 overflow-hidden relative flex-col">
       
       {/* Announcement Banner (Top of Everything) */}
-      <AnnouncementBanner announcements={announcements} />
+      <AnnouncementBanner announcements={announcements} onMarkAsRead={onMarkAnnouncementRead} />
 
       <div className="flex flex-1 overflow-hidden relative">
         {/* Sidebar - Fixed Left (Hidden on Mobile/Tablet) */}
