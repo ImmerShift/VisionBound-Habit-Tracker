@@ -5,6 +5,8 @@ import { FeedPostData } from '../types';
 import { CARDS } from '../constants';
 import CommentSection from './CommentSection';
 
+const MotionDiv = motion.div as any;
+
 interface FeedPostProps {
   post: FeedPostData;
   onLike: (id: number) => void;
@@ -33,7 +35,7 @@ const FeedPost: React.FC<FeedPostProps> = ({ post, onLike, onAddComment }) => {
   };
 
   return (
-    <motion.div
+    <MotionDiv
       layout
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
@@ -90,13 +92,13 @@ const FeedPost: React.FC<FeedPostProps> = ({ post, onLike, onAddComment }) => {
           onClick={() => onLike(post.id)}
           className="group flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition-colors"
         >
-          <motion.div
+          <MotionDiv
             whileTap={{ scale: 0.8 }}
             animate={post.likedByMe ? { scale: [1, 1.2, 1], rotate: [0, -10, 10, 0] } : {}}
             className={`p-1.5 rounded-full ${post.likedByMe ? 'bg-indigo-50 text-indigo-600' : 'bg-transparent group-hover:bg-slate-50'}`}
           >
             <Hand size={18} className={post.likedByMe ? 'fill-indigo-600' : ''} />
-          </motion.div>
+          </MotionDiv>
           <span className={post.likedByMe ? 'text-indigo-600' : ''}>
             {post.likedByMe ? 'High Five!' : 'High Five'} {post.likes > 0 && `(${post.likes})`}
           </span>
@@ -122,7 +124,7 @@ const FeedPost: React.FC<FeedPostProps> = ({ post, onLike, onAddComment }) => {
             />
         )}
       </AnimatePresence>
-    </motion.div>
+    </MotionDiv>
   );
 };
 

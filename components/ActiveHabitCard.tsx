@@ -1,8 +1,9 @@
-
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Check, ChevronRight, ArrowRight } from 'lucide-react';
 import { ActiveHabit } from '../types';
+
+const MotionDiv = motion.div as any;
 
 interface ActiveHabitCardProps {
   habit: ActiveHabit;
@@ -22,7 +23,7 @@ const ActiveHabitCard: React.FC<ActiveHabitCardProps> = ({ habit, onLog }) => {
   const displayTitle = habit.title || habit.text;
 
   return (
-    <motion.div
+    <MotionDiv
       layout
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: isComplete ? 0.6 : 1, y: 0 }}
@@ -117,7 +118,7 @@ const ActiveHabitCard: React.FC<ActiveHabitCardProps> = ({ habit, onLog }) => {
       
       {/* Decorative accent bar on left */}
       <div className={`absolute left-0 top-0 bottom-0 w-1 ${habit.color}`} />
-    </motion.div>
+    </MotionDiv>
   );
 };
 

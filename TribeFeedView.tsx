@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Users, Search, Star, Image as ImageIcon, Smile, Trophy, Send, X, Flame, CheckCircle2, List, Plus, Quote } from 'lucide-react';
@@ -7,6 +6,8 @@ import MilestoneCard from './components/MilestoneCard';
 import InviteModal from './components/InviteModal';
 import LeaderboardModal from './components/LeaderboardModal';
 import { FeedPostData, TribeMember, Comment } from './types';
+
+const MotionDiv = motion.div as any;
 
 // --- MOCK DATA ---
 
@@ -309,7 +310,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                             {/* Attached Achievement Preview */}
                             <AnimatePresence>
                                 {attachedAchievement && (
-                                    <motion.div
+                                    <MotionDiv
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, height: 0 }}
@@ -327,14 +328,14 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                                         <button onClick={removeAchievement} className="text-slate-400 hover:text-slate-600">
                                             <X size={16} />
                                         </button>
-                                    </motion.div>
+                                    </MotionDiv>
                                 )}
                             </AnimatePresence>
 
                             {/* Shared Log Draft Preview */}
                             <AnimatePresence>
                                 {sharedLogDraft && (
-                                    <motion.div
+                                    <MotionDiv
                                         initial={{ opacity: 0, y: 10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, height: 0 }}
@@ -348,7 +349,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                                         <button onClick={removeSharedLogDraft} className="absolute top-2 right-2 text-slate-400 hover:text-slate-600">
                                             <X size={16} />
                                         </button>
-                                    </motion.div>
+                                    </MotionDiv>
                                 )}
                             </AnimatePresence>
                         </div>
@@ -356,7 +357,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                         {/* Image Preview */}
                         <AnimatePresence>
                             {selectedImage && (
-                                <motion.div 
+                                <MotionDiv 
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: 'auto' }}
                                     exit={{ opacity: 0, height: 0 }}
@@ -373,7 +374,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                                     >
                                         <X size={14} />
                                     </button>
-                                </motion.div>
+                                </MotionDiv>
                             )}
                         </AnimatePresence>
 
@@ -440,14 +441,14 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
             <AnimatePresence>
                 {showAchievementModal && (
                     <>
-                        <motion.div 
+                        <MotionDiv 
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             onClick={() => setShowAchievementModal(false)}
                             className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[80]"
                         />
-                        <motion.div 
+                        <MotionDiv 
                             initial={{ scale: 0.9, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             exit={{ scale: 0.9, opacity: 0 }}
@@ -475,7 +476,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                                     </button>
                                 ))}
                             </div>
-                        </motion.div>
+                        </MotionDiv>
                     </>
                 )}
             </AnimatePresence>

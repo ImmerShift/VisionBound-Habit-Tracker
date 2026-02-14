@@ -9,9 +9,13 @@ import CardSorter from './components/CardSorter';
 import { CardData, ActiveHabit, AppMode } from './types';
 import { CARDS } from './constants';
 import { LEADERSHIP_CARDS } from './data/leadershipCards';
+import { useHabitContext } from './contexts/HabitContext';
+
+const MotionDiv = motion.div as any;
+const MotionButton = motion.button as any;
 
 interface DailyFocusViewProps {
-  onLogSuccess?: () => void;
+  onLogSuccess?: (logData?: any) => void;
   journalIntent?: {
     card: CardData;
     situation: string;
@@ -19,8 +23,9 @@ interface DailyFocusViewProps {
   } | null;
   appMode?: AppMode;
   focusArea?: string | null;
-  activeHabits: ActiveHabit[];
-  onUpdateHabits: (habits: ActiveHabit[]) => void;
+  // Props kept for compatibility but overridden by Context internally where appropriate
+  activeHabits?: ActiveHabit[]; 
+  onUpdateHabits?: (habits: ActiveHabit[]) => void;
   hasCompletedAssessment: boolean;
   onUpdateAssessmentStatus: (status: boolean) => void;
 }
@@ -30,11 +35,16 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
   journalIntent, 
   appMode = 'service',
   focusArea,
-  activeHabits,
-  onUpdateHabits,
   hasCompletedAssessment,
   onUpdateAssessmentStatus
 }) => {
+  // Access Context
+  const { serviceHabits, setServiceHabits, leadershipHabits, setLeadershipHabits, updateHabit } = useHabitContext();
+
+  // Determine current habits based on mode
+  const currentHabits = appMode === 'service' ? serviceHabits : leadershipHabits;
+  const setHabits = appMode === 'service' ? setServiceHabits : setLeadershipHabits;
+
   // --- STATE ---
   const [activeTab, setActiveTab] = useState<'journal' | 'assessment'>('assessment');
   
@@ -61,27 +71,17 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
       progressGradient: isLeadership ? 'from-amber-600 to-orange-500' : 'from-[#192f61] to-indigo-500'
   };
 
-  // Determine Deck and Sort Order based on Focus Area
   const getSortedDeck = () => {
     const sourceDeck = isLeadership ? LEADERSHIP_CARDS : CARDS;
-    
-    // If no focus area, return full deck
     if (!focusArea) return sourceDeck;
-
-    // Prioritize cards that match the focus area
     const priorityCards = sourceDeck.filter(c => c.category === focusArea);
     const otherCards = sourceDeck.filter(c => c.category !== focusArea);
-
-    // Combine: Priority first, then others
     return [...priorityCards, ...otherCards];
   };
 
   const sortingDeck = getSortedDeck();
 
-  // --- INITIALIZATION ---
-
   useEffect(() => {
-    // Sync local tab state with global assessment status
     if (hasCompletedAssessment) {
         setActiveTab('journal');
     } else {
@@ -98,31 +98,23 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
     }
   }, [journalIntent]);
 
-  // --- ACTIONS ---
-
   const handleAssessmentComplete = (results: { needsWork: CardData[], neutral: CardData[], mastered: CardData[] }) => {
-    // 1. Create new habits list
     const newHabits: ActiveHabit[] = results.needsWork.map(card => ({
         ...card,
         streak: 0,
         todayLogged: false
     }));
 
-    // Fallback: If no "Needs Work" selected, pick top 3 from Neutral or deck
     if (newHabits.length === 0) {
         const fallbackSource = results.neutral.length > 0 ? results.neutral : sortingDeck;
-        // Take up to 3 to populate the list
         const fallbackCards = fallbackSource.slice(0, 3);
         fallbackCards.forEach(card => {
              newHabits.push({ ...card, streak: 0, todayLogged: false });
         });
     }
 
-    // 2. Update Global State (App.tsx)
-    onUpdateHabits(newHabits);
+    setHabits(newHabits);
     onUpdateAssessmentStatus(true);
-    
-    // 3. Switch View
     setActiveTab('journal');
   };
 
@@ -132,7 +124,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
 
   const confirmRetake = () => {
       onUpdateAssessmentStatus(false);
-      onUpdateHabits([]);
+      setHabits([]);
       setActiveTab('assessment');
       setShowRetakeWarning(false);
   };
@@ -146,7 +138,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
   };
 
   const initiateJournalFlow = (card: CardData, isAI = false, aiData?: { situation: string; script: string }) => {
-    const existingHabit = activeHabits.find(h => h.id === card.id);
+    const existingHabit = currentHabits.find(h => h.id === card.id);
     const habitToLog: ActiveHabit = existingHabit || {
       ...card,
       streak: 0,
@@ -174,17 +166,22 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
 
   const handleJournalSubmit = () => {
     if (selectedHabit) {
-        const updatedHabits = activeHabits.map(h => 
-            h.id === selectedHabit.id ? { ...h, todayLogged: true, streak: h.streak + 1 } : h
-        );
-        onUpdateHabits(updatedHabits);
+        const updatedHabit = { ...selectedHabit, todayLogged: true, streak: selectedHabit.streak + 1 };
+        updateHabit(updatedHabit, appMode);
+        
+        // Pass log data up if needed by App.tsx logic (streak calc etc)
+        if (onLogSuccess) {
+            onLogSuccess({ 
+                card: selectedHabit, 
+                text: "Journal Entry via Mirror" 
+            });
+        }
     }
     setIsJournalOpen(false);
-    if (onLogSuccess) onLogSuccess();
   };
 
-  const completedCount = activeHabits.filter(h => h.todayLogged).length;
-  const totalCount = activeHabits.length;
+  const completedCount = currentHabits.filter(h => h.todayLogged).length;
+  const totalCount = currentHabits.length;
   const progress = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
   return (
@@ -245,12 +242,9 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
         </div>
       </div>
 
-      {/* CONTENT AREA */}
       <AnimatePresence mode="wait">
-        
-        {/* VIEW 1: ASSESSMENT SORTER */}
         {activeTab === 'assessment' ? (
-             <motion.div
+             <MotionDiv
                 key={`assessment-${appMode}`}
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -263,7 +257,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                          </div>
                          <h3 className={`text-xl font-bold ${theme.text} mb-2`}>Assessment Complete</h3>
                          <p className="text-slate-500 text-sm mb-8 max-w-xs mx-auto">
-                             You have selected {activeHabits.length} habits to focus on. 
+                             You have selected {currentHabits.length} habits to focus on. 
                          </p>
                          <div className="flex flex-col gap-3 max-w-xs mx-auto">
                             <button 
@@ -288,17 +282,14 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                         />
                     </div>
                  )}
-             </motion.div>
+             </MotionDiv>
         ) : (
-
-        /* VIEW 2: JOURNAL LIST */
-        <motion.div
+        <MotionDiv
             key={`journal-${appMode}`}
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 20 }}
         >
-            {/* Progress Bar */}
             {totalCount > 0 && (
                 <div className="mb-8">
                     <div className="flex justify-between text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
@@ -306,7 +297,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                         <span>{Math.round(progress)}%</span>
                     </div>
                     <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                        <motion.div 
+                        <MotionDiv 
                             className={`h-full bg-gradient-to-r ${theme.progressGradient}`}
                             initial={{ width: 0 }}
                             animate={{ width: `${progress}%` }}
@@ -316,12 +307,11 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                 </div>
             )}
 
-            {/* Habits List */}
-            {activeHabits.length > 0 ? (
+            {currentHabits.length > 0 ? (
                 <div className="space-y-4">
                     <AnimatePresence mode="popLayout">
-                        {activeHabits.map((habit, index) => (
-                            <motion.div
+                        {currentHabits.map((habit, index) => (
+                            <MotionDiv
                                 key={habit.id}
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -331,12 +321,12 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                                     habit={habit} 
                                     onLog={() => handleHabitClick(habit)}
                                 />
-                            </motion.div>
+                            </MotionDiv>
                         ))}
                     </AnimatePresence>
 
                     {completedCount === totalCount && totalCount > 0 && (
-                        <motion.div 
+                        <MotionDiv 
                             initial={{ opacity: 0, scale: 0.9 }}
                             animate={{ opacity: 1, scale: 1 }}
                             className="bg-green-50 border border-green-100 rounded-2xl p-6 text-center mt-6"
@@ -346,11 +336,10 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                             </div>
                             <h3 className="text-lg font-bold text-green-800">All Done for Today!</h3>
                             <p className="text-green-700/80 text-sm">Great job building your streak. Come back tomorrow.</p>
-                        </motion.div>
+                        </MotionDiv>
                     )}
                 </div>
             ) : (
-                /* Empty State Handler */
                 <div className="text-center py-12 px-4 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200">
                     <div className="w-16 h-16 bg-slate-200 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
                         <Layers size={32} />
@@ -371,24 +360,21 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                     </button>
                 </div>
             )}
-        </motion.div>
+        </MotionDiv>
         )}
       </AnimatePresence>
 
-      {/* ===================== MODALS ===================== */}
-
-      {/* 1. WARNING MODAL FOR RETAKE */}
       <AnimatePresence>
           {showRetakeWarning && (
               <div className="fixed inset-0 z-[80] flex items-center justify-center p-6">
-                  <motion.div 
+                  <MotionDiv 
                     initial={{ opacity: 0 }} 
                     animate={{ opacity: 1 }} 
                     exit={{ opacity: 0 }}
                     className="absolute inset-0 bg-black/60 backdrop-blur-sm"
                     onClick={() => setShowRetakeWarning(false)}
                   />
-                  <motion.div
+                  <MotionDiv
                     initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.9, opacity: 0 }}
@@ -415,23 +401,22 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                               Yes, Reset
                           </button>
                       </div>
-                  </motion.div>
+                  </MotionDiv>
               </div>
           )}
       </AnimatePresence>
 
-      {/* 2. CARD PREVIEW MODAL */}
       <AnimatePresence>
         {isPreviewOpen && selectedHabit && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-                <motion.div 
+                <MotionDiv 
                     initial={{ opacity: 0 }} 
                     animate={{ opacity: 1 }} 
                     exit={{ opacity: 0 }}
                     className="absolute inset-0 bg-slate-900/80 backdrop-blur-md"
                     onClick={() => setIsPreviewOpen(false)}
                 />
-                <motion.div
+                <MotionDiv
                     initial={{ scale: 0.9, opacity: 0, y: 20 }}
                     animate={{ scale: 1, opacity: 1, y: 0 }}
                     exit={{ scale: 0.9, opacity: 0, y: 20 }}
@@ -444,7 +429,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                         <X size={24} />
                     </button>
 
-                    <motion.div 
+                    <MotionDiv 
                         initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3 }}
@@ -452,7 +437,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                     >
                         <RotateCw size={14} />
                         <span>Tap Card to Flip</span>
-                    </motion.div>
+                    </MotionDiv>
 
                     <div className="w-full aspect-[3/4] mb-8 shadow-2xl rounded-3xl">
                         <HotTipCard 
@@ -462,7 +447,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                         />
                     </div>
 
-                    <motion.button
+                    <MotionButton
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
                         onClick={proceedToJournal}
@@ -471,13 +456,12 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                         <PenLine size={24} className={`${isLeadership ? 'text-amber-600' : 'text-indigo-600'} group-hover:scale-110 transition-transform`} />
                         <span>Start Journal Entry</span>
                         <ArrowRight size={20} className="text-slate-300 group-hover:text-slate-500 group-hover:translate-x-1 transition-all" />
-                    </motion.button>
-                </motion.div>
+                    </MotionButton>
+                </MotionDiv>
             </div>
         )}
       </AnimatePresence>
 
-      {/* 3. JOURNAL MODAL */}
       <JournalModal 
         habit={selectedHabit}
         isOpen={isJournalOpen}

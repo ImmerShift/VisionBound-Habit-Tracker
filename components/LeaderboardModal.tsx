@@ -2,6 +2,8 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Trophy, Medal, Star, Crown } from 'lucide-react';
 
+const MotionDiv = motion.div as any;
+
 interface LeaderboardModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -53,7 +55,7 @@ const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ isOpen, onClose }) 
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -61,7 +63,7 @@ const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ isOpen, onClose }) 
             className="absolute inset-0 bg-black/60 backdrop-blur-sm"
           />
           
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -89,7 +91,7 @@ const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ isOpen, onClose }) 
             {/* List */}
             <div className="overflow-y-auto p-4 space-y-2 flex-1 custom-scrollbar">
                {MOCK_LEADERBOARD.map((user, index) => (
-                   <motion.div
+                   <MotionDiv
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: index * 0.05 }}
@@ -117,7 +119,7 @@ const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ isOpen, onClose }) 
                            <span className="block font-black text-[#192f61]">{user.score}</span>
                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">XP</span>
                        </div>
-                   </motion.div>
+                   </MotionDiv>
                ))}
             </div>
 
@@ -137,7 +139,7 @@ const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ isOpen, onClose }) 
                  </div>
             </div>
 
-          </motion.div>
+          </MotionDiv>
         </div>
       )}
     </AnimatePresence>

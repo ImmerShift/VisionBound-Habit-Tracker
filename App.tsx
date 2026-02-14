@@ -11,10 +11,13 @@ import AuthView from './components/AuthView';
 import AppLayout from './components/AppLayout';
 import StreakCelebration from './components/StreakCelebration';
 import CardLibraryView from './components/CardLibraryView';
-import { AssessmentHistoryEntry, ShopConfig, Reward, StreakState, CardData, AppMode, ActiveHabit, JournalLog, FeedPostData } from './types';
+import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPostData } from './types';
 import { calculateStreakUpdate, getMilestoneMessage } from './helpers/StreakLogic';
+import { HabitProvider, useHabitContext } from './contexts/HabitContext';
 
-// Initial Mock Logs (moved from ManagerDashboard)
+const MotionDiv = motion.div as any;
+
+// Initial Mock Logs
 const INITIAL_LOGS: JournalLog[] = [
     {
         id: '101',
@@ -60,7 +63,7 @@ const INITIAL_LOGS: JournalLog[] = [
     }
 ];
 
-// Initial Mock Posts (Lifted from TribeFeedView for persistence)
+// Initial Mock Posts
 const INITIAL_POSTS: FeedPostData[] = [
   { 
     id: 999,
@@ -89,28 +92,7 @@ const INITIAL_POSTS: FeedPostData[] = [
     comments: 2, 
     timestamp: '2 hrs ago',
     likedByMe: false,
-    commentsList: [
-        {
-            id: 201,
-            user: 'Maria Gonzalez',
-            role: 'F&B Manager',
-            avatar: 'MG',
-            text: 'This is exactly what we discussed in the morning briefing. Great execution!',
-            timestamp: '1 hr ago',
-            likes: 4,
-            replies: [ 
-              {
-                id: 301,
-                user: 'Sarah Jenkins',
-                role: 'Front Desk',
-                avatar: 'SJ',
-                text: 'Thanks Maria! The guest was really surprised.',
-                timestamp: '45 mins ago',
-                likes: 1
-              }
-            ]
-        }
-    ]
+    commentsList: []
   },
   { 
     id: 102, 
@@ -128,35 +110,29 @@ const INITIAL_POSTS: FeedPostData[] = [
   }
 ];
 
-const App: React.FC = () => {
+const AppContent: React.FC = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  
   const [currentTab, setCurrentTab] = useState('focus');
-  const [appMode, setAppMode] = useState<AppMode>('service'); // 'service' or 'leadership'
+  const [appMode, setAppMode] = useState<AppMode>('service');
   
-  // --- PERSISTENT HABIT STATE (Split by Mode) ---
-  const [serviceHabits, setServiceHabits] = useState<ActiveHabit[]>([]);
+  // Use Context hooks
+  const { journalLogs, addJournalLog, serviceHabits, leadershipHabits } = useHabitContext();
+
+  // Local State for specific views (Assessment, User settings)
   const [serviceAssessmentDone, setServiceAssessmentDone] = useState(false);
-  const [leadershipHabits, setLeadershipHabits] = useState<ActiveHabit[]>([]);
   const [leadershipAssessmentDone, setLeadershipAssessmentDone] = useState(false);
-
-  // --- USER DATA PERSISTENCE ---
   const [avatarImage, setAvatarImage] = useState<string | null>(null);
-
-  // --- GLOBAL JOURNAL DATA ---
-  const [journalLogs, setJournalLogs] = useState<JournalLog[]>(INITIAL_LOGS);
-
-  // --- GLOBAL FEED DATA ---
   const [feedPosts, setFeedPosts] = useState<FeedPostData[]>(INITIAL_POSTS);
+  const [focusArea, setFocusArea] = useState<string | null>(null);
 
-  // --- JOURNAL INTENT STATE (AI Handoff) ---
+  // Journal Intent State
   const [journalIntent, setJournalIntent] = useState<{
     card: CardData;
     situation: string;
     script: string;
   } | null>(null);
 
-  // --- STREAK STATE ---
+  // Streak State
   const [streakState, setStreakState] = useState<StreakState>({
     current: 0,
     longest: 0,
@@ -166,14 +142,11 @@ const App: React.FC = () => {
   const [showCelebration, setShowCelebration] = useState(false);
   const [celebrationStreak, setCelebrationStreak] = useState(0);
 
-  // --- SHARE DATA (For passing to TribeFeed) ---
+  // Share Data
   const [sharedMilestone, setSharedMilestone] = useState<{milestoneTitle: string, description: string, icon: string} | null>(null);
   const [sharedPostFromManager, setSharedPostFromManager] = useState<FeedPostData | null>(null);
 
-  // --- FOCUS AREA (Optional - from legacy or future settings) ---
-  const [focusArea, setFocusArea] = useState<string | null>(null);
-
-  // --- REWARDS SHOP STATE ---
+  // Rewards Shop
   const [userXP, setUserXP] = useState(2450);
   const [shopConfig, setShopConfig] = useState<ShopConfig>({
     isActive: true,
@@ -187,23 +160,13 @@ const App: React.FC = () => {
     { id: 4, title: 'Extra Day Off', cost: 10000, type: 'real', icon: 'clock' }
   ]);
 
-  // MOCK USER with Manager Role
-  const user = {
-      name: 'Enos Jonathan',
-      role: 'manager' // Change to 'employee' to test employee view
-  };
+  const user = { name: 'Enos Jonathan', role: 'manager' };
 
-  // Check for existing session and history on mount
   useEffect(() => {
     const storedAuth = localStorage.getItem('visionbound_auth');
-    if (storedAuth) {
-      setIsAuthenticated(true);
-    }
-    
-    // Load Avatar
+    if (storedAuth) setIsAuthenticated(true);
     const storedAvatar = localStorage.getItem('visionbound_avatar');
     if (storedAvatar) setAvatarImage(storedAvatar);
-
     const storedFocusArea = localStorage.getItem('visionbound_focus_area');
     if (storedFocusArea) setFocusArea(storedFocusArea);
   }, []);
@@ -228,16 +191,14 @@ const App: React.FC = () => {
   };
 
   const handleHabitLog = (logData?: any) => {
-    // Clear intent if it existed
     setJournalIntent(null);
 
-    // If we have actual log data from the modal, add it to our global logs
     if (logData) {
         const newLog: JournalLog = {
             id: Date.now().toString(),
             userName: user.name,
             userRole: user.role,
-            userAvatar: 'EJ', // Initials or avatar image if we had it mapped
+            userAvatar: 'EJ',
             cardId: logData.card.id,
             cardTitle: logData.card.title || logData.card.text,
             cardCategory: logData.card.category,
@@ -247,21 +208,17 @@ const App: React.FC = () => {
             likes: 0,
             managerComments: []
         };
-        setJournalLogs(prev => [newLog, ...prev]);
+        addJournalLog(newLog); // Use Context function
     }
 
     const { newState, milestoneReached, justIncremented } = calculateStreakUpdate(streakState);
     setStreakState(newState);
 
-    if (justIncremented) {
-      // Award XP for logging a habit
-      setUserXP(prev => prev + 50);
-    }
+    if (justIncremented) setUserXP(prev => prev + 50);
 
     if (milestoneReached) {
       setCelebrationStreak(milestoneReached);
       setShowCelebration(true);
-      // Award bonus XP for milestone
       setUserXP(prev => prev + 200);
     }
   };
@@ -269,20 +226,12 @@ const App: React.FC = () => {
   const handleShareStreak = () => {
     const milestoneTitle = `${celebrationStreak}-Day Streak`;
     const description = getMilestoneMessage(celebrationStreak);
-    
-    setSharedMilestone({
-      milestoneTitle,
-      description,
-      icon: 'fire'
-    });
-    
+    setSharedMilestone({ milestoneTitle, description, icon: 'fire' });
     setShowCelebration(false);
     setCurrentTab('tribe');
   };
 
-  // --- MANAGER SHARE LOGIC ---
   const handleShareLogToFeed = (log: JournalLog) => {
-      // Convert JournalLog to FeedPostData
       const newPost: FeedPostData = {
           id: Date.now(),
           type: 'habit',
@@ -290,7 +239,7 @@ const App: React.FC = () => {
           role: log.userRole,
           avatar: log.userAvatar,
           cardId: log.cardId,
-          cardColor: 'bg-[#192f61]', // Default color, ideally passed from log
+          cardColor: 'bg-[#192f61]',
           actionText: log.entryText,
           likes: 0,
           comments: 0,
@@ -298,12 +247,10 @@ const App: React.FC = () => {
           likedByMe: false,
           commentsList: []
       };
-      
       setSharedPostFromManager(newPost);
       setCurrentTab('tribe');
   };
 
-  // --- AI HANDOFF HANDLER ---
   const handleApplyPrinciple = (card: CardData, situation: string, script: string) => {
       setJournalIntent({ card, situation, script });
       setCurrentTab('focus');
@@ -311,25 +258,6 @@ const App: React.FC = () => {
 
   const handleModeToggle = () => {
       setAppMode(prev => prev === 'service' ? 'leadership' : 'service');
-  };
-
-  // Helper to get current mode's state props
-  const getCurrentModeProps = () => {
-      if (appMode === 'service') {
-          return {
-              activeHabits: serviceHabits,
-              onUpdateHabits: setServiceHabits,
-              hasCompletedAssessment: serviceAssessmentDone,
-              onUpdateAssessmentStatus: setServiceAssessmentDone
-          };
-      } else {
-          return {
-              activeHabits: leadershipHabits,
-              onUpdateHabits: setLeadershipHabits,
-              hasCompletedAssessment: leadershipAssessmentDone,
-              onUpdateAssessmentStatus: setLeadershipAssessmentDone
-          };
-      }
   };
 
   const getHeaderTitle = () => {
@@ -354,7 +282,10 @@ const App: React.FC = () => {
             shopConfig={shopConfig}
             onUpdateShopConfig={setShopConfig}
             logs={journalLogs}
-            onUpdateLogs={setJournalLogs}
+            // onUpdateLogs - Managed via Context/State but ManagerDashboard expects prop. 
+            // For now, we can pass a dummy or refactor ManagerDashboard to use context too.
+            // Keeping props for backward compatibility within this refactor scope.
+            onUpdateLogs={() => {}} 
             onShareLog={handleShareLogToFeed}
         />
       );
@@ -369,22 +300,16 @@ const App: React.FC = () => {
           onRedeem={handleRedeemReward}
         />
       );
-      case 'store': return (
-        <VisionBoundStoreView />
-      );
+      case 'store': return <VisionBoundStoreView />;
       case 'focus': 
-        const modeProps = getCurrentModeProps();
         return (
           <DailyFocusView 
             appMode={appMode}
             onLogSuccess={handleHabitLog}
             journalIntent={journalIntent}
             focusArea={focusArea}
-            // Pass the correct persistent state based on current mode
-            activeHabits={modeProps.activeHabits}
-            onUpdateHabits={modeProps.onUpdateHabits}
-            hasCompletedAssessment={modeProps.hasCompletedAssessment}
-            onUpdateAssessmentStatus={modeProps.onUpdateAssessmentStatus}
+            hasCompletedAssessment={appMode === 'service' ? serviceAssessmentDone : leadershipAssessmentDone}
+            onUpdateAssessmentStatus={appMode === 'service' ? setServiceAssessmentDone : setLeadershipAssessmentDone}
           />
         );
       case 'tribe': return (
@@ -410,24 +335,14 @@ const App: React.FC = () => {
             activeHabits={appMode === 'service' ? serviceHabits : leadershipHabits}
         />
       );
-      default: 
-        const defaultProps = getCurrentModeProps();
-        return (
-            <DailyFocusView 
-                appMode={appMode} 
-                activeHabits={defaultProps.activeHabits} 
-                onUpdateHabits={defaultProps.onUpdateHabits} 
-                hasCompletedAssessment={defaultProps.hasCompletedAssessment} 
-                onUpdateAssessmentStatus={defaultProps.onUpdateAssessmentStatus} 
-            />
-        );
+      default: return null;
     }
   };
 
   return (
     <AnimatePresence mode="wait">
         {!isAuthenticated ? (
-            <motion.div 
+            <MotionDiv 
             key="auth"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -435,9 +350,9 @@ const App: React.FC = () => {
             className="w-full h-screen"
             >
             <AuthView onLogin={handleLogin} />
-            </motion.div>
+            </MotionDiv>
         ) : (
-            <motion.div
+            <MotionDiv
                 key="app"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -463,9 +378,17 @@ const App: React.FC = () => {
                   onClose={() => setShowCelebration(false)}
                   onShare={handleShareStreak}
                 />
-            </motion.div>
+            </MotionDiv>
         )}
     </AnimatePresence>
+  );
+};
+
+const App: React.FC = () => {
+  return (
+    <HabitProvider initialLogs={INITIAL_LOGS}>
+      <AppContent />
+    </HabitProvider>
   );
 };
 

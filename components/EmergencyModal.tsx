@@ -5,6 +5,8 @@ import { CARDS } from '../constants';
 import { CardData } from '../types';
 import { getAIAdvice, AIAdviceResponse } from '../services/gemini';
 
+const MotionDiv = motion.div as any;
+
 interface EmergencyModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -90,7 +92,7 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4">
-          <motion.div
+          <MotionDiv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -98,7 +100,7 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
             className="absolute inset-0 bg-[#192f61]/60 backdrop-blur-sm"
           />
 
-          <motion.div
+          <MotionDiv
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
@@ -143,7 +145,7 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
                     
                     {/* STATE 1: FULL CARD VIEW */}
                     {selectedCard ? (
-                        <motion.div
+                        <MotionDiv
                             key="card"
                             initial={{ opacity: 0, scale: 0.95 }}
                             animate={{ opacity: 1, scale: 1 }}
@@ -187,11 +189,11 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
                                     </div>
                                 </div>
                             </div>
-                        </motion.div>
+                        </MotionDiv>
                     
                     /* STATE 2: LOADING */
                     ) : loading ? (
-                        <motion.div
+                        <MotionDiv
                             key="loading"
                             initial={{ opacity: 0 }}
                             animate={{ opacity: 1 }}
@@ -208,11 +210,11 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
                             <p className="text-sm text-slate-500">
                                 Consulting the L.A.S.T. framework and VisionBound philosophy...
                             </p>
-                        </motion.div>
+                        </MotionDiv>
 
                     /* STATE 3: RESULT VIEW */
                     ) : result ? (
-                        <motion.div
+                        <MotionDiv
                             key="result"
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -289,11 +291,11 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
                             >
                                 Analyze Another Situation
                             </button>
-                        </motion.div>
+                        </MotionDiv>
 
                     /* STATE 4: INPUT VIEW (DEFAULT) */
                     ) : (
-                        <motion.div
+                        <MotionDiv
                             key="input"
                             initial={{ opacity: 0, x: -20 }}
                             animate={{ opacity: 1, x: 0 }}
@@ -350,11 +352,11 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
                                 <Sparkles size={18} />
                                 <span>Get VisionAI Advice</span>
                             </button>
-                        </motion.div>
+                        </MotionDiv>
                     )}
                 </AnimatePresence>
              </div>
-          </motion.div>
+          </MotionDiv>
         </div>
       )}
     </AnimatePresence>

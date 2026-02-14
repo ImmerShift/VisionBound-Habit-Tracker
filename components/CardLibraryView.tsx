@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Filter, Compass, Layers, X, GraduationCap, School } from 'lucide-react';
+import { Search, Filter, Compass, Layers, X, GraduationCap, School, Check } from 'lucide-react';
 import { CARDS as SERVICE_CARDS } from '../constants';
 import { LEADERSHIP_CARDS } from '../data/leadershipCards';
 import { CardData, AppMode, ActiveHabit } from '../types';
@@ -20,34 +20,46 @@ const LEADERSHIP_FILTERS = ['All', 'See the Future', 'Engage the Team', 'Reinven
 type DeckType = 'service' | 'leadership' | 'teachers' | 'students';
 
 // Wrapper component to maintain individual flip state
-const LibraryCardWrapper = ({ card }: { card: CardData }) => {
+const LibraryCardWrapper = ({ card, isApplied, isMastered }: { card: CardData, isApplied: boolean, isMastered: boolean }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   
   return (
-    <div className="aspect-[3/4] w-full mx-auto">
+    <div className="aspect-[3/4] w-full mx-auto relative group">
         <HotTipCard 
           card={card} 
           isFlipped={isFlipped} 
           onClick={() => setIsFlipped(!isFlipped)} 
           variant="standard"
         />
+        {/* Mastery/Applied Badges */}
+        {(isMastered || isApplied) && (
+            <div className="absolute top-2 right-2 z-20 flex gap-1">
+                {isMastered && (
+                    <div className="bg-green-500 text-white p-1 rounded-full shadow-sm" title="Mastered">
+                        <Check size={12} strokeWidth={3} />
+                    </div>
+                )}
+                {isApplied && !isMastered && (
+                    <div className="bg-indigo-500 text-white p-1 rounded-full shadow-sm" title="In Progress">
+                        <Layers size={12} strokeWidth={3} />
+                    </div>
+                )}
+            </div>
+        )}
     </div>
   );
 };
 
 const CardLibraryView: React.FC<CardLibraryViewProps> = ({ appMode = 'service', activeHabits = [] }) => {
-  // Initialize deck type based on AppMode, but user can change it here in library
   const [selectedDeck, setSelectedDeck] = useState<DeckType>(appMode as DeckType);
   const [activeFilter, setActiveFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Sync with AppMode initially
   useEffect(() => {
      if (appMode === 'leadership') setSelectedDeck('leadership');
      else setSelectedDeck('service');
   }, [appMode]);
 
-  // Determine Active Deck Data
   let activeDeckData = SERVICE_CARDS;
   let activeFilters = SERVICE_FILTERS;
 
@@ -59,39 +71,54 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({ appMode = 'service', 
       activeFilters = SERVICE_FILTERS;
   }
 
-  // Filter Logic
-  const filteredCards = activeDeckData.filter(card => {
-    // 1. Category Filter
-    const matchesCategory = activeFilter === 'All' || card.category === activeFilter;
-    
-    // 2. Search Filter
-    const searchLower = searchQuery.toLowerCase();
-    const title = (card as any).title || (card as any).text || '';
-    const id = (card as any).number || card.id;
-    const desc = (card as any).description || (card as any).prompt || '';
-    
-    const matchesSearch = 
-      title.toLowerCase().includes(searchLower) || 
-      String(id).includes(searchLower) ||
-      desc.toLowerCase().includes(searchLower);
+  // --- INTENT SCORING SEARCH LOGIC ---
+  const scoredCards = activeDeckData.map(card => {
+      let score = 0;
+      const term = searchQuery.toLowerCase();
+      
+      if (!term) return { ...card, score: 1 }; // Default all visible
 
-    return matchesCategory && matchesSearch;
+      const title = (card.title || card.text || '').toLowerCase();
+      const desc = (card.description || card.prompt || '').toLowerCase();
+      const cat = card.category.toLowerCase();
+
+      // Title match (Highest)
+      if (title.includes(term)) score += 10;
+      // Category match (High)
+      if (cat.includes(term)) score += 5;
+      // Description/Prompt match (Medium)
+      if (desc.includes(term)) score += 2;
+      
+      // Intent/Situational Keywords (Basic Implementation)
+      if (term.includes('stress') && cat.includes('team')) score += 3;
+      if (term.includes('angry') && (cat.includes('empathy') || title.includes('last'))) score += 5;
+
+      return { ...card, score };
   });
 
-  // Helper to merge streak data
-  const getCardWithStreak = (card: CardData): CardData => {
-      const activeHabit = activeHabits.find(h => h.id === card.id);
-      if (activeHabit) {
-          return { ...card, streak: activeHabit.streak } as any;
-      }
-      return card;
+  const filteredCards = scoredCards
+    .filter(card => {
+        const matchesCategory = activeFilter === 'All' || card.category === activeFilter;
+        const matchesScore = card.score > 0;
+        return matchesCategory && matchesScore;
+    })
+    .sort((a, b) => b.score - a.score); // Sort by relevance
+
+  // --- MASTERY TIER LOGIC ---
+  const getCardStatus = (cardId: string | number) => {
+      const habit = activeHabits.find(h => h.id === cardId);
+      if (!habit) return { isApplied: false, isMastered: false, streak: 0 };
+      return { 
+          isApplied: true, 
+          isMastered: habit.streak >= 21, // Mastery Threshold
+          streak: habit.streak 
+      };
   };
 
   return (
-    <div className="min-h-full flex flex-col relative">
-      {/* STICKY HEADER SECTION */}
-      {/* Added z-40 and solid bg-slate-50 to prevent overlap/transparency issues */}
-      <div className="sticky top-0 z-40 bg-slate-50 border-b border-slate-200 shadow-sm pt-8 pb-4 px-6 md:px-0">
+    <div className="min-h-full flex flex-col relative w-full">
+      {/* STICKY HEADER SECTION - Fixed z-index and padding sync */}
+      <div className="sticky top-0 z-40 bg-slate-50 border-b border-slate-200 shadow-sm pt-8 pb-4 px-6 md:px-10">
           <div className="max-w-7xl mx-auto">
             {/* Title and Search Row */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
@@ -108,7 +135,7 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({ appMode = 'service', 
                 <div className="relative w-full md:w-auto md:min-w-[320px]">
                     <input 
                         type="text" 
-                        placeholder={`Search ${selectedDeck} cards...`}
+                        placeholder={`Search ${selectedDeck} (e.g. "team stress")...`}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-9 py-2.5 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-[#192f61] focus:border-transparent outline-none shadow-sm transition-all"
@@ -178,31 +205,37 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({ appMode = 'service', 
           </div>
       </div>
 
-      {/* SCROLLABLE CARDS GRID */}
-      {/* Added pt-8 for spacing below sticky header */}
-      <div className="pt-8 pb-24 px-6 md:px-0">
+      {/* SCROLLABLE CARDS GRID - Added pt-8 and synced px-10 to match header */}
+      <div className="pt-8 pb-24 px-6 md:px-10">
         {filteredCards.length > 0 ? (
             <motion.div 
                 layout
                 className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6"
             >
                 <AnimatePresence mode="popLayout">
-                    {filteredCards.map((card) => (
-                        <motion.div
-                            key={card.id}
-                            layout
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.9 }}
-                            transition={{ duration: 0.3 }}
-                        >
-                        <LibraryCardWrapper card={getCardWithStreak(card)} />
-                        </motion.div>
-                    ))}
+                    {filteredCards.map((card) => {
+                        const status = getCardStatus(card.id);
+                        const cardWithStreak = { ...card, streak: status.streak } as any; // Cast specifically
+                        return (
+                            <motion.div
+                                key={card.id}
+                                layout
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.9 }}
+                                transition={{ duration: 0.3 }}
+                            >
+                                <LibraryCardWrapper 
+                                    card={cardWithStreak} 
+                                    isApplied={status.isApplied} 
+                                    isMastered={status.isMastered} 
+                                />
+                            </motion.div>
+                        );
+                    })}
                 </AnimatePresence>
             </motion.div>
         ) : (
-            /* Empty State */
             <div className="flex flex-col items-center justify-center py-20 bg-slate-50 rounded-3xl border-2 border-dashed border-slate-200 mt-4">
                 <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mb-4 text-slate-300">
                     <Filter size={32} />

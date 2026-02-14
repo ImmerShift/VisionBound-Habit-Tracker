@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { LifeBuoy } from 'lucide-react';
 import Sidebar from './Sidebar';
@@ -8,6 +8,9 @@ import EmergencyModal from './EmergencyModal';
 import MobileMenu from './MobileMenu';
 import { LighthouseIcon } from './LighthouseIcon';
 import { ShopConfig, CardData, AppMode } from '../types';
+import { useHabitContext } from '../contexts/HabitContext';
+
+const MotionButton = motion.button as any;
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -36,12 +39,25 @@ const AppLayout: React.FC<AppLayoutProps> = ({
 }) => {
   const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isStressDetected, setIsStressDetected] = useState(false);
+
+  // Access logs from Context to detect stress
+  const { journalLogs } = useHabitContext();
+
+  // Check recent logs for stress keywords
+  useEffect(() => {
+    if (journalLogs.length > 0) {
+      const recentLog = journalLogs[0]; // Most recent
+      const stressKeywords = ['angry', 'upset', 'fail', 'yell', 'rude', 'stress', 'quit', 'disaster'];
+      const hasStress = stressKeywords.some(keyword => recentLog.entryText.toLowerCase().includes(keyword));
+      setIsStressDetected(hasStress);
+    }
+  }, [journalLogs]);
 
   // Mock User for Menu
-  const user = { name: 'Enos Jonathan', role: 'Digital Marketing Manager' }; // Ideally passed down
-  const isManager = true; // Hardcoded for this view, should come from props
+  const user = { name: 'Enos Jonathan', role: 'Digital Marketing Manager' }; 
+  const isManager = true; 
   
-  // Calculate if rewards should show
   const showRewards = shopConfig?.isActive || isManager;
 
   return (
@@ -66,7 +82,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         {/* Mobile/Tablet Header (Sticky) */}
         <header className="lg:hidden bg-white/90 backdrop-blur-md sticky top-0 z-30 px-4 pt-safe-top pb-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0 shadow-sm">
             <div className="flex items-center gap-2">
-                <div className="bg-[#192f61] p-1.5 rounded-lg text-white shadow-sm">
+                <div className={`p-1.5 rounded-lg text-white shadow-sm ${isStressDetected ? 'bg-orange-500 animate-pulse' : 'bg-[#192f61]'}`}>
                     <LighthouseIcon size={18} />
                 </div>
                 <span className="font-bold text-[#192f61] tracking-tight text-sm">VisionBound</span>
@@ -76,9 +92,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({
             </h1>
         </header>
 
-        {/* Scrollable Container */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden p-0 lg:p-8 scroll-smooth">
-            <div className="max-w-7xl mx-auto w-full px-4 md:px-0">
+        {/* Scrollable Container - REMOVED lg:p-8 to fix sticky header overlap */}
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-0 relative scroll-smooth">
+            <div className="max-w-7xl mx-auto w-full">
                {children}
                {/* Spacer for bottom scroll to ensure content clears mobile nav */}
                <div className="h-28 lg:h-20" /> 
@@ -98,22 +114,24 @@ const AppLayout: React.FC<AppLayoutProps> = ({
 
       {/* FLOATING ACTION BUTTON (FAB) - Emergency Mode */}
       <div className="fixed bottom-24 right-4 z-[60] lg:right-8 lg:bottom-8">
-        <motion.button
+        <MotionButton
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
+            animate={isStressDetected ? { scale: [1, 1.1, 1], boxShadow: "0 0 20px rgba(244, 63, 94, 0.6)" } : {}}
+            transition={isStressDetected ? { repeat: Infinity, duration: 1.5 } : {}}
             onClick={() => setIsEmergencyOpen(true)}
-            className="group relative w-12 h-12 lg:w-14 lg:h-14 rounded-full bg-rose-600 text-white shadow-lg shadow-rose-600/30 flex items-center justify-center transition-all hover:bg-rose-700 hover:shadow-xl hover:shadow-rose-600/40"
+            className={`group relative w-12 h-12 lg:w-14 lg:h-14 rounded-full text-white shadow-lg flex items-center justify-center transition-all ${isStressDetected ? 'bg-orange-500 shadow-orange-500/40' : 'bg-rose-600 shadow-rose-600/30 hover:bg-rose-700'}`}
         >
             {/* Pulse Ring */}
             <div className="absolute inset-0 rounded-full border-2 border-white/30 animate-ping opacity-75" />
             
             <LifeBuoy size={22} className="relative z-10 lg:w-6 lg:h-6" strokeWidth={2.5} />
             
-            {/* Tooltip (Desktop Hover) */}
+            {/* Tooltip */}
             <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-rose-900 text-white text-xs font-bold rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none hidden lg:block">
-                Quick Assist
+                {isStressDetected ? 'Stress Detected - Get Help' : 'Quick Assist'}
             </div>
-        </motion.button>
+        </MotionButton>
       </div>
 
       {/* Emergency Modal Overlay */}

@@ -3,12 +3,13 @@ import {
   motion, 
   useMotionValue, 
   useTransform, 
-  useAnimation, 
-  PanInfo
+  useAnimation
 } from 'framer-motion';
 import { CardData, BucketType } from '../types';
 import { Hammer, Trophy, ClipboardList, Quote } from 'lucide-react';
 import { SWIPE_THRESHOLD } from '../constants';
+
+const MotionDiv = motion.div as any;
 
 export interface SwipeableCardHandle {
   triggerSwipe: (direction: BucketType) => Promise<void>;
@@ -49,35 +50,37 @@ const SwipeableCard = forwardRef<SwipeableCardHandle, SwipeableCardProps>(({ dat
     }
   }));
   
-  const handleDragEnd = async (_: any, info: PanInfo) => {
-    const xOffset = info.offset.x;
-    const yOffset = info.offset.y;
-    const xVelocity = info.velocity.x;
-    const yVelocity = info.velocity.y;
+  const handleDragEnd = (_: any, info: any) => {
+    (async () => {
+      const xOffset = info.offset.x;
+      const yOffset = info.offset.y;
+      const xVelocity = info.velocity.x;
+      const yVelocity = info.velocity.y;
 
-    // Check Swipe Up (Neutral)
-    if (yOffset < -SWIPE_THRESHOLD && Math.abs(yOffset) > Math.abs(xOffset)) {
-        await controls.start({ y: -1000, transition: { duration: 0.4 } });
-        onSwipe(BucketType.Neutral, data);
-        return;
-    }
+      // Check Swipe Up (Neutral)
+      if (yOffset < -SWIPE_THRESHOLD && Math.abs(yOffset) > Math.abs(xOffset)) {
+          await controls.start({ y: -1000, transition: { duration: 0.4 } });
+          onSwipe(BucketType.Neutral, data);
+          return;
+      }
 
-    // Check Left (Needs Work)
-    if (xOffset < -SWIPE_THRESHOLD || xVelocity < -500) {
-        await controls.start({ x: -500, rotate: -20, transition: { duration: 0.4 } });
-        onSwipe(BucketType.NeedsWork, data);
-        return;
-    }
+      // Check Left (Needs Work)
+      if (xOffset < -SWIPE_THRESHOLD || xVelocity < -500) {
+          await controls.start({ x: -500, rotate: -20, transition: { duration: 0.4 } });
+          onSwipe(BucketType.NeedsWork, data);
+          return;
+      }
 
-    // Check Right (Mastered)
-    if (xOffset > SWIPE_THRESHOLD || xVelocity > 500) {
-        await controls.start({ x: 500, rotate: 20, transition: { duration: 0.4 } });
-        onSwipe(BucketType.Mastered, data);
-        return;
-    }
+      // Check Right (Mastered)
+      if (xOffset > SWIPE_THRESHOLD || xVelocity > 500) {
+          await controls.start({ x: 500, rotate: 20, transition: { duration: 0.4 } });
+          onSwipe(BucketType.Mastered, data);
+          return;
+      }
 
-    // Snap back if no threshold met
-    controls.start({ x: 0, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 300, damping: 20 } });
+      // Snap back if no threshold met
+      controls.start({ x: 0, y: 0, rotate: 0, transition: { type: 'spring', stiffness: 300, damping: 20 } });
+    })();
   };
 
   const handleFlip = () => {
@@ -88,7 +91,7 @@ const SwipeableCard = forwardRef<SwipeableCardHandle, SwipeableCardProps>(({ dat
   };
 
   return (
-    <motion.div
+    <MotionDiv
       drag={active} // Only allow drag if it's the active card
       dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }} // Free movement but snap origin
       dragElastic={0.6} // Rubber band effect
@@ -101,14 +104,14 @@ const SwipeableCard = forwardRef<SwipeableCardHandle, SwipeableCardProps>(({ dat
         zIndex: active ? 10 : 5,
         cursor: active ? 'grab' : 'default',
         position: 'absolute',
-      }}
+      } as any}
       initial={{ scale: active ? 1 : 0.95, y: active ? 0 : 10 }}
       whileTap={{ scale: 1.05 }}
       // Outer Container for Positioning and Swipe Physics
       className="relative w-full max-w-[340px] aspect-[1/1.58]"
     >
         {/* Flip Container */}
-        <motion.div
+        <MotionDiv
             initial={false}
             animate={{ rotateY: isFlipped ? 180 : 0 }}
             transition={{ duration: 0.6, type: "spring", stiffness: 260, damping: 20 }}
@@ -125,32 +128,32 @@ const SwipeableCard = forwardRef<SwipeableCardHandle, SwipeableCardProps>(({ dat
                 <div className="absolute inset-0 bg-noise pointer-events-none mix-blend-overlay" />
 
                 {/* Visual Cues Overlays */}
-                <motion.div 
+                <MotionDiv 
                     style={{ opacity: needsWorkOpacity }}
                     className="absolute inset-0 bg-red-500/40 z-20 flex items-center justify-center pointer-events-none"
                 >
                     <div className="border-4 border-white rounded-full p-4 transform -rotate-12">
                         <Hammer size={64} color="white" strokeWidth={3} />
                     </div>
-                </motion.div>
+                </MotionDiv>
 
-                <motion.div 
+                <MotionDiv 
                     style={{ opacity: masteredOpacity }}
                     className="absolute inset-0 bg-green-500/40 z-20 flex items-center justify-center pointer-events-none"
                 >
                     <div className="border-4 border-white rounded-full p-4 transform rotate-12">
                         <Trophy size={64} color="white" strokeWidth={3} />
                     </div>
-                </motion.div>
+                </MotionDiv>
 
-                <motion.div 
+                <MotionDiv 
                     style={{ opacity: neutralOpacity }}
                     className="absolute inset-0 bg-gray-500/40 z-20 flex items-center justify-center pointer-events-none"
                 >
                     <div className="border-4 border-white rounded-full p-4">
                         <ClipboardList size={64} color="white" strokeWidth={3} />
                     </div>
-                </motion.div>
+                </MotionDiv>
 
                 {/* Front Content */}
                 <div className="relative z-10 h-full flex flex-col justify-between">
@@ -227,8 +230,8 @@ const SwipeableCard = forwardRef<SwipeableCardHandle, SwipeableCardProps>(({ dat
                     </div>
                 </div>
             </div>
-        </motion.div>
-    </motion.div>
+        </MotionDiv>
+    </MotionDiv>
   );
 });
 

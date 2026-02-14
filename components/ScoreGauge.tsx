@@ -1,6 +1,8 @@
-
 import React, { useEffect, useState } from 'react';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
+
+const MotionDiv = motion.div as any;
+const MotionCircle = motion.circle as any;
 
 interface ScoreGaugeProps {
   score: number;
@@ -40,7 +42,7 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score }) => {
 
   return (
     <div className="relative flex items-center justify-center w-full">
-      <motion.div
+      <MotionDiv
         animate={{ scale: [1, 1.02, 1] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
         className="relative w-64 h-64 flex items-center justify-center"
@@ -58,7 +60,7 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score }) => {
             className="text-slate-100"
           />
           {/* Progress Circle */}
-          <motion.circle
+          <MotionCircle
             initial={{ strokeDashoffset: circumference }}
             animate={{ strokeDashoffset }}
             transition={{ duration: 1.5, ease: "easeOut" }}
@@ -81,7 +83,7 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score }) => {
                 {displayScore}
             </div>
         </div>
-      </motion.div>
+      </MotionDiv>
     </div>
   );
 };

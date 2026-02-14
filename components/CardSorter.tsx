@@ -1,9 +1,10 @@
-
 import React, { useState } from 'react';
-import { motion, useMotionValue, useTransform, PanInfo, AnimatePresence } from 'framer-motion';
+import { motion, useMotionValue, useTransform, AnimatePresence } from 'framer-motion';
 import { Trophy, Hammer, Shield } from 'lucide-react';
 import { CardData, BucketType } from '../types';
 import HotTipCard from './HotTipCard';
+
+const MotionDiv = motion.div as any;
 
 interface CardSorterProps {
   cards: CardData[];
@@ -39,7 +40,7 @@ const CardSorter: React.FC<CardSorterProps> = ({ cards, onComplete }) => {
   const masteredOpacity = useTransform(x, [20, 100], [0, 1]);
   const neutralOpacity = useTransform(y, [-100, -20], [1, 0]);
 
-  const handleDragEnd = (event: any, info: PanInfo) => {
+  const handleDragEnd = (event: any, info: any) => {
     const threshold = 80; 
     
     if (info.offset.x > threshold) {
@@ -108,9 +109,9 @@ const CardSorter: React.FC<CardSorterProps> = ({ cards, onComplete }) => {
             {/* Active Card */}
             <AnimatePresence>
                 {!exitDirection && (
-                    <motion.div
+                    <MotionDiv
                         key={activeCard.id}
-                        style={{ x, y, rotate, touchAction: 'none' }}
+                        style={{ x, y, rotate, touchAction: 'none' } as any}
                         drag
                         dragConstraints={{ left: 0, right: 0, top: 0, bottom: 0 }}
                         dragElastic={0.7}
@@ -129,20 +130,20 @@ const CardSorter: React.FC<CardSorterProps> = ({ cards, onComplete }) => {
                         />
 
                         {/* Visual Feedback Overlays - Added Z-50 to ensure visibility on top of card content */}
-                        <motion.div style={{ opacity: needsWorkOpacity }} className="absolute top-8 right-8 pointer-events-none z-50 border-4 border-red-500 rounded-xl px-4 py-2 transform rotate-12 bg-white/95 shadow-lg">
+                        <MotionDiv style={{ opacity: needsWorkOpacity }} className="absolute top-8 right-8 pointer-events-none z-50 border-4 border-red-500 rounded-xl px-4 py-2 transform rotate-12 bg-white/95 shadow-lg">
                             <span className="text-2xl font-black text-red-500 uppercase tracking-widest whitespace-nowrap">Needs Work</span>
-                        </motion.div>
+                        </MotionDiv>
 
-                        <motion.div style={{ opacity: masteredOpacity }} className="absolute top-8 left-8 pointer-events-none z-50 border-4 border-green-500 rounded-xl px-4 py-2 transform -rotate-12 bg-white/95 shadow-lg">
+                        <MotionDiv style={{ opacity: masteredOpacity }} className="absolute top-8 left-8 pointer-events-none z-50 border-4 border-green-500 rounded-xl px-4 py-2 transform -rotate-12 bg-white/95 shadow-lg">
                             <span className="text-2xl font-black text-green-500 uppercase tracking-widest">Mastered</span>
-                        </motion.div>
+                        </MotionDiv>
 
-                        <motion.div style={{ opacity: neutralOpacity }} className="absolute bottom-20 left-0 right-0 flex justify-center pointer-events-none z-50">
+                        <MotionDiv style={{ opacity: neutralOpacity }} className="absolute bottom-20 left-0 right-0 flex justify-center pointer-events-none z-50">
                             <div className="border-4 border-blue-500 rounded-xl px-4 py-2 bg-white/95 shadow-lg">
                                 <span className="text-2xl font-black text-blue-500 uppercase tracking-widest">Maintain</span>
                             </div>
-                        </motion.div>
-                    </motion.div>
+                        </MotionDiv>
+                    </MotionDiv>
                 )}
             </AnimatePresence>
       </div>

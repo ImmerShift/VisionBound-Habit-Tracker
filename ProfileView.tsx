@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Settings, Hammer, Trophy, Flame, ChevronRight, Key, X, Award, CheckCircle2, Camera, ZoomIn, ZoomOut, Check, Image as ImageIcon, Move, Edit } from 'lucide-react';
@@ -8,6 +7,9 @@ import SettingsModal from './components/SettingsModal';
 import StreakCelebration from './components/StreakCelebration';
 import { UserStats, CardData, JournalLog } from './types';
 import { CARDS } from './constants';
+
+const MotionDiv = motion.div as any;
+const MotionButton = motion.button as any;
 
 const MOCK_STATS: UserStats = {
   name: 'Enos Jonathan',
@@ -218,7 +220,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
                     {showAvatarMenu && (
                         <>
                             <div className="fixed inset-0 z-40" onClick={() => setShowAvatarMenu(false)} />
-                            <motion.div
+                            <MotionDiv
                                 initial={{ opacity: 0, y: 10, scale: 0.9 }}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 10, scale: 0.9 }}
@@ -238,7 +240,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
                                     <Edit size={16} />
                                     Adjust Current
                                 </button>
-                            </motion.div>
+                            </MotionDiv>
                         </>
                     )}
                 </AnimatePresence>
@@ -285,13 +287,13 @@ const ProfileView: React.FC<ProfileViewProps> = ({
           <div className="flex flex-col gap-6">
              
              {/* Stats Row - CLICKABLE */}
-             <motion.div 
+             <MotionDiv 
                 variants={containerVariants}
                 initial="hidden"
                 animate="show"
                 className="grid grid-cols-3 gap-4 flex-1"
              >
-                 <motion.button 
+                 <MotionButton 
                     variants={itemVariants} 
                     onClick={() => setShowNeedsWorkModal(true)}
                     className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center hover:shadow-md transition-all active:scale-95 group"
@@ -301,9 +303,9 @@ const ProfileView: React.FC<ProfileViewProps> = ({
                      </div>
                      <span className="text-2xl font-bold text-[#192f61]">{stats.cardsNeedsWork}</span>
                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Needs Work</span>
-                 </motion.button>
+                 </MotionButton>
 
-                 <motion.button 
+                 <MotionButton 
                     variants={itemVariants} 
                     onClick={scrollToTrophy}
                     className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center hover:shadow-md transition-all active:scale-95 group"
@@ -313,9 +315,9 @@ const ProfileView: React.FC<ProfileViewProps> = ({
                      </div>
                      <span className="text-2xl font-bold text-[#192f61]">{stats.cardsMastered}</span>
                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Mastered</span>
-                 </motion.button>
+                 </MotionButton>
 
-                 <motion.button 
+                 <MotionButton 
                     variants={itemVariants} 
                     onClick={() => setShowStreakModal(true)}
                     className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center hover:shadow-md transition-all active:scale-95 group"
@@ -325,8 +327,8 @@ const ProfileView: React.FC<ProfileViewProps> = ({
                      </div>
                      <span className="text-2xl font-bold text-[#192f61]">{stats.streak.current}</span>
                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Streak Days</span>
-                 </motion.button>
-             </motion.div>
+                 </MotionButton>
+             </MotionDiv>
 
              {/* Workshop Code */}
              <div className="bg-[#192f61] rounded-2xl p-6 text-white relative overflow-hidden flex-1 flex items-center shadow-lg shadow-[#192f61]/20 min-h-[160px]">
@@ -373,7 +375,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
             {masteredCards.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                     {masteredCards.map((card, index) => (
-                        <motion.button
+                        <MotionButton
                             key={card.id}
                             initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
@@ -411,7 +413,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
                             <div className="mt-auto pt-2">
                                 <div className="h-0.5 w-8 bg-white/40 rounded-full" />
                             </div>
-                        </motion.button>
+                        </MotionButton>
                     ))}
                 </div>
             ) : (
@@ -427,7 +429,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
       <AnimatePresence>
           {isCropping && tempImage && (
               <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-                  <motion.div 
+                  <MotionDiv 
                     initial={{ opacity: 0, scale: 0.9 }} 
                     animate={{ opacity: 1, scale: 1 }} 
                     exit={{ opacity: 0, scale: 0.9 }}
@@ -490,7 +492,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
                               Save Selection
                           </button>
                       </div>
-                  </motion.div>
+                  </MotionDiv>
               </div>
           )}
       </AnimatePresence>
@@ -499,14 +501,14 @@ const ProfileView: React.FC<ProfileViewProps> = ({
       <AnimatePresence>
         {selectedCard && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center p-6">
-                <motion.div 
+                <MotionDiv 
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     onClick={() => setSelectedCard(null)}
                     className="absolute inset-0 bg-[#192f61]/90 backdrop-blur-sm"
                 />
-                <motion.div 
+                <MotionDiv 
                     layoutId={`card-${selectedCard.id}`}
                     initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
@@ -541,7 +543,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
                             <span className="text-sm font-medium">Added to Trophy Room</span>
                         </div>
                     </div>
-                </motion.div>
+                </MotionDiv>
             </div>
         )}
       </AnimatePresence>
@@ -550,8 +552,8 @@ const ProfileView: React.FC<ProfileViewProps> = ({
       <AnimatePresence>
           {showNeedsWorkModal && (
               <div className="fixed inset-0 z-[60] flex items-center justify-center p-6">
-                  <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={() => setShowNeedsWorkModal(false)} className="absolute inset-0 bg-black/60 backdrop-blur-sm"/>
-                  <motion.div initial={{scale:0.9, y:20}} animate={{scale:1, y:0}} exit={{scale:0.9, y:20}} className="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden relative z-10">
+                  <MotionDiv initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={() => setShowNeedsWorkModal(false)} className="absolute inset-0 bg-black/60 backdrop-blur-sm"/>
+                  <MotionDiv initial={{scale:0.9, y:20}} animate={{scale:1, y:0}} exit={{scale:0.9, y:20}} className="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden relative z-10">
                       <div className="p-4 border-b border-slate-100 flex justify-between items-center">
                           <h3 className="font-bold text-slate-800">Focus Areas (Needs Work)</h3>
                           <button onClick={() => setShowNeedsWorkModal(false)}><X size={20} className="text-slate-400"/></button>
@@ -567,7 +569,7 @@ const ProfileView: React.FC<ProfileViewProps> = ({
                               </div>
                           ))}
                       </div>
-                  </motion.div>
+                  </MotionDiv>
               </div>
           )}
       </AnimatePresence>

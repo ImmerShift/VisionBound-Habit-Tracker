@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Heart, Reply, X } from 'lucide-react';
 import { Comment } from '../types';
 
+const MotionDiv = motion.div as any;
+
 interface CommentSectionProps {
   comments: Comment[];
   postId: number;
@@ -75,7 +77,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({ comments, postId, onAdd
   );
 
   return (
-    <motion.div
+    <MotionDiv
       initial={{ opacity: 0, height: 0 }}
       animate={{ opacity: 1, height: 'auto' }}
       exit={{ opacity: 0, height: 0 }}
@@ -96,7 +98,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({ comments, postId, onAdd
           {/* Reply Tag */}
           <AnimatePresence>
             {replyingTo && (
-              <motion.div 
+              <MotionDiv 
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
@@ -106,7 +108,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({ comments, postId, onAdd
                 <button onClick={() => setReplyingTo(null)}>
                   <X size={14} />
                 </button>
-              </motion.div>
+              </MotionDiv>
             )}
           </AnimatePresence>
 
@@ -133,7 +135,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({ comments, postId, onAdd
           </form>
         </div>
       </div>
-    </motion.div>
+    </MotionDiv>
   );
 };
 

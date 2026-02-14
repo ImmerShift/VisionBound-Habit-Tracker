@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Flame, Trophy, Star, Sparkles, Hand } from 'lucide-react';
 import { FeedPostData } from '../types';
 
+const MotionDiv = motion.div as any;
+
 interface MilestoneCardProps {
   post: FeedPostData;
   onCelebrate: (id: number) => void;
@@ -18,7 +20,7 @@ const MilestoneCard: React.FC<MilestoneCardProps> = ({ post, onCelebrate }) => {
   };
 
   return (
-    <motion.div
+    <MotionDiv
       layout
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -80,7 +82,7 @@ const MilestoneCard: React.FC<MilestoneCardProps> = ({ post, onCelebrate }) => {
 
         {/* Shine Effect */}
         <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-12 translate-x-[-150%] animate-[shine_3s_infinite]" />
-    </motion.div>
+    </MotionDiv>
   );
 };
 

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, CheckCircle2, Sparkles, Activity, Heart, Users, Zap, Shield, SkipForward } from 'lucide-react';
 
+const MotionDiv = motion.div as any;
+
 interface AssessmentViewProps {
   onComplete: (results: any) => void;
 }
@@ -141,7 +143,7 @@ const AssessmentView: React.FC<AssessmentViewProps> = ({ onComplete }) => {
   if (step === 0) {
     return (
       <div className="min-h-full flex flex-col items-center justify-center p-8 text-center bg-white/50 backdrop-blur-sm">
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl border border-slate-100"
@@ -169,7 +171,7 @@ const AssessmentView: React.FC<AssessmentViewProps> = ({ onComplete }) => {
                 <SkipForward size={14} />
             </button>
           </div>
-        </motion.div>
+        </MotionDiv>
       </div>
     );
   }
@@ -181,7 +183,7 @@ const AssessmentView: React.FC<AssessmentViewProps> = ({ onComplete }) => {
     
     return (
       <div className="min-h-full flex flex-col items-center justify-center p-8 text-center">
-        <motion.div
+        <MotionDiv
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl border border-slate-100 relative overflow-hidden"
@@ -217,7 +219,7 @@ const AssessmentView: React.FC<AssessmentViewProps> = ({ onComplete }) => {
               <ArrowRight size={20} />
             </button>
           </div>
-        </motion.div>
+        </MotionDiv>
       </div>
     );
   }
@@ -241,7 +243,7 @@ const AssessmentView: React.FC<AssessmentViewProps> = ({ onComplete }) => {
             <span>{Math.round(progress)}%</span>
           </div>
           <div className="h-2 bg-slate-200 rounded-full overflow-hidden">
-            <motion.div 
+            <MotionDiv 
               className="h-full bg-[#192f61]"
               initial={{ width: `${((step - 2) / 5) * 100}%` }}
               animate={{ width: `${progress}%` }}
@@ -251,7 +253,7 @@ const AssessmentView: React.FC<AssessmentViewProps> = ({ onComplete }) => {
 
         {/* Question Card */}
         <AnimatePresence mode="wait">
-          <motion.div
+          <MotionDiv
             key={step}
             initial={{ x: 50, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
@@ -279,7 +281,7 @@ const AssessmentView: React.FC<AssessmentViewProps> = ({ onComplete }) => {
                 </button>
               ))}
             </div>
-          </motion.div>
+          </MotionDiv>
         </AnimatePresence>
         
         <div className="mt-8 text-center">

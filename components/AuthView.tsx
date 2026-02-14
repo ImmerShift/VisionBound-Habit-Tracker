@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Mail, Lock, Loader2, ArrowRight } from 'lucide-react';
 import { LighthouseIcon } from './LighthouseIcon';
 
+const MotionDiv = motion.div as any;
+
 interface AuthViewProps {
   onLogin: () => void;
 }
@@ -50,7 +52,7 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
       <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-slate-50 rounded-full blur-3xl opacity-60 pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[-10%] w-64 h-64 bg-indigo-50 rounded-full blur-3xl opacity-60 pointer-events-none" />
 
-      <motion.div
+      <MotionDiv
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
@@ -172,7 +174,7 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
             </button>
           </p>
         </div>
-      </motion.div>
+      </MotionDiv>
     </div>
   );
 };
