@@ -10,11 +10,12 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@google/genai": "^1.37.0",
+    "framer-motion": "^12.26.2",
     "lucide-react": "^0.562.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "framer-motion": "^12.26.2",
-    "@google/genai": "^1.37.0"
+    "react-router-dom": "^7.13.2"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",

@@ -8,6 +8,8 @@ import SettingsModal from './components/SettingsModal';
 import StreakCelebration from './components/StreakCelebration';
 import { UserStats, CardData, JournalLog } from './types';
 import { CARDS } from './constants';
+import { useUserActivity } from './contexts/UserActivityContext';
+import { useHabitContext } from './contexts/HabitContext';
 
 const MotionDiv = motion.div as any;
 const MotionButton = motion.button as any;
@@ -36,18 +38,17 @@ const MOCK_STATS: UserStats = {
   }
 };
 
-interface ProfileViewProps {
-    avatarImage?: string | null;
-    onUpdateAvatar?: (image: string) => void;
-    journalLogs?: JournalLog[];
-}
+interface ProfileViewProps {}
 
-const ProfileView: React.FC<ProfileViewProps> = ({ 
-    avatarImage, 
-    onUpdateAvatar,
-    journalLogs = [] 
-}) => {
-  const [stats] = useState<UserStats>(MOCK_STATS);
+const ProfileView: React.FC<ProfileViewProps> = () => {
+  const { streakState, avatarImage, setAvatarImage: onUpdateAvatar, userXP } = useUserActivity();
+  const { journalLogs } = useHabitContext();
+  
+  const stats = useMemo<UserStats>(() => ({
+      ...MOCK_STATS,
+      streak: streakState,
+      visionScore: userXP
+  }), [streakState, userXP]);
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [showNeedsWorkModal, setShowNeedsWorkModal] = useState(false);

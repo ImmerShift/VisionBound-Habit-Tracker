@@ -8,23 +8,14 @@ import {
   Lock, Unlock, ChevronRight, Activity, Clock, RefreshCw,
   ShoppingBag, Upload, Download, FileSpreadsheet, Eye, X,
   ArrowLeft, Mail, UserPlus, FileDown, ArrowRight, TrendingUp, DollarSign,
-  Inbox, Check, Megaphone, Send, BarChart2
+  Inbox, Check, Megaphone, Send, BarChart2, LogOut
 } from 'lucide-react';
 import { CardData, CoachingSlot, StoreItem, ClientUser, GamificationConfig, FeedbackTicket, Announcement } from '../types';
+import { useStore } from '../contexts/StoreContext';
+import { useUserActivity } from '../contexts/UserActivityContext';
+import { useNotifications } from '../contexts/NotificationContext';
 
 interface SuperAdminDashboardProps {
-  cards: CardData[];
-  onUpdateCards: (cards: CardData[]) => void;
-  slots?: CoachingSlot[];
-  onUpdateSlots?: (slots: CoachingSlot[]) => void;
-  storeItems?: StoreItem[];
-  onUpdateStoreItems?: (items: StoreItem[]) => void;
-  gameConfig?: GamificationConfig;
-  onUpdateGameConfig?: (config: GamificationConfig) => void;
-  tickets?: FeedbackTicket[];
-  onResolveTicket?: (id: string) => void;
-  onBroadcast?: (announcement: Announcement) => void;
-  announcements?: Announcement[];
   onLogout?: () => void;
 }
 
@@ -43,20 +34,12 @@ const INITIAL_CLIENT_USERS: ClientUser[] = [
 ];
 
 const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({ 
-    cards, 
-    onUpdateCards,
-    slots = [],
-    onUpdateSlots,
-    storeItems = [],
-    onUpdateStoreItems,
-    gameConfig,
-    onUpdateGameConfig,
-    tickets = [],
-    onResolveTicket,
-    onBroadcast,
-    announcements = [],
     onLogout
 }) => {
+  const { cards, setCards, storeItems, setStoreItems, gameConfig, updateGameConfig } = useStore();
+  const { coachingSlots: slots, setCoachingSlots: onUpdateSlots } = useUserActivity();
+  const { feedbackTickets: tickets, resolveTicket: onResolveTicket, broadcastAnnouncement: onBroadcast, announcements } = useNotifications();
+
   const [activeTab, setActiveTab] = useState<'clients' | 'cms' | 'booking' | 'store' | 'broadcast' | 'economy' | 'inbox'>('clients');
   
   // Local State
@@ -149,7 +132,7 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
         ...newCard
     } as CardData;
 
-    onUpdateCards([...cards, card]);
+    setCards([...cards, card]);
     setIsAddingCard(false);
     setNewCard({ title: '', category: 'Foundation' });
   };
@@ -286,7 +269,7 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
   const handleMergeImport = () => {
       if (importPreview) {
-          onUpdateCards([...cards, ...importPreview]);
+          setCards([...cards, ...importPreview]);
           setImportPreview(null);
           alert(`Successfully imported ${importPreview.length} cards.`);
       }
@@ -294,7 +277,7 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
   // --- STORE LOGIC ---
   const handleAddItem = () => {
-      if (!newItem.name || !newItem.price || !onUpdateStoreItems) return;
+      if (!newItem.name || !newItem.price || !setStoreItems) return;
       
       const item: StoreItem = {
           id: crypto.randomUUID ? crypto.randomUUID() : `item-${Date.now()}`,
@@ -306,20 +289,20 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
           inStock: newItem.inStock !== undefined ? newItem.inStock : true
       };
 
-      onUpdateStoreItems([...storeItems, item]);
+      setStoreItems([...storeItems, item]);
       setIsAddingItem(false);
       setNewItem({ name: '', price: 0, category: 'physical', inStock: true });
   };
 
   const toggleStock = (id: string) => {
-      if (onUpdateStoreItems) {
-          onUpdateStoreItems(storeItems.map(i => i.id === id ? { ...i, inStock: !i.inStock } : i));
+      if (setStoreItems) {
+          setStoreItems(storeItems.map(i => i.id === id ? { ...i, inStock: !i.inStock } : i));
       }
   };
 
   const handleDeleteItem = (id: string) => {
-      if (onUpdateStoreItems && confirm('Are you sure you want to remove this product?')) {
-          onUpdateStoreItems(storeItems.filter(i => i.id !== id));
+      if (setStoreItems && confirm('Are you sure you want to remove this product?')) {
+          setStoreItems(storeItems.filter(i => i.id !== id));
       }
   };
 
@@ -376,8 +359,8 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
   // --- ECONOMY CONFIG HANDLERS ---
   const handleConfigChange = (key: keyof GamificationConfig, value: number) => {
-      if (onUpdateGameConfig && gameConfig) {
-          onUpdateGameConfig({ ...gameConfig, [key]: value });
+      if (updateGameConfig && gameConfig) {
+          updateGameConfig({ ...gameConfig, [key]: value });
       }
   };
 
@@ -1016,7 +999,7 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
             )}
 
             {/* --- ECONOMY TAB --- */}
-            {activeTab === 'economy' && !selectedClient && gameConfig && onUpdateGameConfig && (
+            {activeTab === 'economy' && !selectedClient && gameConfig && updateGameConfig && (
                 <motion.div 
                     key="economy"
                     initial={{ opacity: 0, y: 10 }}
@@ -1047,7 +1030,7 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                     max="50" 
                                     step="5"
                                     value={gameConfig.pointsPerHabit}
-                                    onChange={(e) => onUpdateGameConfig({ ...gameConfig, pointsPerHabit: parseInt(e.target.value) })}
+                                    onChange={(e) => updateGameConfig({ ...gameConfig, pointsPerHabit: parseInt(e.target.value) })}
                                     className="w-full accent-indigo-500 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer"
                                 />
                                 <div className="flex justify-between text-xs text-slate-500 mt-2 font-mono">
@@ -1068,7 +1051,7 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                     max="200" 
                                     step="10"
                                     value={gameConfig.pointsPerStreakBonus}
-                                    onChange={(e) => onUpdateGameConfig({ ...gameConfig, pointsPerStreakBonus: parseInt(e.target.value) })}
+                                    onChange={(e) => updateGameConfig({ ...gameConfig, pointsPerStreakBonus: parseInt(e.target.value) })}
                                     className="w-full accent-green-500 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer"
                                 />
                                 <div className="flex justify-between text-xs text-slate-500 mt-2 font-mono">
@@ -1089,7 +1072,7 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                     max="500" 
                                     step="50"
                                     value={gameConfig.pointsPerPerfectDay}
-                                    onChange={(e) => onUpdateGameConfig({ ...gameConfig, pointsPerPerfectDay: parseInt(e.target.value) })}
+                                    onChange={(e) => updateGameConfig({ ...gameConfig, pointsPerPerfectDay: parseInt(e.target.value) })}
                                     className="w-full accent-yellow-500 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer"
                                 />
                                 <div className="flex justify-between text-xs text-slate-500 mt-2 font-mono">
@@ -1110,7 +1093,7 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                     max="2.0" 
                                     step="0.1"
                                     value={gameConfig.storeInflationRate}
-                                    onChange={(e) => onUpdateGameConfig({ ...gameConfig, storeInflationRate: parseFloat(e.target.value) })}
+                                    onChange={(e) => updateGameConfig({ ...gameConfig, storeInflationRate: parseFloat(e.target.value) })}
                                     className="w-full accent-red-500 h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer"
                                 />
                                 <div className="flex justify-between text-xs text-slate-500 mt-2 font-mono">

@@ -7,6 +7,7 @@ import MilestoneCard from './components/MilestoneCard';
 import InviteModal from './components/InviteModal';
 import LeaderboardModal from './components/LeaderboardModal';
 import { FeedPostData, TribeMember, Comment } from './types';
+import { useUserActivity } from './contexts/UserActivityContext';
 
 const MotionDiv = motion.div as any;
 
@@ -37,22 +38,15 @@ interface TribeFeedViewProps {
     icon: string;
   } | null;
   managerSharedPost?: FeedPostData | null;
-  currentUserAvatar?: string | null;
-  posts: FeedPostData[];
-  onUpdatePosts: (posts: FeedPostData[]) => void;
   onClearSharedPost?: () => void;
-  onSimulateInteraction?: () => void;
 }
 
 const TribeFeedView: React.FC<TribeFeedViewProps> = ({ 
     initialShare, 
     managerSharedPost, 
-    currentUserAvatar,
-    posts,
-    onUpdatePosts,
-    onClearSharedPost,
-    onSimulateInteraction
+    onClearSharedPost
 }) => {
+  const { feedPosts: posts, setFeedPosts: onUpdatePosts, avatarImage: currentUserAvatar } = useUserActivity();
   const [members, setMembers] = useState<TribeMember[]>(MOCK_MEMBERS);
   const [searchQuery, setSearchQuery] = useState('');
   
@@ -201,9 +195,13 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
 
     onUpdatePosts([newPost, ...posts]);
     
-    if (onSimulateInteraction) {
-        onSimulateInteraction();
-    }
+    // Simulate interaction
+    setTimeout(() => {
+        onUpdatePosts(prev => {
+            const index = Math.floor(Math.random() * prev.length);
+            return prev.map((p, i) => i === index ? { ...p, likes: p.likes + 1 } : p);
+        });
+    }, 2000);
     
     // Reset form
     setPostInput('');

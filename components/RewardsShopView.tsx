@@ -13,26 +13,24 @@ import {
   Mail
 } from 'lucide-react';
 import { Reward, ShopConfig } from '../types';
+import { useStore } from '../contexts/StoreContext';
+import { useUserActivity } from '../contexts/UserActivityContext';
+import { useAuth } from '../contexts/AuthContext';
 
 interface RewardsShopViewProps {
-  userRole: string;
-  config: ShopConfig;
-  onUpdateConfig: (config: ShopConfig) => void;
-  inventory: Reward[];
-  onUpdateInventory: (inventory: Reward[]) => void;
-  xp: number;
-  onRedeem: (amount: number) => void;
+  // Props removed as they are now accessed via Context
 }
 
-const RewardsShopView: React.FC<RewardsShopViewProps> = ({ 
-  userRole, 
-  config, 
-  onUpdateConfig, 
-  inventory, 
-  onUpdateInventory, 
-  xp, 
-  onRedeem 
-}) => {
+const RewardsShopView: React.FC<RewardsShopViewProps> = () => {
+  const { shopConfig: config, updateShopConfig: onUpdateConfig, rewardsInventory: inventory, setRewardsInventory: onUpdateInventory } = useStore();
+  const { userXP: xp, addXP } = useUserActivity();
+  const { user } = useAuth();
+  const userRole = user?.role || 'user';
+
+  const onRedeem = (amount: number) => {
+    addXP(-amount);
+  };
+
   const [redeemStatus, setRedeemStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
 

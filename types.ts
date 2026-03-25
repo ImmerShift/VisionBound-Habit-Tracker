@@ -112,6 +112,7 @@ export interface JournalLog {
   entryText: string;
   timestamp: string;
   status: 'pending' | 'reviewed';
+  syncStatus?: 'synced' | 'pending' | 'failed';
   likes?: number;
   isLiked?: boolean;
   managerComments?: string[];
@@ -146,6 +147,7 @@ export interface FeedPostData {
   commentsList?: Comment[];
   milestoneTitle?: string;
   milestoneIcon?: string;
+  syncStatus?: 'synced' | 'pending' | 'failed';
 }
 
 export interface TribeMember {

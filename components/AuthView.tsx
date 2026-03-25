@@ -1,25 +1,24 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Lock, Loader2, ArrowRight, ShieldAlert, Key } from 'lucide-react';
+import { Mail, Lock, Loader2, ArrowRight, ShieldAlert, Key, AlertCircle } from 'lucide-react';
 import { LighthouseIcon } from './LighthouseIcon';
+import { useAuth } from '../contexts/AuthContext';
 
 const MotionDiv = motion.div as any;
 
-interface AuthViewProps {
-  onLogin: (name: string, role: string, email?: string) => void;
-}
-
-const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
+const AuthView: React.FC = () => {
+  const { loginWithEmail, loginWithGoogle, isLoading, error: authError } = useAuth();
+  
   // Portal State
   const [isAdminPortal, setIsAdminPortal] = useState(false);
   const [adminId, setAdminId] = useState('');
   const [adminKey, setAdminKey] = useState('');
-  const [attempts, setAttempts] = useState(0);
 
   // Standard Login State
   const [isLogin, setIsLogin] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [consentedToData, setConsentedToData] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -28,61 +27,39 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
     }
   }, []);
 
-  const handleAdminLogin = (e: React.FormEvent) => {
+  const handleAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-
-    // Simulate Server Check
-    setTimeout(() => {
-      if (adminId === 'admin' && adminKey === 'vision2026') {
-        onLogin('Enos Jonathan', 'superadmin', 'enos@visionbound.com');
-      } else {
-        setIsLoading(false);
-        const newAttempts = attempts + 1;
-        setAttempts(newAttempts);
-        alert('Access Denied: Invalid System Credentials');
-        
-        // Security Kick-out: Force redirect to clear query params
-        if (newAttempts >= 3) {
-          window.location.href = window.location.origin + window.location.pathname; 
-        }
-      }
-    }, 1500);
+    try {
+      await loginWithEmail(adminId, adminKey);
+    } catch (err) {
+      // Error is handled by context and displayed in UI
+    }
   };
 
-  const handleStandardLogin = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleStandardLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsLoading(true);
     
+    if (!isLogin && (!agreedToTerms || !consentedToData)) {
+      return;
+    }
+
     const formData = new FormData(e.currentTarget);
     const email = (formData.get('email') as string || '').trim();
     const password = (formData.get('password') as string || '').trim();
-    const normalizedEmail = email.toLowerCase();
 
-    // Simulate API delay
-    setTimeout(() => {
-      setIsLoading(false);
-      
-      // Dummy Accounts Logic
-      if ((normalizedEmail === 'kevin@visionbound.com' || normalizedEmail === 'enos@visionbound.com') && password === 'Visionary1234') {
-        // Capitalize first letter for name
-        const name = email.split('@')[0];
-        const formattedName = name.charAt(0).toUpperCase() + name.slice(1);
-        onLogin(formattedName, 'superadmin', email);
-      } else if (normalizedEmail === 'managers@mycompany.com' && password === 'Managers1234') {
-        onLogin('Company Manager', 'manager', email);
-      } else if (normalizedEmail === 'user@visionbound.com' && password === 'UserVisionbound1234') {
-        onLogin('Visionary User', 'employee', email);
-      } else {
-        // Fallback for demo purposes if they just click sign in without specific credentials
-        // But let's be strict if they actually typed something
-        if (email && password) {
-          alert('Invalid credentials. Please use the provided test accounts.');
-        } else {
-          onLogin('Guest User', 'employee', email || 'guest@visionbound.com');
-        }
-      }
-    }, 1500);
+    try {
+      await loginWithEmail(email, password);
+    } catch (err) {
+      // Error is handled by context
+    }
+  };
+
+  const handleGoogleLogin = async () => {
+    try {
+      await loginWithGoogle();
+    } catch (err) {
+      // Error is handled by context
+    }
   };
 
   const GoogleIcon = () => (
@@ -219,11 +196,9 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
 
         {/* Google Button */}
         <button 
-          onClick={() => {
-            setIsLoading(true);
-            setTimeout(() => onLogin('Enos Jonathan', 'manager', 'enos@merusaka.com'), 1500);
-          }}
-          className="w-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-3 transition-all mb-8 shadow-sm"
+          onClick={handleGoogleLogin}
+          disabled={isLoading}
+          className="w-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-3 transition-all mb-8 shadow-sm disabled:opacity-50"
         >
           <GoogleIcon />
           <span>Continue with Google</span>
@@ -237,6 +212,18 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
             <span className="px-4 bg-white text-slate-400 font-medium uppercase tracking-wider text-xs">Or</span>
           </div>
         </div>
+
+        {/* Error Message */}
+        {authError && (
+          <MotionDiv 
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 text-red-600"
+          >
+            <AlertCircle className="shrink-0 mt-0.5" size={18} />
+            <p className="text-sm font-medium">{authError}</p>
+          </MotionDiv>
+        )}
 
         {/* Form */}
         <form onSubmit={handleStandardLogin} className="space-y-4">
@@ -273,26 +260,68 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
           </div>
 
           {!isLogin && (
-            <div className="space-y-1 animate-in slide-in-from-top-2 fade-in">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Company Code (Optional)</label>
-              <input 
-                type="text" 
-                placeholder="e.g. HOTEL-2026"
-                className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-4 placeholder:text-slate-400 outline-none transition-all"
-              />
+            <div className="space-y-4 animate-in slide-in-from-top-2 fade-in">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Company Code (Optional)</label>
+                <input 
+                  type="text" 
+                  placeholder="e.g. HOTEL-2026"
+                  className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-4 placeholder:text-slate-400 outline-none transition-all"
+                />
+              </div>
+
+              <div className="space-y-3 pt-2">
+                <label className="flex items-start gap-3 cursor-pointer group">
+                  <div className="relative flex items-center mt-0.5">
+                    <input 
+                      type="checkbox" 
+                      checked={agreedToTerms}
+                      onChange={(e) => setAgreedToTerms(e.target.checked)}
+                      className="peer h-4 w-4 cursor-pointer appearance-none rounded border border-slate-300 checked:bg-[#192f61] checked:border-transparent transition-all"
+                      required
+                    />
+                    <svg className="absolute h-3 w-3 text-white opacity-0 peer-checked:opacity-100 pointer-events-none left-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span className="text-xs text-slate-600 leading-tight">
+                    I agree to the <button type="button" className="text-[#192f61] font-bold hover:underline">Terms of Service</button> and <button type="button" className="text-[#192f61] font-bold hover:underline">Privacy Policy</button>.
+                  </span>
+                </label>
+
+                <label className="flex items-start gap-3 cursor-pointer group">
+                  <div className="relative flex items-center mt-0.5">
+                    <input 
+                      type="checkbox" 
+                      checked={consentedToData}
+                      onChange={(e) => setConsentedToData(e.target.checked)}
+                      className="peer h-4 w-4 cursor-pointer appearance-none rounded border border-slate-300 checked:bg-[#192f61] checked:border-transparent transition-all"
+                      required
+                    />
+                    <svg className="absolute h-3 w-3 text-white opacity-0 peer-checked:opacity-100 pointer-events-none left-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                  <span className="text-xs text-slate-600 leading-tight">
+                    I consent to the processing of my personal data to provide the core functions of this application.
+                  </span>
+                </label>
+              </div>
             </div>
           )}
 
-          <div className="flex items-center justify-between pt-1">
-             <button type="button" className="text-sm font-semibold text-slate-500 hover:text-slate-800">
-               Forgot password?
-             </button>
-          </div>
+          {isLogin && (
+            <div className="flex items-center justify-between pt-1">
+               <button type="button" className="text-sm font-semibold text-slate-500 hover:text-slate-800">
+                 Forgot password?
+               </button>
+            </div>
+          )}
 
           <div className="pt-2">
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || (!isLogin && (!agreedToTerms || !consentedToData))}
               className="w-full text-white bg-[#192f61] hover:bg-[#122247] focus:ring-4 focus:outline-none focus:ring-slate-300 font-bold rounded-xl text-sm px-5 py-4 text-center flex items-center justify-center gap-2 transition-all disabled:opacity-70 disabled:cursor-not-allowed shadow-lg shadow-[#192f61]/20"
             >
               {isLoading ? (

@@ -10,13 +10,15 @@ import {
   ShoppingCart
 } from 'lucide-react';
 import { StoreItem, GamificationConfig } from '../types';
+import { useStore } from '../contexts/StoreContext';
 
 interface VisionBoundStoreViewProps {
-  items?: StoreItem[];
-  gameConfig?: GamificationConfig;
+  // Props removed as they are now accessed via Context
 }
 
-const VisionBoundStoreView: React.FC<VisionBoundStoreViewProps> = ({ items = [], gameConfig }) => {
+const VisionBoundStoreView: React.FC<VisionBoundStoreViewProps> = () => {
+  const { storeItems: items, gameConfig } = useStore();
+
   const handleBuyMaterial = (title: string) => {
       // Mock external navigation
       window.open('https://visionbound.com/store', '_blank');

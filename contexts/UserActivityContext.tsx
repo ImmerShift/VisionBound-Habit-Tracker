@@ -1,0 +1,171 @@
+import React, { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
+import { StreakState, UserCourseProgress, CoachingSlot, FeedPostData } from '../types';
+
+interface UserActivityContextType {
+  streakState: StreakState;
+  userXP: number;
+  courseProgress: UserCourseProgress[];
+  coachingSlots: CoachingSlot[];
+  serviceAssessmentDone: boolean;
+  leadershipAssessmentDone: boolean;
+  avatarImage: string | null;
+  focusArea: string | null;
+  feedPosts: FeedPostData[];
+  updateStreak: (newState: StreakState) => void;
+  addXP: (amount: number) => void;
+  updateCourseProgress: (courseId: string, lessonId: string) => void;
+  bookSlot: (slotId: string, userName: string, companyName: string) => void;
+  setCoachingSlots: React.Dispatch<React.SetStateAction<CoachingSlot[]>>;
+  setServiceAssessmentDone: (status: boolean) => void;
+  setLeadershipAssessmentDone: (status: boolean) => void;
+  setAvatarImage: (image: string | null) => void;
+  setFocusArea: (area: string | null) => void;
+  setFeedPosts: React.Dispatch<React.SetStateAction<FeedPostData[]>>;
+}
+
+const UserActivityContext = createContext<UserActivityContextType | undefined>(undefined);
+
+// Initial Mock Posts
+const INITIAL_POSTS: FeedPostData[] = [
+  { 
+    id: 999,
+    type: 'milestone',
+    user: 'Sarah Jenkins',
+    role: 'Front Desk',
+    avatar: 'SJ',
+    actionText: 'Sarah has consistently logged habits for 7 days in a row. Way to go!',
+    milestoneTitle: '🔥 7-Day Streak!',
+    milestoneIcon: 'fire',
+    likes: 24,
+    comments: 5,
+    timestamp: 'Just now',
+    likedByMe: false
+  },
+  { 
+    id: 101, 
+    type: 'habit',
+    user: 'Sarah Jenkins', 
+    role: 'Front Desk', 
+    avatar: 'SJ', 
+    cardId: 1, 
+    cardColor: 'bg-[#192f61]', 
+    actionText: 'I made a point to greet the tour group before they even reached the lobby doors!', 
+    likes: 12, 
+    comments: 2, 
+    timestamp: '2 hrs ago',
+    likedByMe: false,
+    commentsList: []
+  },
+  { 
+    id: 102, 
+    type: 'manual',
+    user: 'David Chen', 
+    role: 'Housekeeping', 
+    avatar: 'DC', 
+    actionText: 'Just finished the deep clean of the lobby chandelier. It is shining bright for our weekend guests! ✨',
+    imageUrl: 'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
+    likes: 45, 
+    comments: 8, 
+    timestamp: '5 hrs ago',
+    likedByMe: true,
+    commentsList: []
+  }
+];
+
+export const UserActivityProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [streakState, setStreakState] = useState<StreakState>({
+    current: 0,
+    longest: 0,
+    lastLogDate: null,
+    milestonesHit: []
+  });
+  const [userXP, setUserXP] = useState(2450);
+  const [courseProgress, setCourseProgress] = useState<UserCourseProgress[]>([]);
+  const [coachingSlots, setCoachingSlots] = useState<CoachingSlot[]>([
+    { id: '1', date: new Date().toISOString().split('T')[0], time: '09:00 AM', status: 'open' },
+    { id: '2', date: new Date().toISOString().split('T')[0], time: '10:00 AM', status: 'booked', bookedBy: 'Sarah Jenkins', bookedByCompany: 'Merusaka' },
+    { id: '3', date: new Date().toISOString().split('T')[0], time: '02:00 PM', status: 'open' },
+  ]);
+  const [serviceAssessmentDone, setServiceAssessmentDone] = useState(false);
+  const [leadershipAssessmentDone, setLeadershipAssessmentDone] = useState(false);
+  const [avatarImage, setAvatarImage] = useState<string | null>(localStorage.getItem('visionbound_avatar'));
+  const [focusArea, setFocusArea] = useState<string | null>(localStorage.getItem('visionbound_focus_area'));
+  const [feedPosts, setFeedPosts] = useState<FeedPostData[]>(INITIAL_POSTS);
+
+  const updateStreak = useCallback((newState: StreakState) => {
+    setStreakState(newState);
+  }, []);
+
+  const addXP = useCallback((amount: number) => {
+    setUserXP(prev => prev + amount);
+  }, []);
+
+  const updateCourseProgress = useCallback((courseId: string, lessonId: string) => {
+    setCourseProgress(prev => {
+      const existingProgress = prev.find(p => p.courseId === courseId);
+      if (existingProgress) {
+        if (existingProgress.completedLessonIds.includes(lessonId)) return prev;
+        return prev.map(p => 
+          p.courseId === courseId 
+          ? { 
+              ...p, 
+              completedLessonIds: [...p.completedLessonIds, lessonId],
+              currentLessonId: lessonId 
+            } 
+          : p
+        );
+      } else {
+        return [...prev, {
+          courseId,
+          isCompleted: false,
+          completedLessonIds: [lessonId],
+          currentLessonId: lessonId
+        }];
+      }
+    });
+  }, []);
+
+  const bookSlot = useCallback((slotId: string, userName: string, companyName: string) => {
+    setCoachingSlots(prev => prev.map(slot => 
+      slot.id === slotId 
+      ? { ...slot, status: 'booked' as const, bookedBy: userName, bookedByCompany: companyName } 
+      : slot
+    ));
+  }, []);
+
+  const value = useMemo(() => ({
+    streakState,
+    userXP,
+    courseProgress,
+    coachingSlots,
+    serviceAssessmentDone,
+    leadershipAssessmentDone,
+    avatarImage,
+    focusArea,
+    feedPosts,
+    updateStreak,
+    addXP,
+    updateCourseProgress,
+    bookSlot,
+    setCoachingSlots,
+    setServiceAssessmentDone,
+    setLeadershipAssessmentDone,
+    setAvatarImage,
+    setFocusArea,
+    setFeedPosts
+  }), [streakState, userXP, courseProgress, coachingSlots, serviceAssessmentDone, leadershipAssessmentDone, avatarImage, focusArea, feedPosts, updateStreak, addXP, updateCourseProgress, bookSlot]);
+
+  return (
+    <UserActivityContext.Provider value={value}>
+      {children}
+    </UserActivityContext.Provider>
+  );
+};
+
+export const useUserActivity = () => {
+  const context = useContext(UserActivityContext);
+  if (context === undefined) {
+    throw new Error('useUserActivity must be used within a UserActivityProvider');
+  }
+  return context;
+};

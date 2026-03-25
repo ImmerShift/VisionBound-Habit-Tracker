@@ -6,10 +6,15 @@ import {
   UserPlus, Trash2, Gift, Plus, Settings, Coffee, Car, Clock, Crown, Image as ImageIcon, 
   Mail, X, PlusCircle, Check, FileText, Search, CheckCircle2, Heart, MessageCircle, Share2,
   FileSpreadsheet, ChevronDown, Crop, AlertTriangle, Send, PackageCheck, Pencil, Copy,
-  Calendar, Megaphone, Eye, EyeOff, Award, ArrowDownRight
+  Calendar, Megaphone, Eye, EyeOff, Award, ArrowDownRight, LogOut
 } from 'lucide-react';
 import { Reward, ShopConfig, JournalLog, CoachingSlot, Announcement } from '../types';
 import BookingModal from './BookingModal';
+import { useStore } from '../contexts/StoreContext';
+import { useUserActivity } from '../contexts/UserActivityContext';
+import { useNotifications } from '../contexts/NotificationContext';
+import { useAuth } from '../contexts/AuthContext';
+import { useHabitContext } from '../contexts/HabitContext';
 // Reward Icons
 import {
   Plane, Ticket, Music, Camera, Gamepad, Smartphone, Laptop, Watch, Headphones,
@@ -25,18 +30,7 @@ const MotionButton = motion.button as any;
 const MotionPath = motion.path as any;
 
 interface ManagerDashboardProps {
-    rewardsInventory: Reward[];
-    onUpdateInventory: (rewards: Reward[]) => void;
-    shopConfig?: ShopConfig;
-    onUpdateShopConfig?: (config: ShopConfig) => void;
-    logs?: JournalLog[];
-    onUpdateLogs?: (logs: JournalLog[]) => void;
     onShareLog?: (log: JournalLog) => void;
-    slots?: CoachingSlot[];
-    onBookSlot?: (slotId: string) => void;
-    onBroadcast?: (announcement: Announcement) => void;
-    currentUser?: { name: string; companyId: number };
-    announcements?: Announcement[];
     onLogout?: () => void;
 }
 
@@ -108,20 +102,15 @@ const ICON_MAP: Record<string, React.FC<any>> = {
 };
 
 const ManagerDashboard: React.FC<ManagerDashboardProps> = ({ 
-    rewardsInventory, 
-    onUpdateInventory,
-    shopConfig,
-    onUpdateShopConfig,
-    logs = [],
-    onUpdateLogs,
     onShareLog,
-    slots = [],
-    onBookSlot,
-    onBroadcast,
-    currentUser,
-    announcements = [],
     onLogout
 }) => {
+  const { rewardsInventory, setRewardsInventory: onUpdateInventory, shopConfig, updateShopConfig: onUpdateShopConfig } = useStore();
+  const { coachingSlots: slots, bookSlot: onBookSlot } = useUserActivity();
+  const { broadcastAnnouncement: onBroadcast, announcements } = useNotifications();
+  const { user: currentUser } = useAuth();
+  const { journalLogs: logs, setJournalLogs: onUpdateLogs } = useHabitContext();
+
   // Tabs Config
   const TABS = [
       { id: 'overview', label: 'Overview' },
@@ -175,6 +164,8 @@ const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
   // For Editing Comments
   const [editingComment, setEditingComment] = useState<{ logId: string, index: number, text: string } | null>(null);
 
+  const [editingLog, setEditingLog] = useState<{ id: string, text: string } | null>(null);
+
   // --- BOOKING STATE ---
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
 
@@ -225,6 +216,27 @@ const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
   const handleRemoveMember = (id: number) => {
       if(window.confirm("Are you sure you want to remove this team member?")) {
           setTeam(team.filter(m => m.id !== id));
+      }
+  };
+
+  const handleDeleteLog = (id: string) => {
+      if(window.confirm("Are you sure you want to delete this log entry?")) {
+          if(onUpdateLogs) {
+              onUpdateLogs(logs.filter(l => l.id !== id));
+          }
+      }
+  };
+
+  const handleEditLog = (id: string, text: string) => {
+      setEditingLog({ id, text });
+  };
+
+  const handleSaveEditedLog = () => {
+      if (!editingLog) return;
+      const log = logs.find(l => l.id === editingLog.id);
+      if (log) {
+          updateLog({ ...log, entryText: editingLog.text });
+          setEditingLog(null);
       }
   };
 
@@ -1230,16 +1242,32 @@ The Management Team`);
                                             <span className={`text-[10px] font-bold px-2 py-1 rounded-full bg-slate-100 text-slate-500 uppercase tracking-wide`}>
                                                 {log.status}
                                             </span>
-                                            {/* Status Toggle */}
-                                            {log.status === 'pending' && (
+                                            {/* Log Actions */}
+                                            <div className="flex items-center gap-1">
                                                 <button 
-                                                    onClick={() => markLogReviewed(log.id)}
-                                                    className="text-green-600 hover:bg-green-50 p-1.5 rounded-full transition-colors"
-                                                    title="Mark Reviewed"
+                                                    onClick={() => handleEditLog(log.id, log.entryText)}
+                                                    className="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                                                    title="Edit Log"
                                                 >
-                                                    <CheckCircle2 size={18} />
+                                                    <Pencil size={14} />
                                                 </button>
-                                            )}
+                                                <button 
+                                                    onClick={() => handleDeleteLog(log.id)}
+                                                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+                                                    title="Delete Log"
+                                                >
+                                                    <Trash2 size={14} />
+                                                </button>
+                                                {log.status === 'pending' && (
+                                                    <button 
+                                                        onClick={() => markLogReviewed(log.id)}
+                                                        className="text-green-600 hover:bg-green-50 p-1.5 rounded-full transition-colors"
+                                                        title="Mark Reviewed"
+                                                    >
+                                                        <CheckCircle2 size={18} />
+                                                    </button>
+                                                )}
+                                            </div>
                                         </div>
                                     </div>
 
@@ -1250,9 +1278,23 @@ The Management Team`);
                                             </span>
                                             <span className="text-xs font-semibold text-slate-700">{log.cardTitle}</span>
                                         </div>
-                                        <p className="text-sm text-slate-600 bg-slate-50 p-3 rounded-lg italic border-l-4 border-indigo-200">
-                                            "{log.entryText}"
-                                        </p>
+                                        {editingLog?.id === log.id ? (
+                                            <div className="space-y-2">
+                                                <textarea 
+                                                    value={editingLog.text}
+                                                    onChange={(e) => setEditingLog({...editingLog, text: e.target.value})}
+                                                    className="w-full text-sm text-slate-600 bg-white p-3 rounded-lg border border-indigo-200 focus:ring-2 focus:ring-indigo-500 outline-none min-h-[80px]"
+                                                />
+                                                <div className="flex justify-end gap-2">
+                                                    <button onClick={() => setEditingLog(null)} className="text-xs font-bold text-slate-500 px-3 py-1.5 hover:bg-slate-100 rounded-lg">Cancel</button>
+                                                    <button onClick={handleSaveEditedLog} className="text-xs font-bold text-white bg-indigo-600 px-3 py-1.5 rounded-lg hover:bg-indigo-700">Save Changes</button>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <p className="text-sm text-slate-600 bg-slate-50 p-3 rounded-lg italic border-l-4 border-indigo-200">
+                                                "{log.entryText}"
+                                            </p>
+                                        )}
                                     </div>
 
                                     {/* Manager Actions */}

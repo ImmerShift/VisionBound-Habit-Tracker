@@ -1,12 +1,11 @@
 
 import React, { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { CheckCircle, Users, User, Layers, LogOut, BarChart3, Gift, Compass, ShoppingBag, GraduationCap, Bell } from 'lucide-react';
 import { LighthouseIcon } from './LighthouseIcon';
 import { ShopConfig, AppMode } from '../types';
 
 interface SidebarProps {
-  currentTab: string;
-  onTabChange: (tab: string) => void;
   user: any; // Mock user object
   shopConfig?: ShopConfig;
   onLogout: () => void;
@@ -17,8 +16,6 @@ interface SidebarProps {
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ 
-  currentTab, 
-  onTabChange, 
   user, 
   shopConfig, 
   onLogout, 
@@ -27,6 +24,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   avatarImage,
   unreadNotificationsCount = 0
 }) => {
+  const location = useLocation();
   const isManager = user?.role === 'manager' || user?.role === 'admin' || user?.role === 'superadmin';
   const isLeadership = appMode === 'leadership';
   
@@ -45,32 +43,32 @@ const Sidebar: React.FC<SidebarProps> = ({
   
   // Default items
   const navItems = [
-    { id: 'focus', label: 'Daily Focus', icon: CheckCircle },
-    { id: 'tribe', label: 'Tribe Feed', icon: Users },
-    { id: 'notifications', label: 'Notifications', icon: Bell }, // Added Notifications
-    { id: 'academy', label: 'Academy', icon: GraduationCap },
+    { id: 'focus', label: 'Daily Focus', icon: CheckCircle, path: '/' },
+    { id: 'tribe', label: 'Tribe Feed', icon: Users, path: '/tribe' },
+    { id: 'notifications', label: 'Notifications', icon: Bell, path: '/notifications' }, // Added Notifications
+    { id: 'academy', label: 'Academy', icon: GraduationCap, path: '/academy' },
   ];
 
   const showRewards = isManager || (shopConfig?.isActive);
 
   if (showRewards) {
-      navItems.push({ id: 'rewards', label: 'Rewards', icon: Gift });
+      navItems.push({ id: 'rewards', label: 'Rewards', icon: Gift, path: '/rewards' });
   }
 
   // Add deck and STORE (Profile removed from main nav)
   navItems.push(
-      { id: 'deck', label: 'Card Library', icon: Layers },
-      { id: 'store', label: 'VisionBound Store', icon: ShoppingBag } // Separate Store Item
+      { id: 'deck', label: 'Card Library', icon: Layers, path: '/library' },
+      { id: 'store', label: 'VisionBound Store', icon: ShoppingBag, path: '/store' } // Separate Store Item
   );
 
   // Add Manager Dashboard if role matches (at the top)
   if (isManager) {
-      navItems.unshift({ id: 'manager', label: 'Command Center', icon: BarChart3 });
+      navItems.unshift({ id: 'manager', label: 'Command Center', icon: BarChart3, path: '/manager' });
   }
 
   // Add Superadmin Dashboard if role matches
   if (user?.role === 'superadmin') {
-      navItems.unshift({ id: 'superadmin', label: 'System Admin', icon: Compass });
+      navItems.unshift({ id: 'superadmin', label: 'System Admin', icon: Compass, path: '/admin' });
   }
 
   return (
@@ -91,13 +89,13 @@ const Sidebar: React.FC<SidebarProps> = ({
 
           <nav className="space-y-2">
             {navItems.map((item) => {
-              const isActive = currentTab === item.id;
+              const isActive = location.pathname === item.path;
               const Icon = item.icon;
               
               return (
-                <button
+                <Link
                   key={item.id}
-                  onClick={() => onTabChange(item.id)}
+                  to={item.path}
                   className={`
                     w-full flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-200 group relative
                     ${isActive 
@@ -118,7 +116,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                           {unreadNotificationsCount}
                       </span>
                   )}
-                </button>
+                </Link>
               );
             })}
           </nav>
@@ -147,9 +145,9 @@ const Sidebar: React.FC<SidebarProps> = ({
             )}
 
           {/* Profile Section - Now Clickable for Navigation */}
-          <div 
-            onClick={() => onTabChange('profile')}
-            className={`flex items-center gap-3 mb-4 cursor-pointer p-2 -mx-2 rounded-xl transition-colors hover:bg-white/10 group ${currentTab === 'profile' ? 'bg-white/10' : ''}`}
+          <Link 
+            to="/profile"
+            className={`flex items-center gap-3 mb-4 cursor-pointer p-2 -mx-2 rounded-xl transition-colors hover:bg-white/10 group ${location.pathname === '/profile' ? 'bg-white/10' : ''}`}
           >
              <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm border-2 overflow-hidden ${isLeadership ? 'bg-amber-500 border-amber-400' : 'bg-indigo-500 border-indigo-400'} group-hover:scale-105 transition-transform`}>
                 {avatarImage ? (
@@ -167,7 +165,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                    )}
                 </div>
              </div>
-          </div>
+          </Link>
           <button 
             onClick={onLogout}
             className={`w-full flex items-center justify-center gap-2 text-xs font-semibold py-2 rounded-lg hover:bg-white/5 transition-colors ${theme.signOut}`}

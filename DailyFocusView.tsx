@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, CheckCircle2, X, ArrowRight, PenLine, RotateCw, Layout, Layers, AlertTriangle, Play, PlusCircle } from 'lucide-react';
+import { Zap, CheckCircle2, Layout, Layers, AlertTriangle, PlusCircle } from 'lucide-react';
 import JournalModal from './components/JournalModal';
 import ActiveHabitCard from './components/ActiveHabitCard';
 import HotTipCard from './components/HotTipCard';
@@ -10,6 +10,7 @@ import { CardData, ActiveHabit, AppMode } from './types';
 import { CARDS } from './constants';
 import { LEADERSHIP_CARDS } from './data/leadershipCards';
 import { useHabitContext } from './contexts/HabitContext';
+import { useUserActivity } from './contexts/UserActivityContext';
 
 const MotionDiv = motion.div as any;
 const MotionButton = motion.button as any;
@@ -26,20 +27,25 @@ interface DailyFocusViewProps {
   // Props kept for compatibility but overridden by Context internally where appropriate
   activeHabits?: ActiveHabit[]; 
   onUpdateHabits?: (habits: ActiveHabit[]) => void;
-  hasCompletedAssessment: boolean;
-  onUpdateAssessmentStatus: (status: boolean) => void;
 }
 
 const DailyFocusView: React.FC<DailyFocusViewProps> = ({ 
   onLogSuccess, 
   journalIntent, 
   appMode = 'service',
-  focusArea,
-  hasCompletedAssessment,
-  onUpdateAssessmentStatus
+  focusArea
 }) => {
   // Access Context
   const { serviceHabits, setServiceHabits, leadershipHabits, setLeadershipHabits, updateHabit } = useHabitContext();
+  const { 
+    serviceAssessmentDone, 
+    leadershipAssessmentDone, 
+    setServiceAssessmentDone, 
+    setLeadershipAssessmentDone 
+  } = useUserActivity();
+
+  const hasCompletedAssessment = appMode === 'service' ? serviceAssessmentDone : leadershipAssessmentDone;
+  const onUpdateAssessmentStatus = appMode === 'service' ? setServiceAssessmentDone : setLeadershipAssessmentDone;
 
   // Determine current habits based on mode
   const currentHabits = appMode === 'service' ? serviceHabits : leadershipHabits;
@@ -53,9 +59,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
 
   // Modal States
   const [selectedHabit, setSelectedHabit] = useState<ActiveHabit | null>(null);
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false); 
   const [isJournalOpen, setIsJournalOpen] = useState(false); 
-  const [isPreviewFlipped, setIsPreviewFlipped] = useState(false);
   
   // AI Handoff State
   const [applicationMode, setApplicationMode] = useState(false);
@@ -131,8 +135,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
 
   const handleHabitClick = (habit: ActiveHabit) => {
     setSelectedHabit(habit);
-    setIsPreviewFlipped(false);
-    setIsPreviewOpen(true);
+    setIsJournalOpen(true);
     setApplicationMode(false);
     setPrefillData(undefined);
   };
@@ -148,20 +151,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
     setSelectedHabit(habitToLog);
     setApplicationMode(isAI);
     setPrefillData(aiData);
-    
-    if (isAI) {
-        setIsJournalOpen(true);
-    } else {
-        setIsPreviewFlipped(false);
-        setIsPreviewOpen(true);
-    }
-  };
-
-  const proceedToJournal = () => {
-    setIsPreviewOpen(false);
-    setTimeout(() => {
-        setIsJournalOpen(true);
-    }, 150);
+    setIsJournalOpen(true);
   };
 
   const handleJournalSubmit = () => {
@@ -403,62 +393,6 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                   </MotionDiv>
               </div>
           )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {isPreviewOpen && selectedHabit && (
-            <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-                <MotionDiv 
-                    initial={{ opacity: 0 }} 
-                    animate={{ opacity: 1 }} 
-                    exit={{ opacity: 0 }}
-                    className="absolute inset-0 bg-slate-900/80 backdrop-blur-md"
-                    onClick={() => setIsPreviewOpen(false)}
-                />
-                <MotionDiv
-                    initial={{ scale: 0.9, opacity: 0, y: 20 }}
-                    animate={{ scale: 1, opacity: 1, y: 0 }}
-                    exit={{ scale: 0.9, opacity: 0, y: 20 }}
-                    className="relative z-10 w-full max-w-[320px] flex flex-col items-center"
-                >
-                    <button 
-                        onClick={() => setIsPreviewOpen(false)}
-                        className="absolute -top-12 right-0 p-2 text-white/70 hover:text-white transition-colors"
-                    >
-                        <X size={24} />
-                    </button>
-
-                    <MotionDiv 
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.3 }}
-                        className="flex items-center gap-2 text-white/80 text-xs font-bold uppercase tracking-widest mb-4"
-                    >
-                        <RotateCw size={14} />
-                        <span>Tap Card to Flip</span>
-                    </MotionDiv>
-
-                    <div className="w-full aspect-[3/4] mb-8 shadow-2xl rounded-3xl">
-                        <HotTipCard 
-                            card={selectedHabit}
-                            isFlipped={isPreviewFlipped}
-                            onClick={() => setIsPreviewFlipped(!isPreviewFlipped)}
-                        />
-                    </div>
-
-                    <MotionButton
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={proceedToJournal}
-                        className={`w-full py-4 bg-white ${theme.text} rounded-2xl font-black text-lg shadow-xl hover:bg-slate-50 transition-all flex items-center justify-center gap-3 group`}
-                    >
-                        <PenLine size={24} className={`${isLeadership ? 'text-amber-600' : 'text-indigo-600'} group-hover:scale-110 transition-transform`} />
-                        <span>Start Journal Entry</span>
-                        <ArrowRight size={20} className="text-slate-300 group-hover:text-slate-500 group-hover:translate-x-1 transition-all" />
-                    </MotionButton>
-                </MotionDiv>
-            </div>
-        )}
       </AnimatePresence>
 
       <JournalModal 

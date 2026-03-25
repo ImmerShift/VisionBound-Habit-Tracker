@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, User, LogOut, BarChart3, ShoppingBag, 
@@ -11,7 +12,6 @@ interface MobileMenuProps {
   isOpen: boolean;
   onClose: () => void;
   user: any;
-  onNavigate: (tab: string) => void;
   onLogout: () => void;
   appMode?: AppMode;
   onModeToggle?: () => void;
@@ -24,7 +24,6 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
   isOpen, 
   onClose, 
   user, 
-  onNavigate, 
   onLogout,
   appMode,
   onModeToggle,
@@ -32,31 +31,35 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
   isManager,
   showRewards
 }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isLeadership = appMode === 'leadership';
+
   // Build Menu Items
   const menuItems = [
-    { id: 'profile', label: 'My Profile', icon: User },
+    { id: 'profile', label: 'My Profile', icon: User, path: '/profile' },
   ];
 
   // Manager Center always at top if manager
   if (isManager) {
-      menuItems.unshift({ id: 'manager', label: 'Command Center', icon: BarChart3 });
+      menuItems.unshift({ id: 'manager', label: 'Command Center', icon: BarChart3, path: '/manager' });
   }
 
   // Superadmin Center always at top if superadmin
   if (user?.role === 'superadmin') {
-      menuItems.unshift({ id: 'superadmin', label: 'System Admin', icon: Compass });
+      menuItems.unshift({ id: 'superadmin', label: 'System Admin', icon: Compass, path: '/admin' });
   }
 
   // Add Rewards if active
   if (showRewards) {
-      menuItems.push({ id: 'rewards', label: 'Rewards Shop', icon: Gift });
+      menuItems.push({ id: 'rewards', label: 'Rewards Shop', icon: Gift, path: '/rewards' });
   }
 
   // VisionBound Store (External materials)
-  menuItems.push({ id: 'store', label: 'VisionBound Store', icon: ShoppingBag });
+  menuItems.push({ id: 'store', label: 'VisionBound Store', icon: ShoppingBag, path: '/store' });
 
-  const handleNav = (id: string) => {
-      onNavigate(id);
+  const handleNav = (path: string) => {
+      navigate(path);
       onClose();
   };
 
@@ -79,7 +82,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl z-[100] overflow-hidden lg:hidden flex flex-col max-h-[85vh]"
+            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl z-[100] overflow-hidden lg:hidden flex flex-col max-h-[calc(100dvh-4rem)]"
           >
             {/* Handle Bar */}
             <div className="flex justify-center pt-3 pb-1" onClick={onClose}>
@@ -108,7 +111,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
             </div>
 
             {/* Content */}
-            <div className="p-4 space-y-2 overflow-y-auto pb-8">
+            <div className="p-4 space-y-2 overflow-y-auto pb-20">
                 
                 {/* Mode Switcher */}
                 {onModeToggle && (
@@ -139,16 +142,19 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
 
                 {/* Navigation Items */}
                 <div className="space-y-1">
-                    {menuItems.map((item) => (
-                        <button
-                            key={item.id}
-                            onClick={() => handleNav(item.id)}
-                            className="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors text-slate-700"
-                        >
-                            <item.icon size={20} className="text-slate-400" />
-                            <span className="font-bold text-sm">{item.label}</span>
-                        </button>
-                    ))}
+                    {menuItems.map((item) => {
+                        const isActive = location.pathname === item.path;
+                        return (
+                            <button
+                                key={item.id}
+                                onClick={() => handleNav(item.path)}
+                                className={`w-full flex items-center gap-4 p-4 rounded-xl transition-colors ${isActive ? 'bg-indigo-50 text-[#192f61]' : 'hover:bg-slate-50 text-slate-700'}`}
+                            >
+                                <item.icon size={20} className={isActive ? 'text-[#192f61]' : 'text-slate-400'} />
+                                <span className="font-bold text-sm">{item.label}</span>
+                            </button>
+                        );
+                    })}
                 </div>
 
                 <div className="h-px bg-slate-100 my-2" />

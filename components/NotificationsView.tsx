@@ -3,20 +3,16 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, CheckCircle, Info, AlertTriangle, AlertCircle, Check, ChevronRight, Zap, Heart, Book } from 'lucide-react';
 import { AppNotification } from '../types';
+import { useNotifications } from '../contexts/NotificationContext';
 
 interface NotificationsViewProps {
-  notifications: AppNotification[];
-  onMarkRead: (id: string) => void;
-  onMarkAllRead: () => void;
   onNavigate: (tab: string) => void;
 }
 
 const NotificationsView: React.FC<NotificationsViewProps> = ({ 
-  notifications, 
-  onMarkRead, 
-  onMarkAllRead, 
   onNavigate 
 }) => {
+  const { notifications, markAsRead: onMarkRead, markAllAsRead: onMarkAllRead } = useNotifications();
   
   // Sort by Newest First
   const sortedNotifications = [...notifications].sort((a, b) => 

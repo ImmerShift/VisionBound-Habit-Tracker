@@ -1,5 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import DailyFocusView from './DailyFocusView';
 import TribeFeedView from './TribeFeedView';
@@ -18,6 +19,11 @@ import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPos
 import { calculateStreakUpdate, getMilestoneMessage } from './helpers/StreakLogic';
 import { checkStreakRisk, checkInactivity, generateSocialAlert } from './services/NotificationLogic';
 import { HabitProvider, useHabitContext } from './contexts/HabitContext';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { UserActivityProvider, useUserActivity } from './contexts/UserActivityContext';
+import { StoreProvider, useStore } from './contexts/StoreContext';
+import { NotificationProvider, useNotifications } from './contexts/NotificationContext';
+import ProtectedRoute from './components/ProtectedRoute';
 import { UNIVERSAL_CARDS as INITIAL_CARDS } from './data/cards';
 import { COURSES } from './data/lmsContent'; 
 
@@ -186,54 +192,28 @@ const INITIAL_ANNOUNCEMENTS: Announcement[] = [
     }
 ];
 
-const AppContent: React.FC<{ 
-    gameConfig: GamificationConfig, 
-    onUpdateGameConfig: (config: GamificationConfig) => void 
-}> = ({ gameConfig, onUpdateGameConfig }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentTab, setCurrentTab] = useState('focus');
+const AppContent: React.FC = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { user, isAuthenticated } = useAuth();
+  const { 
+    streakState, 
+    userXP, 
+    updateStreak, 
+    addXP, 
+    avatarImage, 
+    focusArea, 
+    setAvatarImage, 
+    setFocusArea,
+    feedPosts,
+    setFeedPosts
+  } = useUserActivity();
+  const { gameConfig } = useStore();
+  const { triggerNotification, setFeedbackTickets } = useNotifications();
   const [appMode, setAppMode] = useState<AppMode>('service');
   
   // Use Context hooks
-  const { journalLogs, addJournalLog, serviceHabits, leadershipHabits } = useHabitContext();
-
-  // Lifted State for CMS
-  const [cards, setCards] = useState<CardData[]>(INITIAL_CARDS);
-  const [rewardsInventory, setRewardsInventory] = useState<Reward[]>([
-    { id: 1, title: 'Free Coffee', cost: 500, type: 'real', icon: 'coffee' },
-    { id: 2, title: 'Golden Theme', cost: 1000, type: 'digital', icon: 'crown' },
-    { id: 3, title: 'VIP Parking Spot', cost: 5000, type: 'real', icon: 'car' },
-    { id: 4, title: 'Extra Day Off', cost: 10000, type: 'real', icon: 'clock' }
-  ]);
-
-  // STORE INVENTORY STATE
-  const [storeItems, setStoreItems] = useState<StoreItem[]>(INITIAL_STORE_ITEMS);
-
-  // LMS State
-  const [courseProgress, setCourseProgress] = useState<UserCourseProgress[]>([]);
-
-  // BOOKING ENGINE STATE
-  const [coachingSlots, setCoachingSlots] = useState<CoachingSlot[]>([
-      { id: '1', date: new Date().toISOString().split('T')[0], time: '09:00 AM', status: 'open' },
-      { id: '2', date: new Date().toISOString().split('T')[0], time: '10:00 AM', status: 'booked', bookedBy: 'Sarah Jenkins', bookedByCompany: 'Merusaka' },
-      { id: '3', date: new Date().toISOString().split('T')[0], time: '02:00 PM', status: 'open' },
-  ]);
-
-  // FEEDBACK TICKETS STATE
-  const [feedbackTickets, setFeedbackTickets] = useState<FeedbackTicket[]>([]);
-
-  // NOTIFICATIONS STATE
-  const [notifications, setNotifications] = useState<AppNotification[]>(INITIAL_NOTIFICATIONS);
-
-  // ANNOUNCEMENTS STATE
-  const [announcements, setAnnouncements] = useState<Announcement[]>(INITIAL_ANNOUNCEMENTS);
-
-  // Local State for specific views (Assessment, User settings)
-  const [serviceAssessmentDone, setServiceAssessmentDone] = useState(false);
-  const [leadershipAssessmentDone, setLeadershipAssessmentDone] = useState(false);
-  const [avatarImage, setAvatarImage] = useState<string | null>(null);
-  const [feedPosts, setFeedPosts] = useState<FeedPostData[]>(INITIAL_POSTS);
-  const [focusArea, setFocusArea] = useState<string | null>(null);
+  const { addJournalLog } = useHabitContext();
 
   // Journal Intent State
   const [journalIntent, setJournalIntent] = useState<{
@@ -242,13 +222,6 @@ const AppContent: React.FC<{
     script: string;
   } | null>(null);
 
-  // Streak State
-  const [streakState, setStreakState] = useState<StreakState>({
-    current: 0,
-    longest: 0,
-    lastLogDate: null,
-    milestonesHit: []
-  });
   const [showCelebration, setShowCelebration] = useState(false);
   const [celebrationStreak, setCelebrationStreak] = useState(0);
 
@@ -256,111 +229,26 @@ const AppContent: React.FC<{
   const [sharedMilestone, setSharedMilestone] = useState<{milestoneTitle: string, description: string, icon: string} | null>(null);
   const [sharedPostFromManager, setSharedPostFromManager] = useState<FeedPostData | null>(null);
 
-  // Rewards Shop
-  const [userXP, setUserXP] = useState(2450);
-  const [shopConfig, setShopConfig] = useState<ShopConfig>({
-    isActive: true,
-    companyName: 'Merusaka',
-    adminEmails: ['hr.manager@merusaka.com']
-  });
-
-  // DYNAMIC USER STATE
-  const [user, setUser] = useState({ 
-      id: 'usr-123',
-      name: 'Enos Jonathan', 
-      role: 'manager', 
-      email: 'enos@merusaka.com',
-      companyId: 1 // Merusaka Mock ID
-  });
-
-  // --- THE WATCHTOWER: AUTO-GENERATED NOTIFICATIONS ---
-  useEffect(() => {
-    if (isAuthenticated && user.role !== 'guest') {
-       // 1. Check Streak Risk
-       const streakRisk = checkStreakRisk(streakState.lastLogDate);
-       if (streakRisk) {
-           setNotifications(prev => {
-               // De-dupe: Check if this risk alert (by ID which includes date) already exists
-               const exists = prev.some(n => n.id === streakRisk.id);
-               if (!exists) return [streakRisk, ...prev];
-               return prev;
-           });
-       }
-
-       // 2. Check Inactivity (Using lastLogDate as proxy for now)
-       const inactivityAlert = checkInactivity(streakState.lastLogDate);
-       if (inactivityAlert) {
-           setNotifications(prev => {
-               const exists = prev.some(n => n.id === inactivityAlert.id);
-               if (!exists) return [inactivityAlert, ...prev];
-               return prev;
-           });
-       }
-    }
-  }, [streakState.lastLogDate, isAuthenticated, user.role]);
-
-  useEffect(() => {
-    const storedAuth = localStorage.getItem('visionbound_auth');
-    const storedRole = localStorage.getItem('visionbound_role');
-    const storedEmail = localStorage.getItem('visionbound_email');
-    const storedAvatar = localStorage.getItem('visionbound_avatar');
-    const storedFocusArea = localStorage.getItem('visionbound_focus_area');
-
-    if (storedAuth) setIsAuthenticated(true);
-    if (storedRole) setUser(prev => ({ ...prev, role: storedRole }));
-    if (storedEmail) setUser(prev => ({ ...prev, email: storedEmail }));
-    if (storedAvatar) setAvatarImage(storedAvatar);
-    if (storedFocusArea) setFocusArea(storedFocusArea);
-  }, []);
-
   // Security Redirect: Protect Superadmin Route
   useEffect(() => {
-    if (currentTab === 'superadmin' && user.role !== 'superadmin') {
-      setCurrentTab('focus');
+    if (isAuthenticated && user) {
+      if (location.pathname === '/admin' && user.role !== 'superadmin') {
+        navigate('/', { replace: true });
+      }
+      if (location.pathname === '/manager' && user.role !== 'manager' && user.role !== 'superadmin') {
+        navigate('/', { replace: true });
+      }
     }
-  }, [currentTab, user.role]);
+  }, [location.pathname, user, isAuthenticated, navigate]);
 
   const handleUpdateAvatar = (newAvatar: string) => {
       setAvatarImage(newAvatar);
       localStorage.setItem('visionbound_avatar', newAvatar);
   };
 
-  const handleLogin = (name: string, role: string, email?: string) => {
-    localStorage.setItem('visionbound_auth', 'true');
-    localStorage.setItem('visionbound_role', role);
-    if (email) localStorage.setItem('visionbound_email', email);
-    
-    setUser({ 
-      id: `usr-${Date.now()}`, 
-      name, 
-      role, 
-      email: email || 'user@visionbound.com', 
-      companyId: role === 'superadmin' ? 0 : 1 
-    });
-    setIsAuthenticated(true);
-    
-    // Auto-route based on role
-    if (role === 'superadmin') {
-        setCurrentTab('superadmin');
-    } else {
-        setCurrentTab('focus');
-    }
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem('visionbound_auth');
-    localStorage.removeItem('visionbound_role');
-    localStorage.removeItem('visionbound_email');
-    setIsAuthenticated(false);
-    setUser({ id: '', name: 'User', role: 'guest', email: '', companyId: 0 }); // Reset
-  };
-
-  const handleRedeemReward = (amount: number) => {
-    setUserXP(prev => Math.max(0, prev - amount));
-  };
-
   // --- REPORT ISSUE HANDLER ---
   const handleReportIssue = (targetId: string | number, targetTitle: string, issueType: FeedbackTicket['issueType'], message: string) => {
+      if (!user) return;
       const newTicket: FeedbackTicket = {
           id: Date.now().toString(),
           userId: user.name, // In real app, this would be an ID
@@ -377,83 +265,26 @@ const AppContent: React.FC<{
       alert('Thank you! Your feedback has been sent to the content team.');
   };
 
-  // --- RESOLVE TICKET HANDLER ---
-  const handleResolveTicket = (ticketId: string) => {
-      setFeedbackTickets(prev => prev.map(t => 
-          t.id === ticketId ? { ...t, status: 'resolved' } : t
-      ));
-  };
-
-  // --- NOTIFICATION HANDLERS ---
-  const markNotificationRead = (id: string) => {
-      setNotifications(prev => prev.map(n => 
-          n.id === id ? { ...n, isRead: true } : n
-      ));
-  };
-
-  const markAllNotificationsRead = () => {
-      setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
-  };
-
-  const handleTriggerNotification = (notification: AppNotification) => {
-      setNotifications(prev => [notification, ...prev]);
-  };
-
   const handleSimulateSocialInteraction = () => {
       setTimeout(() => {
           const notification = generateSocialAlert('Kevin Miller', 'like');
-          handleTriggerNotification(notification);
+          triggerNotification(notification);
       }, 5000); // 5 second delay for realism
   };
 
-  // --- ANNOUNCEMENT HANDLER ---
-  const handleBroadcastAnnouncement = (announcement: Announcement) => {
-      setAnnouncements(prev => [announcement, ...prev]);
-  };
-
-  const handleMarkAnnouncementRead = (id: string) => {
-      setAnnouncements(prev => prev.map(announcement => {
-          if (announcement.id === id) {
-              // Avoid duplicate receipts
-              if (announcement.readReceipts.some(r => r.userId === user.id)) {
-                  return announcement;
-              }
-              const receipt: AnnouncementReadReceipt = {
-                  announcementId: id,
-                  userId: user.id,
-                  userName: user.name,
-                  userDepartment: 'Management', // Mock
-                  readAt: new Date().toISOString()
-              };
-              return { ...announcement, readReceipts: [...announcement.readReceipts, receipt] };
-          }
-          return announcement;
-      }));
-  };
-
-  // --- FILTER ANNOUNCEMENTS FOR CURRENT USER ---
-  const activeAnnouncements = announcements.filter(a => {
-      const isPlatform = a.level === 'platform';
-      const isCompany = a.level === 'company' && a.companyId === user.companyId;
-      const isExpired = new Date(a.expiresAt) < new Date();
-      // Only show if user hasn't seen it yet
-      const hasRead = a.readReceipts.some(r => r.userId === user.id);
-      
-      return (isPlatform || isCompany) && !isExpired && !hasRead;
-  });
-
   const handleHabitLog = (logData?: any) => {
+    if (!user) return;
     setJournalIntent(null);
 
     // Apply Economy Logic: Add points for simply logging a habit
-    setUserXP(prev => prev + gameConfig.pointsPerHabit);
+    addXP(gameConfig.pointsPerHabit);
 
     if (logData) {
         const newLog: JournalLog = {
             id: Date.now().toString(),
             userName: user.name,
             userRole: user.role,
-            userAvatar: 'EJ',
+            userAvatar: avatarImage || 'EJ',
             cardId: logData.card.id,
             cardTitle: logData.card.title || logData.card.text,
             cardCategory: logData.card.category,
@@ -467,18 +298,18 @@ const AppContent: React.FC<{
     }
 
     const { newState, milestoneReached, justIncremented } = calculateStreakUpdate(streakState);
-    setStreakState(newState);
+    updateStreak(newState);
 
     // Apply Economy Logic: Add bonus points for streak increment
     if (justIncremented) {
-        setUserXP(prev => prev + gameConfig.pointsPerStreakBonus);
+        addXP(gameConfig.pointsPerStreakBonus);
     }
 
     if (milestoneReached) {
       setCelebrationStreak(milestoneReached);
       setShowCelebration(true);
       // Milestone bonus logic could also be dynamic if needed, staying static for now (200)
-      setUserXP(prev => prev + 200);
+      addXP(200);
     }
   };
 
@@ -487,7 +318,7 @@ const AppContent: React.FC<{
     const description = getMilestoneMessage(celebrationStreak);
     setSharedMilestone({ milestoneTitle, description, icon: 'fire' });
     setShowCelebration(false);
-    setCurrentTab('tribe');
+    navigate('/tribe');
   };
 
   const handleShareLogToFeed = (log: JournalLog) => {
@@ -507,189 +338,31 @@ const AppContent: React.FC<{
           commentsList: []
       };
       setSharedPostFromManager(newPost);
-      setCurrentTab('tribe');
+      navigate('/tribe');
   };
 
   const handleApplyPrinciple = (card: CardData, situation: string, script: string) => {
       setJournalIntent({ card, situation, script });
-      setCurrentTab('focus');
+      navigate('/');
   };
 
   const handleModeToggle = () => {
       setAppMode(prev => prev === 'service' ? 'leadership' : 'service');
   };
 
-  // --- LMS HANDLER ---
-  const handleLessonComplete = (courseId: string, lessonId: string) => {
-      setCourseProgress(prev => {
-          const existingProgress = prev.find(p => p.courseId === courseId);
-          if (existingProgress) {
-              if (existingProgress.completedLessonIds.includes(lessonId)) return prev;
-              
-              return prev.map(p => 
-                  p.courseId === courseId 
-                  ? { 
-                      ...p, 
-                      completedLessonIds: [...p.completedLessonIds, lessonId],
-                      currentLessonId: lessonId 
-                    } 
-                  : p
-              );
-          } else {
-              return [...prev, {
-                  courseId,
-                  isCompleted: false,
-                  completedLessonIds: [lessonId],
-                  currentLessonId: lessonId
-              }];
-          }
-      });
-  };
-
-  // --- BOOKING HANDLER ---
-  const handleBookSlot = (slotId: string) => {
-      setCoachingSlots(prev => prev.map(slot => 
-          slot.id === slotId 
-          ? { ...slot, status: 'booked' as const, bookedBy: user.name, bookedByCompany: shopConfig.companyName } 
-          : slot
-      ));
-  };
-
   const getHeaderTitle = () => {
-    switch (currentTab) {
-      case 'manager': return 'Command Center';
-      case 'superadmin': return 'System Admin';
-      case 'rewards': return 'Employee Rewards';
-      case 'store': return 'VisionBound Store';
-      case 'focus': return appMode === 'leadership' ? 'Leadership Focus' : 'Daily Focus';
-      case 'tribe': return 'Tribe Feed';
-      case 'academy': return 'Academy'; 
-      case 'profile': return 'My Profile';
-      case 'deck': return 'Card Library';
-      case 'notifications': return 'Notifications';
+    switch (location.pathname) {
+      case '/manager': return 'Command Center';
+      case '/admin': return 'System Admin';
+      case '/rewards': return 'Employee Rewards';
+      case '/store': return 'VisionBound Store';
+      case '/': return appMode === 'leadership' ? 'Leadership Focus' : 'Daily Focus';
+      case '/tribe': return 'Tribe Feed';
+      case '/academy': return 'Academy'; 
+      case '/profile': return 'My Profile';
+      case '/library': return 'Card Library';
+      case '/notifications': return 'Notifications';
       default: return 'VisionBound';
-    }
-  };
-
-  // Calculate unread count
-  const unreadNotificationsCount = notifications.filter(n => !n.isRead).length;
-
-  const renderContent = () => {
-    // Role-based protection check within render
-    if (currentTab === 'superadmin' && user.role !== 'superadmin') {
-        return null; // Will redirect via useEffect
-    }
-
-    switch (currentTab) {
-      case 'superadmin': return (
-        <SuperAdminDashboard 
-            cards={cards}
-            onUpdateCards={setCards}
-            slots={coachingSlots}
-            onUpdateSlots={setCoachingSlots}
-            storeItems={storeItems}
-            onUpdateStoreItems={setStoreItems}
-            gameConfig={gameConfig} // Pass config
-            onUpdateGameConfig={onUpdateGameConfig} // Pass setter
-            tickets={feedbackTickets}
-            onResolveTicket={handleResolveTicket}
-            onBroadcast={handleBroadcastAnnouncement}
-            announcements={announcements}
-            onLogout={handleLogout}
-        />
-      );
-      case 'manager': return (
-        <ManagerDashboard 
-            rewardsInventory={rewardsInventory}
-            onUpdateInventory={setRewardsInventory}
-            shopConfig={shopConfig}
-            onUpdateShopConfig={setShopConfig}
-            logs={journalLogs}
-            onUpdateLogs={() => {}} 
-            onShareLog={handleShareLogToFeed}
-            slots={coachingSlots}
-            onBookSlot={handleBookSlot}
-            onBroadcast={handleBroadcastAnnouncement}
-            currentUser={{ name: user.name, companyId: user.companyId }}
-            announcements={announcements}
-            onLogout={handleLogout}
-        />
-      );
-      case 'rewards': return (
-        <RewardsShopView 
-          userRole={user.role}
-          config={shopConfig}
-          onUpdateConfig={setShopConfig}
-          inventory={rewardsInventory}
-          onUpdateInventory={setRewardsInventory}
-          xp={userXP}
-          onRedeem={handleRedeemReward}
-        />
-      );
-      case 'store': return (
-        <VisionBoundStoreView 
-            items={storeItems} 
-            gameConfig={gameConfig} // Pass config for inflation
-        />
-      );
-      case 'academy': return (
-        <AcademyView 
-            courses={COURSES} 
-            progress={courseProgress} 
-            onLessonComplete={handleLessonComplete}
-            onNavigateToHabit={(cardId) => {
-                // Future: Add navigation logic to specific card in Deck View or Focus View
-                // For now, simpler to just acknowledge the unlock
-            }}
-            onNotify={handleTriggerNotification}
-        />
-      );
-      case 'focus': 
-        return (
-          <DailyFocusView 
-            appMode={appMode}
-            onLogSuccess={handleHabitLog}
-            journalIntent={journalIntent}
-            focusArea={focusArea}
-            hasCompletedAssessment={appMode === 'service' ? serviceAssessmentDone : leadershipAssessmentDone}
-            onUpdateAssessmentStatus={appMode === 'service' ? setServiceAssessmentDone : setLeadershipAssessmentDone}
-          />
-        );
-      case 'tribe': return (
-        <TribeFeedView 
-          initialShare={sharedMilestone}
-          managerSharedPost={sharedPostFromManager}
-          currentUserAvatar={avatarImage}
-          posts={feedPosts}
-          onUpdatePosts={setFeedPosts}
-          onClearSharedPost={() => setSharedPostFromManager(null)}
-          onSimulateInteraction={handleSimulateSocialInteraction}
-        />
-      );
-      case 'profile': return (
-        <ProfileView 
-            avatarImage={avatarImage}
-            onUpdateAvatar={handleUpdateAvatar}
-            journalLogs={journalLogs}
-        />
-      );
-      case 'deck': return (
-        <CardLibraryView 
-            appMode={appMode}
-            activeHabits={appMode === 'service' ? serviceHabits : leadershipHabits}
-            cards={cards}
-            onReportIssue={handleReportIssue}
-        />
-      );
-      case 'notifications': return (
-        <NotificationsView 
-            notifications={notifications}
-            onMarkRead={markNotificationRead}
-            onMarkAllRead={markAllNotificationsRead}
-            onNavigate={setCurrentTab}
-        />
-      );
-      default: return null;
     }
   };
 
@@ -703,9 +376,9 @@ const AppContent: React.FC<{
             exit={{ opacity: 0 }}
             className="w-full h-screen"
             >
-            <AuthView onLogin={handleLogin} />
+            <AuthView />
             </MotionDiv>
-        ) : (
+        ) : user && (
             <MotionDiv
                 key="app"
                 initial={{ opacity: 0 }}
@@ -713,22 +386,87 @@ const AppContent: React.FC<{
                 className="w-full"
             >
                 <AppLayout 
-                    currentTab={currentTab} 
-                    onTabChange={setCurrentTab}
                     getHeaderTitle={getHeaderTitle}
-                    onLogout={handleLogout}
-                    shopConfig={shopConfig}
                     onApplyPrinciple={handleApplyPrinciple}
                     appMode={appMode}
                     onModeToggle={handleModeToggle}
-                    avatarImage={avatarImage}
-                    unreadNotificationsCount={unreadNotificationsCount}
-                    announcements={activeAnnouncements}
-                    onMarkAnnouncementRead={handleMarkAnnouncementRead}
-                    userRole={user.role}
-                    userName={user.name}
                 >
-                {renderContent()}
+                <Routes>
+                    <Route path="/" element={
+                        <ProtectedRoute>
+                            <DailyFocusView 
+                                appMode={appMode}
+                                onLogSuccess={handleHabitLog}
+                                journalIntent={journalIntent}
+                                focusArea={focusArea}
+                            />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/tribe" element={
+                        <ProtectedRoute>
+                            <TribeFeedView 
+                                initialShare={sharedMilestone}
+                                managerSharedPost={sharedPostFromManager}
+                                onClearSharedPost={() => setSharedPostFromManager(null)}
+                                onSimulateInteraction={handleSimulateSocialInteraction}
+                            />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/library" element={
+                        <ProtectedRoute>
+                            <CardLibraryView 
+                                appMode={appMode}
+                            />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/academy" element={
+                        <ProtectedRoute>
+                            <AcademyView 
+                                onNavigateToHabit={(cardId) => {}}
+                            />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/store" element={
+                        <ProtectedRoute>
+                            <VisionBoundStoreView />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/rewards" element={
+                        <ProtectedRoute>
+                            <RewardsShopView />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/profile" element={
+                        <ProtectedRoute>
+                            <ProfileView />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/notifications" element={
+                        <ProtectedRoute>
+                            <NotificationsView 
+                                onNavigate={(path) => navigate(path === 'focus' ? '/' : `/${path}`)}
+                            />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/manager" element={
+                        <ProtectedRoute>
+                            {user?.role === 'manager' || user?.role === 'superadmin' ? (
+                                <ManagerDashboard 
+                                    onShareLog={handleShareLogToFeed}
+                                />
+                            ) : <Navigate to="/" replace />}
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/admin" element={
+                        <ProtectedRoute>
+                            {user?.role === 'superadmin' ? (
+                                <SuperAdminDashboard 
+                                    onReportIssue={handleReportIssue}
+                                />
+                            ) : <Navigate to="/" replace />}
+                        </ProtectedRoute>
+                    } />
+                </Routes>
                 </AppLayout>
 
                 <StreakCelebration 
@@ -744,18 +482,20 @@ const AppContent: React.FC<{
 };
 
 const App: React.FC = () => {
-  // Global Economy Config State
-  const [gameConfig, setGameConfig] = useState<GamificationConfig>({
-    pointsPerHabit: 10,
-    pointsPerStreakBonus: 50,
-    pointsPerPerfectDay: 100,
-    storeInflationRate: 1.0,
-  });
-
   return (
-    <HabitProvider initialLogs={INITIAL_LOGS} config={gameConfig}>
-      <AppContent gameConfig={gameConfig} onUpdateGameConfig={setGameConfig} />
-    </HabitProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <UserActivityProvider>
+          <StoreProvider>
+            <NotificationProvider>
+              <HabitProvider initialLogs={INITIAL_LOGS}>
+                <AppContent />
+              </HabitProvider>
+            </NotificationProvider>
+          </StoreProvider>
+        </UserActivityProvider>
+      </AuthProvider>
+    </BrowserRouter>
   );
 };
 
