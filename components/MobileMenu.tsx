@@ -42,6 +42,11 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
       menuItems.unshift({ id: 'manager', label: 'Command Center', icon: BarChart3 });
   }
 
+  // Superadmin Center always at top if superadmin
+  if (user?.role === 'superadmin') {
+      menuItems.unshift({ id: 'superadmin', label: 'System Admin', icon: Compass });
+  }
+
   // Add Rewards if active
   if (showRewards) {
       menuItems.push({ id: 'rewards', label: 'Rewards Shop', icon: Gift });

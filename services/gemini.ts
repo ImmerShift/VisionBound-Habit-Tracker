@@ -2,7 +2,8 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { CardData } from "../types";
 
-const apiKey = process.env.API_KEY || '';
+// Use GEMINI_API_KEY as primary, fallback to API_KEY
+const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY || '';
 
 const SYSTEM_PROMPT = `
 You are Kevin R. Miller, Senior Consultant at VisionBound and author of "Customers Only Want Two Things".
@@ -45,8 +46,10 @@ export interface JournalReflectionResponse {
 }
 
 export async function getAIAdvice(situation: string, cardsList: CardData[]): Promise<AIAdviceResponse> {
+  console.log("getAIAdvice called with situation:", situation);
+  
   if (!apiKey) {
-    console.warn("Gemini API Key is missing.");
+    console.warn("Gemini API Key is missing. Please set GEMINI_API_KEY or API_KEY.");
     return getFallbackResponse();
   }
 
@@ -73,6 +76,7 @@ export async function getAIAdvice(situation: string, cardsList: CardData[]): Pro
       ${JSON.stringify(simplifiedCards)}
     `;
 
+    console.log("Calling Gemini API...");
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
@@ -92,6 +96,8 @@ export async function getAIAdvice(situation: string, cardsList: CardData[]): Pro
     });
 
     const text = response.text;
+    console.log("Gemini API response received:", text ? "Success" : "Empty");
+    
     if (!text) throw new Error("No response from AI");
 
     return JSON.parse(text) as AIAdviceResponse;
@@ -119,7 +125,7 @@ export async function analyzeJournalEntry(entry: string, habitTitle: string): Pr
     `;
 
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-2.0-flash',
       contents: prompt,
       config: {
         systemInstruction: "You are an executive coach holding a mirror to the user's behavior. You value integrity, empathy, and results.",

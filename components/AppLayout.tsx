@@ -27,6 +27,8 @@ interface AppLayoutProps {
   unreadNotificationsCount?: number;
   announcements?: Announcement[];
   onMarkAnnouncementRead?: (id: string) => void;
+  userRole?: string;
+  userName?: string;
 }
 
 const AppLayout: React.FC<AppLayoutProps> = ({ 
@@ -42,7 +44,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   avatarImage,
   unreadNotificationsCount = 0,
   announcements = [],
-  onMarkAnnouncementRead
+  onMarkAnnouncementRead,
+  userRole = 'employee',
+  userName = 'User'
 }) => {
   const [isEmergencyOpen, setIsEmergencyOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -61,9 +65,9 @@ const AppLayout: React.FC<AppLayoutProps> = ({
     }
   }, [journalLogs]);
 
-  // Mock User for Menu
-  const user = { name: 'Enos Jonathan', role: 'Digital Marketing Manager' }; 
-  const isManager = true; 
+  // User for Menu
+  const user = { name: userName, role: userRole }; 
+  const isManager = userRole === 'manager' || userRole === 'superadmin'; 
   
   const showRewards = shopConfig?.isActive || isManager;
 
@@ -79,7 +83,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
             <Sidebar 
                 currentTab={currentTab} 
                 onTabChange={onTabChange} 
-                user={{ ...user, role: 'manager' }} 
+                user={user} 
                 shopConfig={shopConfig}
                 onLogout={onLogout}
                 appMode={appMode}

@@ -25,6 +25,7 @@ interface SuperAdminDashboardProps {
   onResolveTicket?: (id: string) => void;
   onBroadcast?: (announcement: Announcement) => void;
   announcements?: Announcement[];
+  onLogout?: () => void;
 }
 
 // --- MOCK DATA ---
@@ -53,7 +54,8 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
     tickets = [],
     onResolveTicket,
     onBroadcast,
-    announcements = []
+    announcements = [],
+    onLogout
 }) => {
   const [activeTab, setActiveTab] = useState<'clients' | 'cms' | 'booking' | 'store' | 'broadcast' | 'economy' | 'inbox'>('clients');
   
@@ -387,7 +389,7 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
       
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 border-b border-slate-800 pb-6 gap-6">
-        <div>
+        <div className="flex justify-between items-start w-full md:w-auto">
            <div className="flex items-center gap-3 mb-2">
               <div className="p-2 bg-red-900/20 text-red-500 rounded-lg border border-red-900/50">
                   <ShieldAlert size={28} />
@@ -397,31 +399,51 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                 <p className="text-[10px] text-red-400 font-mono uppercase tracking-widest">System Control Console</p>
               </div>
            </div>
+           {onLogout && (
+               <button 
+                   onClick={onLogout}
+                   className="md:hidden flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-rose-500 transition-colors bg-slate-950 px-3 py-2 rounded-lg border border-slate-800 shadow-sm"
+               >
+                   <LogOut size={14} />
+                   Sign Out
+               </button>
+           )}
         </div>
         
         {!selectedClient && (
-            <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
-            {[
-                { id: 'clients', icon: Users, label: 'Clients' },
-                { id: 'cms', icon: FileText, label: 'Content CMS' },
-                { id: 'store', icon: ShoppingBag, label: 'Store Manager' },
-                { id: 'booking', icon: Calendar, label: 'Booking' },
-                { id: 'economy', icon: TrendingUp, label: 'Economy' },
-                { id: 'inbox', icon: Inbox, label: 'Inbox', badge: tickets.filter(t => t.status === 'open').length },
-                { id: 'broadcast', icon: Radio, label: 'Broadcast' },
-            ].map(tab => (
-                <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id as any)}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap relative ${activeTab === tab.id ? 'bg-slate-800 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900'}`}
-                >
-                    <tab.icon size={16} />
-                    {tab.label}
-                    {tab.badge && tab.badge > 0 && (
-                        <span className="ml-1 bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full">{tab.badge}</span>
-                    )}
-                </button>
-            ))}
+            <div className="flex items-center gap-4 w-full md:w-auto">
+                <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800 overflow-x-auto max-w-full">
+                {[
+                    { id: 'clients', icon: Users, label: 'Clients' },
+                    { id: 'cms', icon: FileText, label: 'Content CMS' },
+                    { id: 'store', icon: ShoppingBag, label: 'Store Manager' },
+                    { id: 'booking', icon: Calendar, label: 'Booking' },
+                    { id: 'economy', icon: TrendingUp, label: 'Economy' },
+                    { id: 'inbox', icon: Inbox, label: 'Inbox', badge: tickets.filter(t => t.status === 'open').length },
+                    { id: 'broadcast', icon: Radio, label: 'Broadcast' },
+                ].map(tab => (
+                    <button
+                        key={tab.id}
+                        onClick={() => setActiveTab(tab.id as any)}
+                        className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap relative ${activeTab === tab.id ? 'bg-slate-800 text-white shadow-lg' : 'text-slate-500 hover:text-slate-300 hover:bg-slate-900'}`}
+                    >
+                        <tab.icon size={16} />
+                        {tab.label}
+                        {tab.badge && tab.badge > 0 && (
+                            <span className="ml-1 bg-red-500 text-white text-[9px] px-1.5 py-0.5 rounded-full">{tab.badge}</span>
+                        )}
+                    </button>
+                ))}
+                </div>
+                {onLogout && (
+                    <button 
+                        onClick={onLogout}
+                        className="hidden md:flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-rose-500 transition-colors bg-slate-950 px-4 py-2.5 rounded-xl border border-slate-800 shadow-sm"
+                    >
+                        <LogOut size={16} />
+                        Sign Out
+                    </button>
+                )}
             </div>
         )}
       </div>

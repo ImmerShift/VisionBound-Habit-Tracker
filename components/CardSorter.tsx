@@ -88,10 +88,10 @@ const CardSorter: React.FC<CardSorterProps> = ({ cards, onComplete }) => {
     <div className="flex flex-col items-center justify-start w-full max-w-sm mx-auto relative pt-14 pb-12">
       
       {/* Instructions */}
-      <div className="absolute top-2 w-full flex justify-between px-8 text-xs font-bold text-slate-400 uppercase tracking-widest z-0">
-         <span className="text-red-400">← Needs Work</span>
-         <span className="text-blue-400">Maintain ↑</span>
-         <span className="text-green-500">Mastered →</span>
+      <div className="absolute top-4 w-full grid grid-cols-3 px-4 text-[10px] sm:text-xs font-black uppercase tracking-wider z-0">
+         <span className="text-red-400/80 text-left whitespace-nowrap">← Needs Work</span>
+         <span className="text-blue-400/80 text-center whitespace-nowrap">Maintain ↑</span>
+         <span className="text-green-500/80 text-right whitespace-nowrap">Mastered →</span>
       </div>
 
       <div className="relative w-full aspect-[3/4.2] z-10">

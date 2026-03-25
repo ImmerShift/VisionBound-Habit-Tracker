@@ -302,11 +302,13 @@ const AppContent: React.FC<{
   useEffect(() => {
     const storedAuth = localStorage.getItem('visionbound_auth');
     const storedRole = localStorage.getItem('visionbound_role');
+    const storedEmail = localStorage.getItem('visionbound_email');
     const storedAvatar = localStorage.getItem('visionbound_avatar');
     const storedFocusArea = localStorage.getItem('visionbound_focus_area');
 
     if (storedAuth) setIsAuthenticated(true);
     if (storedRole) setUser(prev => ({ ...prev, role: storedRole }));
+    if (storedEmail) setUser(prev => ({ ...prev, email: storedEmail }));
     if (storedAvatar) setAvatarImage(storedAvatar);
     if (storedFocusArea) setFocusArea(storedFocusArea);
   }, []);
@@ -323,10 +325,18 @@ const AppContent: React.FC<{
       localStorage.setItem('visionbound_avatar', newAvatar);
   };
 
-  const handleLogin = (name: string, role: string) => {
+  const handleLogin = (name: string, role: string, email?: string) => {
     localStorage.setItem('visionbound_auth', 'true');
     localStorage.setItem('visionbound_role', role);
-    setUser({ id: 'usr-123', name, role, email: 'enos@merusaka.com', companyId: 1 });
+    if (email) localStorage.setItem('visionbound_email', email);
+    
+    setUser({ 
+      id: `usr-${Date.now()}`, 
+      name, 
+      role, 
+      email: email || 'user@visionbound.com', 
+      companyId: role === 'superadmin' ? 0 : 1 
+    });
     setIsAuthenticated(true);
     
     // Auto-route based on role
@@ -340,6 +350,7 @@ const AppContent: React.FC<{
   const handleLogout = () => {
     localStorage.removeItem('visionbound_auth');
     localStorage.removeItem('visionbound_role');
+    localStorage.removeItem('visionbound_email');
     setIsAuthenticated(false);
     setUser({ id: '', name: 'User', role: 'guest', email: '', companyId: 0 }); // Reset
   };
@@ -584,6 +595,7 @@ const AppContent: React.FC<{
             onResolveTicket={handleResolveTicket}
             onBroadcast={handleBroadcastAnnouncement}
             announcements={announcements}
+            onLogout={handleLogout}
         />
       );
       case 'manager': return (
@@ -600,6 +612,7 @@ const AppContent: React.FC<{
             onBroadcast={handleBroadcastAnnouncement}
             currentUser={{ name: user.name, companyId: user.companyId }}
             announcements={announcements}
+            onLogout={handleLogout}
         />
       );
       case 'rewards': return (
@@ -712,6 +725,8 @@ const AppContent: React.FC<{
                     unreadNotificationsCount={unreadNotificationsCount}
                     announcements={activeAnnouncements}
                     onMarkAnnouncementRead={handleMarkAnnouncementRead}
+                    userRole={user.role}
+                    userName={user.name}
                 >
                 {renderContent()}
                 </AppLayout>

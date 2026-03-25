@@ -68,12 +68,17 @@ const Sidebar: React.FC<SidebarProps> = ({
       navItems.unshift({ id: 'manager', label: 'Command Center', icon: BarChart3 });
   }
 
+  // Add Superadmin Dashboard if role matches
+  if (user?.role === 'superadmin') {
+      navItems.unshift({ id: 'superadmin', label: 'System Admin', icon: Compass });
+  }
+
   return (
     <aside className={`fixed top-0 left-0 z-40 w-64 h-screen text-white transition-colors duration-300 ${theme.container}`}>
-      <div className="h-full flex flex-col justify-between">
+      <div className="h-full flex flex-col">
         
         {/* Header / Logo */}
-        <div className="px-6 py-8">
+        <div className="px-6 py-8 flex-1 overflow-y-auto min-h-0">
           <div className="flex items-center gap-3 mb-8">
             <div className="bg-white/10 p-2 rounded-xl backdrop-blur-sm">
                <LighthouseIcon size={28} className="text-white" />
@@ -120,7 +125,7 @@ const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Footer / User Profile & Mode Switch */}
-        <div className={`px-6 py-6 border-t transition-colors duration-300 ${theme.footer} ${theme.footerBorder}`}>
+        <div className={`px-6 py-6 border-t shrink-0 transition-colors duration-300 ${theme.footer} ${theme.footerBorder}`}>
             
             {/* Mode Switcher */}
             {onModeToggle && (

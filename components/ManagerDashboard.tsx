@@ -6,14 +6,14 @@ import {
   UserPlus, Trash2, Gift, Plus, Settings, Coffee, Car, Clock, Crown, Image as ImageIcon, 
   Mail, X, PlusCircle, Check, FileText, Search, CheckCircle2, Heart, MessageCircle, Share2,
   FileSpreadsheet, ChevronDown, Crop, AlertTriangle, Send, PackageCheck, Pencil, Copy,
-  Calendar, Megaphone, Eye, EyeOff
+  Calendar, Megaphone, Eye, EyeOff, Award, ArrowDownRight
 } from 'lucide-react';
 import { Reward, ShopConfig, JournalLog, CoachingSlot, Announcement } from '../types';
 import BookingModal from './BookingModal';
 // Reward Icons
 import {
   Plane, Ticket, Music, Camera, Gamepad, Smartphone, Laptop, Watch, Headphones,
-  Sun, Moon, Umbrella, Anchor, MapPin, Navigation, Flag, Award, Medal, Star,
+  Sun, Moon, Umbrella, Anchor, MapPin, Navigation, Flag, Medal, Star,
   Zap, Battery, Cpu, Database, Wifi, Server, Monitor, Printer, Speaker, Mic,
   Book, Bookmark, Briefcase, Calculator, Clipboard, Compass, Globe, Key, Lock,
   ShoppingBag, ShoppingCart, Tag, Truck, Wallet, CreditCard, DollarSign,
@@ -37,6 +37,7 @@ interface ManagerDashboardProps {
     onBroadcast?: (announcement: Announcement) => void;
     currentUser?: { name: string; companyId: number };
     announcements?: Announcement[];
+    onLogout?: () => void;
 }
 
 // --- MOCK TEAM DATA ---
@@ -78,10 +79,16 @@ const INITIAL_REDEMPTIONS: RedemptionRequest[] = [
     { id: 'req-3', userName: 'Maria Gonzalez', userAvatar: 'MG', userRole: 'F&B Manager', rewardTitle: 'VIP Parking Spot', cost: 5000, requestedAt: 'Oct 20, 2023', status: 'pending', email: 'maria.g@hotel.com' },
 ];
 
-// --- GRAPH DATA MOCKS ---
-const GRAPH_DATA = {
-    week: [12, 18, 15, 22, 28, 25, 30],
-    month: [10, 15, 12, 20, 25, 22, 18, 24, 30, 28, 35, 32, 28, 25, 20, 18, 22, 26, 30, 35, 40, 38, 35, 32, 28, 30, 35, 42, 45, 40]
+// --- DIAGNOSTIC GRAPH DATA ---
+const COMPARISON_DATA = {
+    week: {
+        team: [15, 25, 18, 35, 42, 38, 45], // Added '18' to trigger risk indicator (drop from 25)
+        companyAvg: [12, 18, 15, 22, 28, 25, 30] 
+    },
+    month: {
+        team: [20, 22, 25, 24, 30, 35, 32, 28, 25, 20, 18, 22, 28, 35, 40, 45, 42, 38, 35, 32, 30, 28, 30, 35, 40, 42, 45, 48, 50, 45],
+        companyAvg: [15, 16, 18, 20, 22, 24, 25, 26, 25, 24, 23, 22, 24, 26, 28, 30, 32, 31, 30, 29, 28, 27, 26, 28, 30, 32, 34, 35, 36, 38]
+    }
 };
 
 // --- EXTENDED ICON MAP ---
@@ -112,7 +119,8 @@ const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
     onBookSlot,
     onBroadcast,
     currentUser,
-    announcements = []
+    announcements = [],
+    onLogout
 }) => {
   // Tabs Config
   const TABS = [
@@ -131,6 +139,7 @@ const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
 
   // --- GRAPH STATE ---
   const [graphRange, setGraphRange] = useState<'week' | 'month'>('week');
+  const [hoveredRisk, setHoveredRisk] = useState<{ x: number, y: number, dateIndex: number } | null>(null);
 
   // --- ADD MEMBER STATE ---
   const [isAddingMember, setIsAddingMember] = useState(false);
@@ -418,16 +427,16 @@ The Management Team`);
   };
 
   // --- HELPER: GRAPH PATH GENERATOR ---
-  const getGraphPath = (data: number[]) => {
-      const max = Math.max(...data) * 1.1;
-      const min = 0;
-      const width = 100;
-      const height = 50;
-      const stepX = width / (data.length - 1);
+  const getGraphPath = (data: number[], maxVal: number, width: number, height: number, paddingX: number, paddingY: number) => {
+      if (data.length < 2) return "";
+
+      const stepX = (width - (paddingX * 2)) / (data.length - 1);
+      const availableHeight = height - (paddingY * 2);
       
       const points = data.map((val, i) => {
-          const x = i * stepX;
-          const y = height - ((val - min) / (max - min)) * height;
+          const x = paddingX + (i * stepX);
+          const relativeValue = (val / maxVal);
+          const y = height - paddingY - (relativeValue * availableHeight);
           return `${x},${y}`;
       });
 
@@ -635,35 +644,210 @@ The Management Team`);
       new Date(a.expiresAt) > new Date()
   );
 
+  // --- CHART RENDERING HELPERS ---
+  const renderChart = () => {
+      const data = COMPARISON_DATA[graphRange];
+      
+      // Calculate dynamic max value (100 or 10% higher than max data)
+      const allValues = [...data.team, ...data.companyAvg];
+      const maxDataValue = Math.max(...allValues);
+      const maxVal = Math.max(100, maxDataValue * 1.1);
+
+      // SVG Dimensions (Higher resolution)
+      const width = 800;
+      const height = 300;
+      const paddingX = 40;
+      const paddingY = 40;
+
+      // Coordinate Helpers
+      const availableHeight = height - (paddingY * 2);
+      const getCoordY = (val: number) => height - paddingY - (val / maxVal * availableHeight);
+
+      // Benchmarks Y (mapped to scale)
+      const eliteY = getCoordY(90);
+      const dangerY = getCoordY(50);
+
+      // Paths
+      const teamPath = getGraphPath(data.team, maxVal, width, height, paddingX, paddingY);
+      const avgPath = getGraphPath(data.companyAvg, maxVal, width, height, paddingX, paddingY);
+      const areaPath = `${teamPath} L ${width - paddingX},${height - paddingY} L ${paddingX},${height - paddingY} Z`;
+
+      return (
+          <div className="relative">
+              <div className="h-64 w-full relative">
+                  <svg className="w-full h-full overflow-visible" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none">
+                      <defs>
+                          <linearGradient id="gradientTeam" x1="0" x2="0" y1="0" y2="1">
+                              <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.3" />
+                              <stop offset="100%" stopColor="#4f46e5" stopOpacity="0.05" />
+                          </linearGradient>
+                      </defs>
+
+                      {/* Benchmark: High Performance (90%) */}
+                      <line x1={paddingX} y1={eliteY} x2={width - paddingX} y2={eliteY} stroke="#22c55e" strokeWidth="2" strokeDasharray="6 6" opacity="0.4" />
+                      <text x={width - paddingX + 5} y={eliteY} className="text-[10px] fill-green-600 font-bold uppercase tracking-wide" dominantBaseline="middle" textAnchor="start">Success (90)</text>
+
+                      {/* Benchmark: Risk (50%) */}
+                      <line x1={paddingX} y1={dangerY} x2={width - paddingX} y2={dangerY} stroke="#ef4444" strokeWidth="2" strokeDasharray="6 6" opacity="0.4" />
+                      <text x={width - paddingX + 5} y={dangerY} className="text-[10px] fill-red-500 font-bold uppercase tracking-wide" dominantBaseline="middle" textAnchor="start">Risk (50)</text>
+
+                      {/* Company Avg Line (Background) */}
+                      <MotionPath
+                          d={avgPath}
+                          fill="none"
+                          stroke="#94a3b8" // Slate-400
+                          strokeWidth="3"
+                          strokeDasharray="8 8"
+                          initial={{ pathLength: 0 }}
+                          animate={{ pathLength: 1 }}
+                          transition={{ duration: 1.5, ease: "easeInOut" }}
+                          vectorEffect="non-scaling-stroke"
+                      />
+
+                      {/* Team Area Fill */}
+                      <motion.path 
+                          d={areaPath} 
+                          fill="url(#gradientTeam)" 
+                          stroke="none"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 1 }}
+                      />
+
+                      {/* Team Trend Line (Foreground) */}
+                      <MotionPath
+                          d={teamPath}
+                          fill="none"
+                          stroke="#4f46e5" // Indigo-600
+                          strokeWidth="5"
+                          initial={{ pathLength: 0 }}
+                          animate={{ pathLength: 1 }}
+                          transition={{ duration: 1.5, ease: "easeInOut" }}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="drop-shadow-sm"
+                          vectorEffect="non-scaling-stroke"
+                      />
+
+                      {/* Risk Indicators - Drops > 20% */}
+                      {data.team.map((val, i) => {
+                          if (i === 0) return null;
+                          const prev = data.team[i-1];
+                          if (val < prev * 0.8) {
+                              const stepX = (width - (paddingX * 2)) / (data.team.length - 1);
+                              const cx = paddingX + (i * stepX);
+                              const cy = getCoordY(val);
+                              return (
+                                  <g key={i} onMouseEnter={() => setHoveredRisk({ x: cx, y: cy, dateIndex: i })} onMouseLeave={() => setHoveredRisk(null)}>
+                                      <circle cx={cx} cy={cy} r="8" fill="#ef4444" className="animate-pulse" />
+                                      <foreignObject x={cx-6} y={cy-6} width="12" height="12">
+                                          <div className="flex items-center justify-center w-full h-full">
+                                              <AlertTriangle size={8} color="white" />
+                                          </div>
+                                      </foreignObject>
+                                  </g>
+                              );
+                          }
+                          return null;
+                      })}
+
+                      {/* X Axis Labels */}
+                      {data.team.map((_, i) => {
+                          // Only show some labels if many points
+                          if (data.team.length > 10 && i % 5 !== 0) return null;
+                          
+                          const stepX = (width - (paddingX * 2)) / (data.team.length - 1);
+                          const x = paddingX + (i * stepX);
+                          const y = height - 10;
+                          return (
+                              <text key={i} x={x} y={y} className="text-[12px] fill-slate-400 font-medium" textAnchor="middle">
+                                  {graphRange === 'week' ? `Day ${i+1}` : `${i+1}`}
+                              </text>
+                          );
+                      })}
+                  </svg>
+
+                  {/* Tooltip */}
+                  <AnimatePresence>
+                      {hoveredRisk && (
+                          <MotionDiv
+                              initial={{ opacity: 0, y: 5 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0 }}
+                              style={{ 
+                                  left: `${(hoveredRisk.x / width) * 100}%`, 
+                                  top: `${(hoveredRisk.y / height) * 100}%` 
+                              }}
+                              className="absolute z-20 transform -translate-x-1/2 -translate-y-full pb-3 pointer-events-none"
+                          >
+                              <div className="bg-red-600 text-white text-xs p-2 rounded-lg shadow-lg whitespace-nowrap">
+                                  <div className="font-bold flex items-center gap-1">
+                                      <AlertTriangle size={12} /> High Risk Detected
+                                  </div>
+                                  <div className="opacity-90 text-[10px]">
+                                      Sudden drop in engagement (-{Math.round((1 - (data.team[hoveredRisk.dateIndex] / data.team[hoveredRisk.dateIndex-1])) * 100)}%)
+                                  </div>
+                              </div>
+                              <div className="w-2 h-2 bg-red-600 rotate-45 mx-auto -mt-1" />
+                          </MotionDiv>
+                      )}
+                  </AnimatePresence>
+              </div>
+          </div>
+      );
+  };
+
   return (
     <div className="min-h-full pb-20">
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-end mb-8 gap-4">
-                <div>
-                    <h1 className="text-2xl font-black text-[#192f61] flex items-center gap-2">
-                        <BarChart3 className="text-indigo-500" />
-                        Command Center
-                    </h1>
-                    <p className="text-slate-500 text-sm">Real-time insights and management.</p>
+                <div className="flex justify-between items-start w-full md:w-auto">
+                    <div>
+                        <h1 className="text-2xl font-black text-[#192f61] flex items-center gap-2">
+                            <BarChart3 className="text-indigo-500" />
+                            Command Center
+                        </h1>
+                        <p className="text-slate-500 text-sm">Real-time insights and management.</p>
+                    </div>
+                    {onLogout && (
+                        <button 
+                            onClick={onLogout}
+                            className="md:hidden flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-rose-600 transition-colors bg-white px-3 py-2 rounded-lg border border-slate-200 shadow-sm"
+                        >
+                            <LogOut size={14} />
+                            Sign Out
+                        </button>
+                    )}
                 </div>
                 
                 {/* Tab Navigation */}
-                <div className="flex bg-white p-1 rounded-xl shadow-sm border border-slate-200 overflow-x-auto w-full md:w-auto">
-                    {TABS.map(tab => (
-                        <button
-                            key={tab.id}
-                            onClick={() => setActiveTab(tab.id)}
-                            className={`
-                                px-4 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap
-                                ${activeTab === tab.id 
-                                    ? 'bg-[#192f61] text-white shadow-md' 
-                                    : 'text-slate-500 hover:bg-slate-50'
-                                }
-                            `}
+                <div className="flex items-center gap-4 w-full md:w-auto">
+                    <div className="flex bg-white p-1 rounded-xl shadow-sm border border-slate-200 overflow-x-auto w-full md:w-auto">
+                        {TABS.map(tab => (
+                            <button
+                                key={tab.id}
+                                onClick={() => setActiveTab(tab.id)}
+                                className={`
+                                    px-4 py-2 rounded-lg text-xs font-bold transition-all whitespace-nowrap
+                                    ${activeTab === tab.id 
+                                        ? 'bg-[#192f61] text-white shadow-md' 
+                                        : 'text-slate-500 hover:bg-slate-50'
+                                    }
+                                `}
+                            >
+                                {tab.label}
+                            </button>
+                        ))}
+                    </div>
+                    {onLogout && (
+                        <button 
+                            onClick={onLogout}
+                            className="hidden md:flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-rose-600 transition-colors bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm"
                         >
-                            {tab.label}
+                            <LogOut size={16} />
+                            Sign Out
                         </button>
-                    ))}
+                    )}
                 </div>
             </div>
 
@@ -831,7 +1015,10 @@ The Management Team`);
                         {/* Activity Graph */}
                         <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
                             <div className="flex justify-between items-center mb-6">
-                                <h3 className="font-bold text-slate-800">Engagement Trend</h3>
+                                <div>
+                                    <h3 className="font-bold text-slate-800">Diagnostic Trends</h3>
+                                    <p className="text-xs text-slate-500">Benchmarked against company average.</p>
+                                </div>
                                 <div className="flex bg-slate-50 p-1 rounded-lg">
                                     <button 
                                         onClick={() => setGraphRange('week')} 
@@ -848,31 +1035,40 @@ The Management Team`);
                                 </div>
                             </div>
                             
-                            <div className="h-40 w-full flex items-end justify-between gap-2 relative">
-                                {/* SVG Graph Line */}
-                                <svg className="absolute inset-0 w-full h-full overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 50">
-                                    <defs>
-                                        <linearGradient id="gradient" x1="0" x2="0" y1="0" y2="1">
-                                            <stop offset="0%" stopColor="#4f46e5" stopOpacity="0.2" />
-                                            <stop offset="100%" stopColor="#4f46e5" stopOpacity="0" />
-                                        </linearGradient>
-                                    </defs>
-                                    <MotionPath
-                                        d={getGraphPath(GRAPH_DATA[graphRange])}
-                                        fill="none"
-                                        stroke="#4f46e5"
-                                        strokeWidth="2"
-                                        initial={{ pathLength: 0 }}
-                                        animate={{ pathLength: 1 }}
-                                        transition={{ duration: 1.5, ease: "easeInOut" }}
-                                        vectorEffect="non-scaling-stroke"
-                                    />
-                                    <path 
-                                        d={`${getGraphPath(GRAPH_DATA[graphRange])} L 100,50 L 0,50 Z`} 
-                                        fill="url(#gradient)" 
-                                        stroke="none"
-                                    />
-                                </svg>
+                            {/* Render Chart */}
+                            {renderChart()}
+
+                            {/* Actionable Insights Widget */}
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-6 border-t border-slate-100">
+                                <div className="bg-green-50 border border-green-100 p-3 rounded-xl flex gap-3 items-start">
+                                    <div className="bg-green-100 p-1.5 rounded-lg text-green-700">
+                                        <TrendingUp size={16} />
+                                    </div>
+                                    <div>
+                                        <h4 className="text-xs font-bold text-green-800 uppercase tracking-wide">Momentum</h4>
+                                        <p className="text-xs text-slate-600 mt-1">Your team is 15% above the company average this week.</p>
+                                    </div>
+                                </div>
+
+                                <div className="bg-red-50 border border-red-100 p-3 rounded-xl flex gap-3 items-start">
+                                    <div className="bg-red-100 p-1.5 rounded-lg text-red-600">
+                                        <ArrowDownRight size={16} />
+                                    </div>
+                                    <div>
+                                        <h4 className="text-xs font-bold text-red-800 uppercase tracking-wide">Retention Risk</h4>
+                                        <p className="text-xs text-slate-600 mt-1">Budi Santoso (Engineering) hasn't logged in 4 days. Reach out?</p>
+                                    </div>
+                                </div>
+
+                                <div className="bg-blue-50 border border-blue-100 p-3 rounded-xl flex gap-3 items-start">
+                                    <div className="bg-blue-100 p-1.5 rounded-lg text-blue-600">
+                                        <Award size={16} />
+                                    </div>
+                                    <div>
+                                        <h4 className="text-xs font-bold text-blue-800 uppercase tracking-wide">Top Performer</h4>
+                                        <p className="text-xs text-slate-600 mt-1">Maria Gonzalez has achieved a 91 VisionScore. Consider a shout-out.</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </MotionDiv>

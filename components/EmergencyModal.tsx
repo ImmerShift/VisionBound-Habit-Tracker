@@ -165,7 +165,7 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
                                     </div>
                                     <div>
                                         <h2 className="text-2xl font-bold leading-tight drop-shadow-md mb-6">
-                                            {selectedCard.text}
+                                            {selectedCard.title}
                                         </h2>
                                         <div className="bg-black/20 backdrop-blur-sm rounded-xl p-4 border border-white/10">
                                             <div className="flex gap-3">
@@ -264,21 +264,26 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
                                     <p className="text-center text-xs text-slate-400 font-bold uppercase tracking-wider mb-4">
                                         Recommended Principle
                                     </p>
-                                    <div className="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                                        <div className={`w-12 h-16 rounded-lg ${recommendedCardDetails.color} shrink-0`} />
+                                    <div className="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm cursor-pointer hover:shadow-md transition-shadow" onClick={handleOpenCard}>
+                                        <div className={`w-12 h-16 rounded-lg ${recommendedCardDetails.color} shrink-0 flex flex-col items-center justify-center text-white relative overflow-hidden`}>
+                                            <div className="absolute inset-0 bg-noise opacity-20 mix-blend-overlay pointer-events-none" />
+                                            <span className="text-[10px] font-bold opacity-80">{recommendedCardDetails.category.substring(0, 3).toUpperCase()}</span>
+                                            <span className="text-sm font-black font-mono">{recommendedCardDetails.number}</span>
+                                        </div>
                                         <div className="flex-1 min-w-0">
                                             <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">
-                                                Card {recommendedCardDetails.number}
+                                                Card {recommendedCardDetails.number} • {recommendedCardDetails.category}
                                             </div>
-                                            <h4 className="font-bold text-slate-800 text-sm truncate">
-                                                {recommendedCardDetails.text}
+                                            <h4 className="font-bold text-slate-800 text-sm line-clamp-2">
+                                                {recommendedCardDetails.title}
                                             </h4>
                                         </div>
                                         <button 
-                                            onClick={handleApplyNow}
-                                            className="px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors flex items-center gap-2 shadow-lg shadow-indigo-200 text-xs font-bold uppercase tracking-wide"
+                                            onClick={(e) => { e.stopPropagation(); handleApplyNow(); }}
+                                            className="px-4 py-2 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-colors flex items-center gap-2 shadow-lg shadow-indigo-200 text-xs font-bold uppercase tracking-wide shrink-0"
                                         >
-                                            <span>Apply This Principle Now</span>
+                                            <span className="hidden sm:inline">Apply This Principle Now</span>
+                                            <span className="sm:hidden">Apply</span>
                                             <ArrowRight size={16} />
                                         </button>
                                     </div>

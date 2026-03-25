@@ -7,7 +7,7 @@ import { LighthouseIcon } from './LighthouseIcon';
 const MotionDiv = motion.div as any;
 
 interface AuthViewProps {
-  onLogin: (name: string, role: string) => void;
+  onLogin: (name: string, role: string, email?: string) => void;
 }
 
 const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
@@ -35,7 +35,7 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
     // Simulate Server Check
     setTimeout(() => {
       if (adminId === 'admin' && adminKey === 'vision2026') {
-        onLogin('Enos Jonathan', 'superadmin');
+        onLogin('Enos Jonathan', 'superadmin', 'enos@visionbound.com');
       } else {
         setIsLoading(false);
         const newAttempts = attempts + 1;
@@ -50,15 +50,38 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
     }, 1500);
   };
 
-  const handleStandardLogin = (e: React.FormEvent) => {
+  const handleStandardLogin = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     
+    const formData = new FormData(e.currentTarget);
+    const email = (formData.get('email') as string || '').trim();
+    const password = (formData.get('password') as string || '').trim();
+    const normalizedEmail = email.toLowerCase();
+
     // Simulate API delay
     setTimeout(() => {
       setIsLoading(false);
-      // CONSTRAINT: Standard login always defaults to manager, never superadmin
-      onLogin('Enos Jonathan', 'manager');
+      
+      // Dummy Accounts Logic
+      if ((normalizedEmail === 'kevin@visionbound.com' || normalizedEmail === 'enos@visionbound.com') && password === 'Visionary1234') {
+        // Capitalize first letter for name
+        const name = email.split('@')[0];
+        const formattedName = name.charAt(0).toUpperCase() + name.slice(1);
+        onLogin(formattedName, 'superadmin', email);
+      } else if (normalizedEmail === 'managers@mycompany.com' && password === 'Managers1234') {
+        onLogin('Company Manager', 'manager', email);
+      } else if (normalizedEmail === 'user@visionbound.com' && password === 'UserVisionbound1234') {
+        onLogin('Visionary User', 'employee', email);
+      } else {
+        // Fallback for demo purposes if they just click sign in without specific credentials
+        // But let's be strict if they actually typed something
+        if (email && password) {
+          alert('Invalid credentials. Please use the provided test accounts.');
+        } else {
+          onLogin('Guest User', 'employee', email || 'guest@visionbound.com');
+        }
+      }
     }, 1500);
   };
 
@@ -198,7 +221,7 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
         <button 
           onClick={() => {
             setIsLoading(true);
-            setTimeout(() => onLogin('Enos Jonathan', 'manager'), 1500);
+            setTimeout(() => onLogin('Enos Jonathan', 'manager', 'enos@merusaka.com'), 1500);
           }}
           className="w-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-3 transition-all mb-8 shadow-sm"
         >
@@ -221,6 +244,7 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Email</label>
             <div className="relative">
               <input 
+                name="email"
                 type="email" 
                 placeholder="you@company.com"
                 className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-4 pl-11 placeholder:text-slate-400 outline-none transition-all"
@@ -236,6 +260,7 @@ const AuthView: React.FC<AuthViewProps> = ({ onLogin }) => {
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Password</label>
             <div className="relative">
               <input 
+                name="password"
                 type="password" 
                 placeholder="••••••••"
                 className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-4 pl-11 placeholder:text-slate-400 outline-none transition-all"
