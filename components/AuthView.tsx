@@ -8,7 +8,7 @@ import { useAuth } from '../contexts/AuthContext';
 const MotionDiv = motion.div as any;
 
 const AuthView: React.FC = () => {
-  const { loginWithEmail, loginWithGoogle, isLoading, error: authError } = useAuth();
+  const { loginWithEmail, signUpWithEmail, loginWithGoogle, isLoading, error: authError } = useAuth();
   
   // Portal State
   const [isAdminPortal, setIsAdminPortal] = useState(false);
@@ -48,7 +48,11 @@ const AuthView: React.FC = () => {
     const password = (formData.get('password') as string || '').trim();
 
     try {
-      await loginWithEmail(email, password);
+      if (isLogin) {
+        await loginWithEmail(email, password);
+      } else {
+        await signUpWithEmail(email, password);
+      }
     } catch (err) {
       // Error is handled by context
     }
