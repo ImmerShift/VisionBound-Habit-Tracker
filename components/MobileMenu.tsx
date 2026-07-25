@@ -66,7 +66,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
   return (
     <AnimatePresence>
       {isOpen && (
-        <>
+        <div key="mobile-menu-container">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -177,7 +177,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
                 </button>
             </div>
           </motion.div>
-        </>
+        </div>
       )}
     </AnimatePresence>
   );

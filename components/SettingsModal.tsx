@@ -49,7 +49,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, user }) 
               </button>
             </div>
 
-            <div className="flex flex-1 overflow-hidden">
+            <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
                 {/* Sidebar Navigation */}
                 <div className="w-1/3 bg-slate-50 p-4 border-r border-slate-100 hidden md:block">
                     <div className="space-y-1">

@@ -253,7 +253,9 @@ const ManagerDashboard: React.FC<ManagerDashboardProps> = ({
   };
 
   const handleRemoveAdminEmail = (email: string) => {
-    setConfiguredEmails(configuredEmails.filter(e => e !== email));
+    if (window.confirm(`Are you sure you want to remove ${email} from the admin list?`)) {
+      setConfiguredEmails(configuredEmails.filter(e => e !== email));
+    }
   };
 
   const handleSaveConfig = () => {
@@ -1745,7 +1747,7 @@ The Management Team`);
                     isOpen={isBookingModalOpen}
                     onClose={() => setIsBookingModalOpen(false)}
                     slots={slots}
-                    onBookSlot={onBookSlot}
+                    onBookSlot={(slotId) => onBookSlot(slotId, currentUser?.name || 'Manager', 'Merusaka')}
                 />
             )}
     </div>

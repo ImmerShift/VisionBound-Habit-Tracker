@@ -28,41 +28,48 @@ const LibraryCard: React.FC<LibraryCardProps> = ({ card, isFlipped, onClick }) =
         transition={{ duration: 0.6, type: "spring", stiffness: 260, damping: 20 }}
         style={{ transformStyle: 'preserve-3d' }}
       >
-        {/* ================= FRONT FACE (CLEAN INDEX STYLE) ================= */}
+        {/* ================= FRONT FACE (IMMERSIVE STYLE) ================= */}
         <div 
-          className="absolute inset-0 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col backface-hidden hover:shadow-md transition-shadow"
+          className={`absolute inset-0 rounded-2xl shadow-sm overflow-hidden flex flex-col backface-hidden hover:shadow-md transition-shadow select-none ${card.color} text-white`}
           style={{ backfaceVisibility: 'hidden' }}
         >
-          {/* Color Accent Strip */}
-          <div className={`h-2 w-full ${card.color}`} />
+          {/* Texture Overlay */}
+          <div className="absolute inset-0 bg-noise opacity-10 pointer-events-none" />
 
-          <div className="p-4 flex-1 flex flex-col">
-            {/* Header: ID and Icon */}
+          {/* Watermark Number */}
+          <div className="absolute font-black text-white leading-none pointer-events-none select-none font-sans -top-2 -left-2 text-[80px] opacity-5">
+              {displayId}
+          </div>
+
+          <div className="p-4 sm:p-5 flex-1 flex flex-col relative z-10">
+            {/* Header: Category and Icon */}
             <div className="flex justify-between items-start mb-3">
-               <span className="font-mono text-xs font-bold text-slate-400">#{displayId}</span>
-               <div className={`w-6 h-6 rounded-full ${card.color} bg-opacity-10 flex items-center justify-center`}>
-                  <Icon size={12} className={card.color.replace('bg-', 'text-')} />
+               <span className="bg-black/20 rounded-lg font-bold backdrop-blur-md tracking-widest uppercase border border-white/5 shadow-sm px-2 py-1 text-[9px]">
+                   {card.category}
+               </span>
+               <div className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center">
+                  <Icon size={12} className="text-white" />
                </div>
             </div>
 
             {/* Title */}
-            <h3 className="text-slate-800 font-bold text-sm leading-snug line-clamp-3 mb-2 flex-1">
+            <h3 className="text-white font-bold text-sm sm:text-base leading-tight line-clamp-3 mb-2 flex-1 mt-2">
                 {card.title}
             </h3>
 
             {/* Footer */}
-            <div className="pt-3 border-t border-slate-50 flex justify-between items-center mt-auto">
-                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider">
-                    {card.category}
+            <div className="pt-3 border-t border-white/10 flex flex-wrap gap-2 justify-between items-center mt-auto">
+                <span className="text-[10px] font-bold text-white/60 uppercase tracking-wider">
+                    #{displayId}
                 </span>
-                <RotateCw size={12} className="text-slate-300" />
+                <RotateCw size={12} className="text-white/60" />
             </div>
           </div>
         </div>
 
         {/* ================= BACK FACE (COLORED) ================= */}
         <div 
-          className={`absolute inset-0 rounded-2xl shadow-sm overflow-hidden p-4 text-center select-none ${card.color} text-white backface-hidden flex flex-col items-center justify-center`}
+          className={`absolute inset-0 rounded-2xl shadow-sm overflow-hidden p-4 sm:p-5 text-center select-none ${card.color} text-white backface-hidden flex flex-col items-center justify-center`}
           style={{ 
             backfaceVisibility: 'hidden', 
             transform: 'rotateY(180deg)',

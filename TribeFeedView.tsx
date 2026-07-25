@@ -39,12 +39,14 @@ interface TribeFeedViewProps {
   } | null;
   managerSharedPost?: FeedPostData | null;
   onClearSharedPost?: () => void;
+  onSimulateInteraction?: () => void;
 }
 
 const TribeFeedView: React.FC<TribeFeedViewProps> = ({ 
     initialShare, 
     managerSharedPost, 
-    onClearSharedPost
+    onClearSharedPost,
+    onSimulateInteraction
 }) => {
   const { feedPosts: posts, setFeedPosts: onUpdatePosts, avatarImage: currentUserAvatar } = useUserActivity();
   const [members, setMembers] = useState<TribeMember[]>(MOCK_MEMBERS);
@@ -490,20 +492,20 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                 <div className="space-y-4">
                     <AnimatePresence mode="popLayout">
                         {posts.map(post => (
-                            <React.Fragment key={post.id}>
-                                {post.type === 'milestone' ? (
-                                    <MilestoneCard 
-                                        post={post} 
-                                        onCelebrate={handleLike} 
-                                    />
-                                ) : (
-                                    <FeedPost 
-                                        post={post} 
-                                        onLike={handleLike}
-                                        onAddComment={handlePostComment}
-                                    />
-                                )}
-                            </React.Fragment>
+                            post.type === 'milestone' ? (
+                                <MilestoneCard 
+                                    key={post.id}
+                                    post={post} 
+                                    onCelebrate={handleLike} 
+                                />
+                            ) : (
+                                <FeedPost 
+                                    key={post.id}
+                                    post={post} 
+                                    onLike={handleLike}
+                                    onAddComment={handlePostComment}
+                                />
+                            )
                         ))}
                     </AnimatePresence>
                 </div>

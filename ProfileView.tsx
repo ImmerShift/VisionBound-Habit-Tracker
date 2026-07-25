@@ -219,7 +219,7 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
                     {/* Avatar Menu */}
                     <AnimatePresence>
                         {showAvatarMenu && (
-                            <>
+                            <div key="avatar-menu-wrapper">
                                 <div className="fixed inset-0 z-40" onClick={() => setShowAvatarMenu(false)} />
                                 <MotionDiv
                                     initial={{ opacity: 0, y: 10, scale: 0.9 }}
@@ -242,7 +242,7 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
                                         Adjust Current
                                     </button>
                                 </MotionDiv>
-                            </>
+                            </div>
                         )}
                     </AnimatePresence>
             </div>
@@ -292,67 +292,67 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
                     variants={containerVariants}
                     initial="hidden"
                     animate="show"
-                    className="grid grid-cols-3 gap-4 flex-1"
+                    className="grid grid-cols-3 gap-2 sm:gap-4 flex-1"
                 >
                     <MotionButton 
                         variants={itemVariants} 
                         onClick={() => setShowNeedsWorkModal(true)}
-                        className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center hover:shadow-md transition-all active:scale-95 group"
+                        className="bg-white p-2 sm:p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center hover:shadow-md transition-all active:scale-95 group"
                     >
-                        <div className="w-10 h-10 bg-red-50 text-red-500 group-hover:bg-red-500 group-hover:text-white transition-colors rounded-full flex items-center justify-center mb-2">
-                            <Hammer size={20} />
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-red-50 text-red-500 group-hover:bg-red-500 group-hover:text-white transition-colors rounded-full flex items-center justify-center mb-1 sm:mb-2">
+                            <Hammer size={18} className="sm:w-5 sm:h-5" />
                         </div>
-                        <span className="text-2xl font-bold text-[#192f61]">{stats.cardsNeedsWork}</span>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Needs Work</span>
+                        <span className="text-xl sm:text-2xl font-bold text-[#192f61]">{stats.cardsNeedsWork}</span>
+                        <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wide">Needs Work</span>
                     </MotionButton>
 
                     <MotionButton 
                         variants={itemVariants} 
                         onClick={scrollToTrophy}
-                        className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center hover:shadow-md transition-all active:scale-95 group"
+                        className="bg-white p-2 sm:p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center hover:shadow-md transition-all active:scale-95 group"
                     >
-                        <div className="w-10 h-10 bg-green-50 text-green-600 group-hover:bg-green-600 group-hover:text-white transition-colors rounded-full flex items-center justify-center mb-2">
-                            <Trophy size={20} />
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-green-50 text-green-600 group-hover:bg-green-600 group-hover:text-white transition-colors rounded-full flex items-center justify-center mb-1 sm:mb-2">
+                            <Trophy size={18} className="sm:w-5 sm:h-5" />
                         </div>
-                        <span className="text-2xl font-bold text-[#192f61]">{stats.cardsMastered}</span>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Mastered</span>
+                        <span className="text-xl sm:text-2xl font-bold text-[#192f61]">{stats.cardsMastered}</span>
+                        <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wide">Mastered</span>
                     </MotionButton>
 
                     <MotionButton 
                         variants={itemVariants} 
                         onClick={() => setShowStreakModal(true)}
-                        className="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center hover:shadow-md transition-all active:scale-95 group"
+                        className="bg-white p-2 sm:p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col items-center justify-center text-center hover:shadow-md transition-all active:scale-95 group"
                     >
-                        <div className="w-10 h-10 bg-orange-50 text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors rounded-full flex items-center justify-center mb-2">
-                            <Flame size={20} />
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-orange-50 text-orange-500 group-hover:bg-orange-500 group-hover:text-white transition-colors rounded-full flex items-center justify-center mb-1 sm:mb-2">
+                            <Flame size={18} className="sm:w-5 sm:h-5" />
                         </div>
-                        <span className="text-2xl font-bold text-[#192f61]">{stats.streak.current}</span>
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Streak Days</span>
+                        <span className="text-xl sm:text-2xl font-bold text-[#192f61]">{stats.streak.current}</span>
+                        <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-wide">Streak Days</span>
                     </MotionButton>
                 </MotionDiv>
 
                 {/* Workshop Code */}
-                <div className="bg-[#192f61] rounded-2xl p-6 text-white relative overflow-hidden flex-1 flex items-center shadow-lg shadow-[#192f61]/20 min-h-[160px]">
+                <div className="bg-[#192f61] rounded-2xl p-4 sm:p-6 text-white relative overflow-hidden flex-1 flex items-center shadow-lg shadow-[#192f61]/20 min-h-[140px] sm:min-h-[160px]">
                     <div className="relative z-10 w-full flex items-center justify-between">
-                        <div>
-                            <h3 className="font-bold text-lg">Workshop Mode</h3>
-                            <p className="text-indigo-200 text-xs mb-3">Sync with your instructor</p>
-                            <div className="flex gap-2">
-                                <div className="flex items-center gap-2 bg-indigo-800/50 rounded-lg px-3 py-2 border border-indigo-700">
-                                    <Key size={14} className="text-indigo-400" />
+                        <div className="flex-1 relative z-20">
+                            <h3 className="font-bold text-base sm:text-lg">Workshop Mode</h3>
+                            <p className="text-indigo-200 text-[10px] sm:text-xs mb-3">Sync with your instructor</p>
+                            <div className="flex flex-wrap gap-2">
+                                <div className="flex items-center gap-2 bg-indigo-800/50 rounded-lg px-2 sm:px-3 py-2 border border-indigo-700 flex-1 min-w-[100px]">
+                                    <Key size={14} className="text-indigo-400 flex-shrink-0" />
                                     <input 
                                         type="text" 
                                         placeholder="CODE" 
-                                        className="bg-transparent w-16 text-sm font-mono tracking-widest outline-none text-white placeholder:text-indigo-600"
+                                        className="bg-transparent w-full text-sm font-mono tracking-widest outline-none text-white placeholder:text-indigo-600"
                                     />
                                 </div>
-                                <button className="bg-white text-[#192f61] px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-indigo-50 transition-colors">
+                                <button className="bg-white text-[#192f61] px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wider hover:bg-indigo-50 transition-colors flex-shrink-0">
                                     Join
                                 </button>
                             </div>
                         </div>
-                        <div className="opacity-20">
-                            <Award size={64} />
+                        <div className="opacity-10 absolute right-0 sm:relative sm:right-auto sm:opacity-100 sm:ml-6 pointer-events-none z-0">
+                            <Award size={80} className="w-20 h-20 sm:w-16 sm:h-16 text-indigo-400" />
                         </div>
                     </div>
                 </div>
@@ -374,7 +374,7 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
                 </div>
                 
                 {masteredCards.length > 0 ? (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
                         {masteredCards.map((card, index) => (
                             <MotionButton
                                 key={card.id}

@@ -175,7 +175,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
   const progress = totalCount > 0 ? (completedCount / totalCount) * 100 : 0;
 
   return (
-    <div className="min-h-full">
+    <div className="min-h-full pb-32 lg:pb-12">
         {/* Header Section */}
         <div className="flex flex-col gap-4 mb-6 relative z-30">
             <div className="flex justify-between items-end">
@@ -251,7 +251,8 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                             <div className="flex flex-col gap-3 max-w-xs mx-auto">
                                 <button 
                                     onClick={() => setActiveTab('journal')}
-                                    className={`w-full py-3 ${theme.primary} text-white rounded-xl font-bold text-sm shadow-lg ${theme.primaryHover}`}
+                                    disabled={currentHabits.length === 0}
+                                    className={`w-full py-3 ${theme.primary} text-white rounded-xl font-bold text-sm shadow-lg ${theme.primaryHover} disabled:opacity-50 disabled:cursor-not-allowed`}
                                 >
                                     Go to Daily Focus
                                 </button>

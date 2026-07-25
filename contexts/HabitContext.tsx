@@ -8,6 +8,7 @@ interface HabitContextType {
   leadershipHabits: ActiveHabit[];
   setLeadershipHabits: React.Dispatch<React.SetStateAction<ActiveHabit[]>>;
   journalLogs: JournalLog[];
+  setJournalLogs: React.Dispatch<React.SetStateAction<JournalLog[]>>;
   addJournalLog: (log: JournalLog) => Promise<void>;
   updateHabit: (habit: ActiveHabit, mode: AppMode) => void;
   gameConfig: GamificationConfig;
@@ -138,6 +139,7 @@ export const HabitProvider: React.FC<{
       leadershipHabits,
       setLeadershipHabits,
       journalLogs,
+      setJournalLogs,
       addJournalLog,
       updateHabit,
       gameConfig: config,

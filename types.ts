@@ -212,11 +212,50 @@ export interface CoachingSlot {
 export interface Lesson {
   id: string;
   title: string;
-  type: 'video' | 'quiz';
+  type: 'video' | 'quiz' | 'text' | 'assignment' | 'live';
   duration: string;
   videoUrl?: string;
+  textContent?: string;
+  assignmentPrompt?: string;
+  liveMeetingUrl?: string;
+  liveDate?: string;
   associatedCardId?: string;
   quiz?: any[]; // Simplified
+}
+
+export interface Cohort {
+  id: string;
+  courseId: string;
+  name: string;
+  startDate: string;
+  endDate: string;
+  instructorIds: string[];
+  studentIds: string[];
+}
+
+export interface MentorshipSession {
+  id: string;
+  instructorId: string;
+  instructorName: string;
+  studentId: string;
+  studentName: string;
+  date: string;
+  time: string;
+  meetingUrl: string;
+  status: 'scheduled' | 'completed' | 'cancelled';
+}
+
+export interface AssignmentSubmission {
+  id: string;
+  courseId: string;
+  lessonId: string;
+  userId: string;
+  userName: string;
+  content: string;
+  status: 'pending' | 'graded';
+  grade?: number;
+  feedback?: string;
+  submittedAt: string;
 }
 
 export interface Module {
@@ -230,8 +269,13 @@ export interface Course {
   id: string;
   title: string;
   description: string;
+  shortDescription?: string;
   thumbnailUrl: string;
   level: string;
+  instructorName?: string;
+  instructorAvatar?: string;
+  enrolledCount?: number;
+  rating?: number;
   totalDuration: string;
   modules: Module[];
 }

@@ -13,6 +13,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   loginWithEmail: (email: string, password: string) => Promise<void>;
+  registerWithEmail: (email: string, password: string, fullName: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   logout: () => void;
   error: string | null;
@@ -100,6 +101,38 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const registerWithEmail = async (email: string, password: string, fullName: string) => {
+    setError(null);
+    setIsLoading(true);
+    try {
+      // Simulate asynchronous API call
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      
+      const mockUser: User = {
+        id: `usr-${Math.random().toString(36).substr(2, 9)}`,
+        name: fullName,
+        email: email,
+        role: email.includes('admin') ? 'superadmin' : (email.includes('manager') ? 'manager' : 'employee'),
+        companyId: 1
+      };
+
+      const token = `mock_jwt_${Math.random().toString(36).substr(2)}`;
+      const exp = Date.now() + 3600 * 1000; // 1 hour expiration
+
+      localStorage.setItem('visionbound_jwt_token', token);
+      localStorage.setItem('visionbound_token_exp', exp.toString());
+      localStorage.setItem('visionbound_user', JSON.stringify(mockUser));
+
+      setUser(mockUser);
+    } catch (err: any) {
+      const message = err.message || 'An unexpected error occurred during registration.';
+      setError(message);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const loginWithGoogle = async () => {
     setError(null);
     setIsLoading(true);
@@ -137,6 +170,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       isAuthenticated: !!user, 
       isLoading, 
       loginWithEmail, 
+      registerWithEmail,
       loginWithGoogle, 
       logout,
       error 

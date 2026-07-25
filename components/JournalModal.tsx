@@ -83,7 +83,7 @@ const JournalModal: React.FC<JournalModalProps> = ({
   return (
     <AnimatePresence>
       {isOpen && habit && (
-        <>
+        <div key="journal-modal-container">
           <MotionDiv
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -225,7 +225,7 @@ const JournalModal: React.FC<JournalModalProps> = ({
                 </div>
               </MotionDiv>
           </div>
-        </>
+        </div>
       )}
     </AnimatePresence>
   );

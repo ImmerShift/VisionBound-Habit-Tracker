@@ -64,6 +64,7 @@ const Sidebar: React.FC<SidebarProps> = ({
   // Add Manager Dashboard if role matches (at the top)
   if (isManager) {
       navItems.unshift({ id: 'manager', label: 'Command Center', icon: BarChart3, path: '/manager' });
+      navItems.push({ id: 'instructor', label: 'Course Builder', icon: GraduationCap, path: '/instructor' });
   }
 
   // Add Superadmin Dashboard if role matches

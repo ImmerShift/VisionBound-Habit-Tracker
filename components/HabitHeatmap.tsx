@@ -108,7 +108,7 @@ const HabitHeatmap: React.FC<HabitHeatmapProps> = ({ logs = [] }) => {
   return (
     <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 relative">
       {/* Header */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-2">
             <CalendarDays size={20} className="text-[#192f61]" />
             <h3 className="font-bold text-slate-800 text-sm uppercase tracking-wide">
@@ -116,11 +116,11 @@ const HabitHeatmap: React.FC<HabitHeatmapProps> = ({ logs = [] }) => {
             </h3>
         </div>
         
-        <div className="flex items-center gap-2 bg-slate-50 rounded-lg p-1">
+        <div className="flex items-center justify-between w-full sm:w-auto gap-2 bg-slate-50 rounded-lg p-1">
             <button onClick={prevMonth} className="p-1 hover:bg-white hover:shadow-sm rounded-md text-slate-500 transition-all">
                 <ChevronLeft size={16} />
             </button>
-            <span className="text-xs font-bold text-slate-700 min-w-[80px] text-center">
+            <span className="text-xs font-bold text-slate-700 min-w-[80px] text-center flex-1 sm:flex-none">
                 {currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </span>
             <button 

@@ -5,7 +5,7 @@ import { Search, Filter, Compass, Layers, X, GraduationCap, School, Check } from
 import { CARDS as DEFAULT_SERVICE_CARDS } from '../constants';
 import { LEADERSHIP_CARDS } from '../data/leadershipCards';
 import { CardData, AppMode, ActiveHabit, FeedbackTicket } from '../types';
-import HotTipCard from './HotTipCard';
+import LibraryCard from './LibraryCard';
 
 interface CardLibraryViewProps {
   appMode?: AppMode;
@@ -36,13 +36,12 @@ const LibraryCardWrapper = ({
   const [isFlipped, setIsFlipped] = useState(false);
   
   return (
-    <div className="aspect-[3/4] w-full mx-auto relative group">
-        <HotTipCard 
+    <div className="w-full mx-auto relative group" style={{ paddingBottom: '133.33%' }}>
+      <div className="absolute inset-0">
+        <LibraryCard 
           card={card} 
           isFlipped={isFlipped} 
           onClick={() => setIsFlipped(!isFlipped)} 
-          variant="standard"
-          onReportIssue={onReportIssue}
         />
         {/* Mastery/Applied Badges */}
         {(isMastered || isApplied) && (
@@ -59,6 +58,7 @@ const LibraryCardWrapper = ({
                 )}
             </div>
         )}
+      </div>
     </div>
   );
 };
@@ -139,10 +139,10 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({
   return (
     <div className="min-h-full flex flex-col relative w-full">
       {/* STICKY HEADER SECTION - Updated Alignment */}
-      <div className="sticky top-0 z-40 bg-slate-50 border-b border-slate-200 shadow-sm pt-8 pb-4 px-6 md:px-10">
+      <div className="sticky top-0 z-40 bg-slate-50 border-b border-slate-200 shadow-sm pt-4 md:pt-8 pb-3 md:pb-4 px-4 md:px-10">
           <div className="max-w-7xl mx-auto">
             {/* Title and Search Row */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 md:gap-4 mb-4 md:mb-6">
                 <div className="flex-1">
                     <h1 className="text-xl md:text-3xl font-black text-[#192f61]">
                         VisionBound Library
@@ -159,13 +159,13 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({
                         placeholder={`Search ${selectedDeck} (e.g. "team stress")...`}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-9 py-2.5 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-[#192f61] focus:border-transparent outline-none shadow-sm transition-all"
+                        className="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-9 py-2 md:py-2.5 text-sm font-bold text-slate-700 focus:ring-2 focus:ring-[#192f61] focus:border-transparent outline-none shadow-sm transition-all"
                     />
-                    <Search size={16} className="absolute left-3 top-3 text-slate-400" />
+                    <Search size={16} className="absolute left-3 top-2.5 md:top-3 text-slate-400" />
                     {searchQuery && (
                         <button 
                         onClick={() => setSearchQuery('')}
-                        className="absolute right-3 top-3 text-slate-300 hover:text-slate-500"
+                        className="absolute right-3 top-2.5 md:top-3 text-slate-300 hover:text-slate-500"
                         >
                         <X size={16} />
                         </button>
@@ -227,13 +227,13 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({
       </div>
 
       {/* SCROLLABLE CARDS GRID - Added max-w constraint and padding */}
-      <div className="pt-8 pb-24 px-6 md:px-10 max-w-7xl mx-auto w-full">
+      <div className="pt-8 pb-32 px-4 sm:px-0 max-w-7xl mx-auto w-full">
         {filteredCards.length > 0 ? (
             <motion.div 
                 layout
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
             >
-                <AnimatePresence mode="popLayout">
+                <AnimatePresence>
                     {filteredCards.map((card) => {
                         const status = getCardStatus(card.id);
                         const cardWithStreak = { ...card, streak: status.streak } as any; // Cast specifically

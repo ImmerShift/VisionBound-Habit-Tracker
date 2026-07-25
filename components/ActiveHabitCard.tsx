@@ -33,7 +33,7 @@ const ActiveHabitCard: React.FC<ActiveHabitCardProps> = ({ habit, onLog }) => {
       className={`
         relative overflow-hidden rounded-2xl bg-white shadow-sm border border-slate-100
         ${isComplete ? 'grayscale-[0.5]' : 'cursor-pointer hover:shadow-md'}
-        transition-all
+        transition-all w-full max-w-sm mx-auto
       `}
     >
       <div className="flex items-center p-4 gap-4">
@@ -91,7 +91,7 @@ const ActiveHabitCard: React.FC<ActiveHabitCardProps> = ({ habit, onLog }) => {
                     </span>
                 )}
             </div>
-            <h3 className="text-slate-800 font-bold text-sm leading-tight line-clamp-2 mb-3">
+            <h3 className="text-slate-800 font-bold text-sm leading-tight line-clamp-2 mb-3 break-words whitespace-normal">
                 {displayTitle}
             </h3>
             

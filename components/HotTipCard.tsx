@@ -76,7 +76,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
           className={`
             absolute inset-0 rounded-3xl shadow-lg overflow-hidden flex flex-col justify-between 
             select-none ${card.color} text-white backface-hidden
-            ${isCompact ? 'p-4' : 'p-5'} 
+            ${isCompact ? 'p-4' : 'p-4 sm:p-6'} 
           `}
           style={{ backfaceVisibility: 'hidden' }}
         >
@@ -110,7 +110,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
           {/* Center Content */}
           <div className="relative z-10 flex-1 flex flex-col justify-center">
               <h2 className={`
-                font-bold leading-tight drop-shadow-md mb-4
+                font-bold leading-tight drop-shadow-md mb-4 break-words whitespace-normal
                 ${isCompact ? 'text-sm line-clamp-4' : 'text-xl md:text-3xl line-clamp-5'}
               `}>
                   {card.title}
@@ -120,7 +120,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
               {!isCompact && (
                 <>
                   <div className="w-8 md:w-12 h-1 bg-white/40 rounded-full mb-3" />
-                  <p className="text-xs md:text-sm font-medium text-white/90 leading-relaxed line-clamp-3 md:line-clamp-none">
+                  <p className="text-xs md:text-sm font-medium text-white/90 leading-relaxed line-clamp-3 md:line-clamp-none break-words whitespace-normal">
                       {card.prompt || card.description}
                   </p>
                 </>
@@ -154,7 +154,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
         <div 
           className={`
             absolute inset-0 rounded-3xl shadow-lg overflow-hidden text-center select-none ${card.color} text-white backface-hidden
-            ${isCompact ? 'p-4' : 'p-5'}
+            ${isCompact ? 'p-4' : 'p-4 sm:p-6'}
           `}
           style={{ 
             backfaceVisibility: 'hidden', 
@@ -214,7 +214,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
                       {!isCompact && <Quote size={24} className="text-white/40 fill-white/10 mb-4 md:mb-6" />}
                       
                       <p className={`
-                        font-serif italic leading-relaxed text-white drop-shadow-sm
+                        font-serif italic leading-relaxed text-white drop-shadow-sm break-words whitespace-normal
                         ${isCompact ? 'text-xs line-clamp-5' : 'text-sm md:text-xl line-clamp-6 md:line-clamp-none'}
                       `}>
                         "{card.quote}"

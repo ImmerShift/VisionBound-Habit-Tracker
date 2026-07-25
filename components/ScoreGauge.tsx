@@ -45,7 +45,7 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score }) => {
       <MotionDiv
         animate={{ scale: [1, 1.02, 1] }}
         transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-        className="relative w-64 h-64 flex items-center justify-center"
+        className="relative w-48 h-48 sm:w-64 sm:h-64 flex items-center justify-center"
       >
         {/* SVG Container */}
         <svg className="w-full h-full transform -rotate-90" viewBox="0 0 256 256">
@@ -78,8 +78,8 @@ const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score }) => {
 
         {/* Text Content - Absolute Centered */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">VisionScore™</span>
-            <div className={`text-6xl font-black ${colorClass} leading-none`}>
+            <span className="text-slate-400 text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1">VisionScore™</span>
+            <div className={`text-5xl sm:text-6xl font-black ${colorClass} leading-none`}>
                 {displayScore}
             </div>
         </div>

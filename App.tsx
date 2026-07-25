@@ -14,6 +14,7 @@ import AppLayout from './components/AppLayout';
 import StreakCelebration from './components/StreakCelebration';
 import CardLibraryView from './components/CardLibraryView';
 import AcademyView from './components/AcademyView'; 
+import InstructorDashboardView from './components/InstructorDashboardView';
 import NotificationsView from './components/NotificationsView';
 import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPostData, UserCourseProgress, CoachingSlot, StoreItem, GamificationConfig, FeedbackTicket, AppNotification, Announcement, AnnouncementReadReceipt } from './types';
 import { calculateStreakUpdate, getMilestoneMessage } from './helpers/StreakLogic';
@@ -206,7 +207,9 @@ const AppContent: React.FC = () => {
     setAvatarImage, 
     setFocusArea,
     feedPosts,
-    setFeedPosts
+    setFeedPosts,
+    courseProgress,
+    updateCourseProgress
   } = useUserActivity();
   const { gameConfig } = useStore();
   const { triggerNotification, setFeedbackTickets } = useNotifications();
@@ -228,6 +231,9 @@ const AppContent: React.FC = () => {
   // Share Data
   const [sharedMilestone, setSharedMilestone] = useState<{milestoneTitle: string, description: string, icon: string} | null>(null);
   const [sharedPostFromManager, setSharedPostFromManager] = useState<FeedPostData | null>(null);
+
+  // Assignment Submissions State
+  const [assignmentSubmissions, setAssignmentSubmissions] = useState<import('./types').AssignmentSubmission[]>([]);
 
   // Security Redirect: Protect Superadmin Route
   useEffect(() => {
@@ -359,6 +365,7 @@ const AppContent: React.FC = () => {
       case '/': return appMode === 'leadership' ? 'Leadership Focus' : 'Daily Focus';
       case '/tribe': return 'Tribe Feed';
       case '/academy': return 'Academy'; 
+      case '/instructor': return 'Course Builder';
       case '/profile': return 'My Profile';
       case '/library': return 'Card Library';
       case '/notifications': return 'Notifications';
@@ -422,7 +429,13 @@ const AppContent: React.FC = () => {
                     <Route path="/academy" element={
                         <ProtectedRoute>
                             <AcademyView 
-                                onNavigateToHabit={(cardId) => {}}
+                                courses={COURSES}
+                                progress={courseProgress}
+                                onLessonComplete={updateCourseProgress}
+                                onNavigateToHabit={(cardId) => navigate('/library')}
+                                onNotify={triggerNotification}
+                                assignmentSubmissions={assignmentSubmissions}
+                                onAssignmentSubmit={(submission) => setAssignmentSubmissions(prev => [...prev, submission])}
                             />
                         </ProtectedRoute>
                     } />
@@ -462,6 +475,17 @@ const AppContent: React.FC = () => {
                             {user?.role === 'superadmin' ? (
                                 <SuperAdminDashboard 
                                     onReportIssue={handleReportIssue}
+                                />
+                            ) : <Navigate to="/" replace />}
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/instructor" element={
+                        <ProtectedRoute>
+                            {user?.role === 'manager' || user?.role === 'superadmin' ? (
+                                <InstructorDashboardView 
+                                    initialCourses={COURSES} 
+                                    submissions={assignmentSubmissions}
+                                    onUpdateSubmission={(updatedSub) => setAssignmentSubmissions(prev => prev.map(sub => sub.id === updatedSub.id ? updatedSub : sub))}
                                 />
                             ) : <Navigate to="/" replace />}
                         </ProtectedRoute>

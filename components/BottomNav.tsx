@@ -30,7 +30,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ onMenuClick }) => {
               key={item.id}
               to={item.path}
               className={`
-                flex flex-1 flex-col items-center gap-1 p-3 transition-all duration-300 relative
+                flex flex-1 flex-col items-center gap-1 px-2 py-3 transition-all duration-300 relative
                 ${isActive ? 'text-[#192f61]' : 'text-slate-400 active:text-slate-600'}
               `}
             >
@@ -51,7 +51,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ onMenuClick }) => {
         {/* Menu Button (Always 4th) */}
         <button
             onClick={onMenuClick}
-            className="flex flex-1 flex-col items-center gap-1 p-3 text-slate-400 active:text-slate-600"
+            className="flex flex-1 flex-col items-center gap-1 px-2 py-3 text-slate-400 active:text-slate-600"
         >
             <div className="p-1">
                 <Menu size={24} strokeWidth={2} />

@@ -108,7 +108,7 @@ const SwipeableCard = forwardRef<SwipeableCardHandle, SwipeableCardProps>(({ dat
       initial={{ scale: active ? 1 : 0.95, y: active ? 0 : 10 }}
       whileTap={{ scale: 1.05 }}
       // Outer Container for Positioning and Swipe Physics
-      className="relative w-full max-w-[340px] aspect-[1/1.58]"
+      className="relative w-full max-w-sm mx-auto aspect-[1/1.58]"
     >
         {/* Flip Container */}
         <MotionDiv
@@ -121,7 +121,7 @@ const SwipeableCard = forwardRef<SwipeableCardHandle, SwipeableCardProps>(({ dat
         >
             {/* ================= FRONT FACE ================= */}
             <div 
-                className={`absolute inset-0 rounded-3xl shadow-2xl overflow-hidden flex flex-col justify-between p-8 select-none touch-none ${data.color}`}
+                className={`absolute inset-0 rounded-3xl shadow-2xl overflow-hidden flex flex-col justify-between p-5 sm:p-8 select-none touch-none ${data.color}`}
                 style={{ backfaceVisibility: 'hidden' }}
             >
                 {/* Matte Noise Texture Overlay */}
@@ -172,7 +172,7 @@ const SwipeableCard = forwardRef<SwipeableCardHandle, SwipeableCardProps>(({ dat
                     </div>
 
                     <div className="mb-8">
-                        <h2 className="text-3xl md:text-4xl font-bold text-white leading-tight drop-shadow-md">
+                        <h2 className="text-3xl md:text-4xl font-bold text-white leading-tight drop-shadow-md break-words whitespace-normal">
                             {data.text}
                         </h2>
                     </div>
@@ -185,7 +185,7 @@ const SwipeableCard = forwardRef<SwipeableCardHandle, SwipeableCardProps>(({ dat
 
             {/* ================= BACK FACE ================= */}
             <div 
-                className={`absolute inset-0 rounded-3xl shadow-2xl overflow-hidden flex flex-col justify-between p-6 text-center select-none touch-none ${data.color} text-white`}
+                className={`absolute inset-0 rounded-3xl shadow-2xl overflow-hidden flex flex-col justify-between p-5 sm:p-6 text-center select-none touch-none ${data.color} text-white`}
                 style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
             >
                 {/* Matte Noise Texture Overlay */}
@@ -200,7 +200,7 @@ const SwipeableCard = forwardRef<SwipeableCardHandle, SwipeableCardProps>(({ dat
                         <Quote size={20} className="text-white/40 fill-white/20" />
                     </div>
                     
-                    <p className="text-xl italic font-serif leading-relaxed text-center px-6 text-white drop-shadow-md">
+                    <p className="text-xl italic font-serif leading-relaxed text-center px-6 text-white drop-shadow-md break-words whitespace-normal">
                         "{data.quote}"
                     </p>
                     

@@ -17,6 +17,7 @@ import { useNotifications } from '../contexts/NotificationContext';
 
 interface SuperAdminDashboardProps {
   onLogout?: () => void;
+  onReportIssue?: (targetId: string | number, targetTitle: string, issueType: "broken_link" | "typo" | "disagreement" | "suggestion", message: string) => void;
 }
 
 // --- MOCK DATA ---
@@ -75,6 +76,10 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
   // --- HANDLERS ---
 
   const toggleClientStatus = (id: number) => {
+    const client = clients.find(c => c.id === id);
+    if (client && client.status === 'active') {
+        if (!confirm(`Are you sure you want to SUSPEND ${client.name}? This will prevent all their users from logging in.`)) return;
+    }
     setClients(prev => prev.map(c => c.id === id ? { ...c, status: c.status === 'active' ? 'suspended' : 'active' } : c));
   };
 
@@ -276,6 +281,12 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
   };
 
   // --- STORE LOGIC ---
+  const handleDeleteCard = (id: string | number) => {
+      if (confirm('Are you sure you want to permanently delete this card from the library?')) {
+          setCards(cards.filter(c => c.id !== id));
+      }
+  };
+
   const handleAddItem = () => {
       if (!newItem.name || !newItem.price || !setStoreItems) return;
       
@@ -781,7 +792,12 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
                                         </td>
                                         <td className="px-6 py-4 text-right flex justify-end gap-3">
                                             <button className="text-indigo-400 hover:text-indigo-300"><Edit size={16} /></button>
-                                            <button className="text-slate-600 hover:text-red-500"><Trash2 size={16} /></button>
+                                            <button 
+                                                onClick={() => handleDeleteCard(card.id)}
+                                                className="text-slate-600 hover:text-red-500"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}

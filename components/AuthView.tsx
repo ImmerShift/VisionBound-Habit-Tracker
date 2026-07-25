@@ -1,14 +1,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Lock, Loader2, ArrowRight, ShieldAlert, Key, AlertCircle } from 'lucide-react';
+import { Mail, Lock, Loader2, ArrowRight, ShieldAlert, Key, AlertCircle, User, AtSign, Building2, Phone, X } from 'lucide-react';
 import { LighthouseIcon } from './LighthouseIcon';
 import { useAuth } from '../contexts/AuthContext';
 
 const MotionDiv = motion.div as any;
 
 const AuthView: React.FC = () => {
-  const { loginWithEmail, loginWithGoogle, isLoading, error: authError } = useAuth();
+  const { loginWithEmail, registerWithEmail, loginWithGoogle, isLoading, error: authError } = useAuth();
   
   // Portal State
   const [isAdminPortal, setIsAdminPortal] = useState(false);
@@ -19,6 +19,9 @@ const AuthView: React.FC = () => {
   const [isLogin, setIsLogin] = useState(true);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [consentedToData, setConsentedToData] = useState(false);
+  const [showTerms, setShowTerms] = useState(false);
+  const [showPrivacy, setShowPrivacy] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -38,6 +41,7 @@ const AuthView: React.FC = () => {
 
   const handleStandardLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setPasswordError(null);
     
     if (!isLogin && (!agreedToTerms || !consentedToData)) {
       return;
@@ -47,10 +51,26 @@ const AuthView: React.FC = () => {
     const email = (formData.get('email') as string || '').trim();
     const password = (formData.get('password') as string || '').trim();
 
-    try {
-      await loginWithEmail(email, password);
-    } catch (err) {
-      // Error is handled by context
+    if (!isLogin) {
+      const confirmPassword = (formData.get('confirmPassword') as string || '').trim();
+      const fullName = (formData.get('fullName') as string || '').trim();
+
+      if (password !== confirmPassword) {
+        setPasswordError("Passwords do not match");
+        return;
+      }
+
+      try {
+        await registerWithEmail(email, password, fullName);
+      } catch (err) {
+        // Error is handled by context
+      }
+    } else {
+      try {
+        await loginWithEmail(email, password);
+      } catch (err) {
+        // Error is handled by context
+      }
     }
   };
 
@@ -169,27 +189,28 @@ const AuthView: React.FC = () => {
 
   // --- STANDARD PUBLIC VIEW ---
   return (
-    <div className="h-full flex flex-col items-center justify-center px-8 bg-white relative overflow-hidden">
+    <div className="h-full bg-white relative overflow-y-auto overflow-x-hidden">
       
       {/* Background decoration */}
       <div className="absolute top-[-10%] right-[-10%] w-64 h-64 bg-slate-50 rounded-full blur-3xl opacity-60 pointer-events-none" />
       <div className="absolute bottom-[-10%] left-[-10%] w-64 h-64 bg-indigo-50 rounded-full blur-3xl opacity-60 pointer-events-none" />
 
-      <MotionDiv
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="w-full max-w-sm relative z-10"
-      >
+      <div className="min-h-full flex flex-col items-center justify-center px-6 sm:px-8 py-8">
+        <MotionDiv
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className="w-full max-w-sm relative z-10"
+        >
         {/* Header */}
-        <div className="text-center mb-10">
-          <div className="w-16 h-16 bg-[#192f61] rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-xl shadow-slate-200">
-             <LighthouseIcon size={32} className="text-white" />
+        <div className="text-center mb-6">
+          <div className="w-14 h-14 bg-[#192f61] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl shadow-slate-200">
+             <LighthouseIcon size={28} className="text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-[#192f61] mb-2">
+          <h1 className="text-2xl font-bold text-[#192f61] mb-1.5">
             Welcome to VisionBound
           </h1>
-          <p className="text-slate-500">
+          <p className="text-slate-500 text-sm">
             {isLogin ? 'Sign in to continue your journey' : 'Create an account to join the tribe'}
           </p>
         </div>
@@ -198,13 +219,13 @@ const AuthView: React.FC = () => {
         <button 
           onClick={handleGoogleLogin}
           disabled={isLoading}
-          className="w-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-3.5 px-4 rounded-xl flex items-center justify-center gap-3 transition-all mb-8 shadow-sm disabled:opacity-50"
+          className="w-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold py-3 px-4 rounded-xl flex items-center justify-center gap-3 transition-all mb-5 shadow-sm disabled:opacity-50"
         >
           <GoogleIcon />
           <span>Continue with Google</span>
         </button>
 
-        <div className="relative mb-8">
+        <div className="relative mb-5">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-slate-100"></div>
           </div>
@@ -214,19 +235,37 @@ const AuthView: React.FC = () => {
         </div>
 
         {/* Error Message */}
-        {authError && (
+        {(authError || passwordError) && (
           <MotionDiv 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 text-red-600"
           >
             <AlertCircle className="shrink-0 mt-0.5" size={18} />
-            <p className="text-sm font-medium">{authError}</p>
+            <p className="text-sm font-medium">{passwordError || authError}</p>
           </MotionDiv>
         )}
 
         {/* Form */}
-        <form onSubmit={handleStandardLogin} className="space-y-4">
+        <form onSubmit={handleStandardLogin} className="space-y-3">
+          {!isLogin && (
+            <div className="space-y-1 animate-in slide-in-from-top-2 fade-in">
+              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Full Name</label>
+              <div className="relative">
+                <input 
+                  name="fullName"
+                  type="text" 
+                  placeholder="John Doe"
+                  className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                  required
+                />
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <User className="h-5 w-5 text-slate-400" />
+                </div>
+              </div>
+            </div>
+          )}
+
           <div className="space-y-1">
             <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Email</label>
             <div className="relative">
@@ -234,7 +273,7 @@ const AuthView: React.FC = () => {
                 name="email"
                 type="email" 
                 placeholder="you@company.com"
-                className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-4 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
                 required
               />
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -249,8 +288,8 @@ const AuthView: React.FC = () => {
               <input 
                 name="password"
                 type="password" 
-                placeholder="••••••••"
-                className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-4 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                placeholder={isLogin ? "••••••••" : "Create a strong password"}
+                className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
                 required
               />
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -260,14 +299,86 @@ const AuthView: React.FC = () => {
           </div>
 
           {!isLogin && (
-            <div className="space-y-4 animate-in slide-in-from-top-2 fade-in">
+            <div className="space-y-1 animate-in slide-in-from-top-2 fade-in">
+              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Confirm Password</label>
+              <div className="relative">
+                <input 
+                  name="confirmPassword"
+                  type="password" 
+                  placeholder="Confirm your password"
+                  className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                  required
+                />
+                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                  <Lock className="h-5 w-5 text-slate-400" />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {!isLogin && (
+            <div className="space-y-3 animate-in slide-in-from-top-2 fade-in">
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Username</label>
+                <div className="relative">
+                  <input 
+                    name="username"
+                    type="text" 
+                    placeholder="johndoe"
+                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                    required
+                  />
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <AtSign className="h-5 w-5 text-slate-400" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Company Name</label>
+                <div className="relative">
+                  <input 
+                    name="companyName"
+                    type="text" 
+                    placeholder="Acme Corp"
+                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                    required
+                  />
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <Building2 className="h-5 w-5 text-slate-400" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Phone Number</label>
+                <div className="relative">
+                  <input 
+                    name="phoneNumber"
+                    type="tel" 
+                    placeholder="+1 (555) 000-0000"
+                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                    required
+                  />
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <Phone className="h-5 w-5 text-slate-400" />
+                  </div>
+                </div>
+              </div>
+
               <div className="space-y-1">
                 <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Company Code (Optional)</label>
-                <input 
-                  type="text" 
-                  placeholder="e.g. HOTEL-2026"
-                  className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-4 placeholder:text-slate-400 outline-none transition-all"
-                />
+                <div className="relative">
+                  <input 
+                    name="companyCode"
+                    type="text" 
+                    placeholder="e.g. HOTEL-2026"
+                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                  />
+                  <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <Key className="h-5 w-5 text-slate-400" />
+                  </div>
+                </div>
               </div>
 
               <div className="space-y-3 pt-2">
@@ -285,7 +396,7 @@ const AuthView: React.FC = () => {
                     </svg>
                   </div>
                   <span className="text-xs text-slate-600 leading-tight">
-                    I agree to the <button type="button" className="text-[#192f61] font-bold hover:underline">Terms of Service</button> and <button type="button" className="text-[#192f61] font-bold hover:underline">Privacy Policy</button>.
+                    I agree to the <button type="button" onClick={() => setShowTerms(true)} className="text-[#192f61] font-bold hover:underline">Terms of Service</button> and <button type="button" onClick={() => setShowPrivacy(true)} className="text-[#192f61] font-bold hover:underline">Privacy Policy</button>.
                   </span>
                 </label>
 
@@ -322,7 +433,7 @@ const AuthView: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading || (!isLogin && (!agreedToTerms || !consentedToData))}
-              className="w-full text-white bg-[#192f61] hover:bg-[#122247] focus:ring-4 focus:outline-none focus:ring-slate-300 font-bold rounded-xl text-sm px-5 py-4 text-center flex items-center justify-center gap-2 transition-all disabled:opacity-70 disabled:cursor-not-allowed shadow-lg shadow-[#192f61]/20"
+              className="w-full text-white bg-[#192f61] hover:bg-[#122247] focus:ring-4 focus:outline-none focus:ring-slate-300 font-bold rounded-xl text-sm px-5 py-3.5 text-center flex items-center justify-center gap-2 transition-all disabled:opacity-70 disabled:cursor-not-allowed shadow-lg shadow-[#192f61]/20"
             >
               {isLoading ? (
                 <>
@@ -340,7 +451,7 @@ const AuthView: React.FC = () => {
         </form>
 
         {/* Footer Toggle */}
-        <div className="mt-8 text-center">
+        <div className="mt-6 text-center">
           <p className="text-sm text-slate-500">
             {isLogin ? "Don't have an account? " : "Already have an account? "}
             <button 
@@ -351,7 +462,68 @@ const AuthView: React.FC = () => {
             </button>
           </p>
         </div>
-      </MotionDiv>
+        </MotionDiv>
+      </div>
+
+      {/* Terms of Service Modal */}
+      {showTerms && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <MotionDiv
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden"
+          >
+            <div className="p-6 border-b border-slate-100 flex justify-between items-center">
+              <h2 className="text-xl font-bold text-[#192f61]">Terms of Service</h2>
+              <button onClick={() => setShowTerms(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
+                <X size={24} />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto text-sm text-slate-600 space-y-4">
+              <p><strong>1. Account Roles</strong><br/>"Account Administrators" are the entities or individuals purchasing workspace seats. "Authorized Users" are the employees or team members granted access. Administrators are responsible for their Users' compliance with these Terms.</p>
+              <p><strong>2. Journal Liability Shield</strong><br/>VisionBound hosts free-text journal entries and habit tracking data. We bear zero liability for any sensitive, defamatory, illegal, or otherwise objectionable content submitted by Authorized Users.</p>
+              <p><strong>3. Payment Terms</strong><br/>Subscriptions are billed on a recurring basis with auto-renewal. Failed payments may result in immediate account suspension. All payments are final and subject to a strict no-refund policy.</p>
+              <p><strong>4. SLA & Uptime</strong><br/>We will use commercially reasonable efforts to ensure platform availability. However, we explicitly deny any liability for downtime caused by third-party hosting providers or network outages.</p>
+              <p><strong>5. Indemnification</strong><br/>The purchasing client agrees to indemnify and hold VisionBound harmless against any claims, damages, or legal fees arising from their Authorized Users' content or misuse of the platform.</p>
+              <p><strong>6. Limitation of Liability</strong><br/>In no event shall VisionBound's liability exceed the total amount paid by the user or client to VisionBound in the 12 months preceding the claim.</p>
+              <p><strong>7. Dispute Resolution</strong><br/>Any disputes shall be resolved through binding arbitration. Both parties waive the right to participate in a class-action lawsuit. These terms are governed by the laws of [Jurisdiction].</p>
+              <p><strong>8. General Provisions</strong><br/><strong>Force Majeure:</strong> Neither party is liable for failure to perform due to causes beyond its reasonable control. <strong>Severability:</strong> If any provision is found unenforceable, the remaining provisions will remain in effect.</p>
+            </div>
+            <div className="p-6 border-t border-slate-100 bg-slate-50 flex justify-end">
+              <button onClick={() => setShowTerms(false)} className="px-5 py-2.5 bg-[#192f61] hover:bg-[#122247] text-white rounded-xl font-bold transition-colors">Close</button>
+            </div>
+          </MotionDiv>
+        </div>
+      )}
+
+      {/* Privacy Policy Modal */}
+      {showPrivacy && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+          <MotionDiv
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden"
+          >
+            <div className="p-6 border-b border-slate-100 flex justify-between items-center">
+              <h2 className="text-xl font-bold text-[#192f61]">Privacy Policy</h2>
+              <button onClick={() => setShowPrivacy(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
+                <X size={24} />
+              </button>
+            </div>
+            <div className="p-6 overflow-y-auto text-sm text-slate-600 space-y-4">
+              <p><strong>1. Data Controller vs. Processor</strong><br/>For B2B accounts, the purchasing Company acts as the Data Controller, determining the purposes and means of processing personal data. VisionBound acts solely as the Data Processor on behalf of the Company.</p>
+              <p><strong>2. Aggregated Data Rights</strong><br/>We automatically anonymize and aggregate habit tracking and usage data to improve our platform. VisionBound retains full ownership of all such anonymized and aggregated data.</p>
+              <p><strong>3. Data Retention & Deletion</strong><br/>When an employee leaves the purchasing Company or the Company cancels its subscription, the employee's journal entries and personal data will be retained or deleted in accordance with the Data Controller's instructions, or automatically purged after 30 days of account termination.</p>
+              <p><strong>4. Breach Notification</strong><br/>In the event of a confirmed data breach compromising personal data, VisionBound will notify the Account Administrators without undue delay, providing standard protocols and necessary information to mitigate risks.</p>
+              <p><strong>5. International Transfers</strong><br/>Your data may be transferred to and processed on cloud servers located outside of your state, province, or country. We utilize standard contractual clauses and safeguards to ensure data protection during international transfers.</p>
+            </div>
+            <div className="p-6 border-t border-slate-100 bg-slate-50 flex justify-end">
+              <button onClick={() => setShowPrivacy(false)} className="px-5 py-2.5 bg-[#192f61] hover:bg-[#122247] text-white rounded-xl font-bold transition-colors">Close</button>
+            </div>
+          </MotionDiv>
+        </div>
+      )}
+
     </div>
   );
 };
