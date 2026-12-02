@@ -209,6 +209,25 @@ export interface CoachingSlot {
   bookedByCompany?: string;
 }
 
+export type QuizQuestionType = 'single' | 'multiple' | 'true_false' | 'open';
+
+export interface QuizQuestion {
+  id: string | number;
+  type?: QuizQuestionType; // defaults to 'single' for backwards compatibility
+  text: string;
+  options: string[];
+  correctIndex?: number; // single choice
+  correctIndices?: number[]; // multiple choice
+  sampleAnswer?: string; // open-ended reference keywords/rubric
+  explanation?: string;
+}
+
+export interface QuizConfig {
+  passingScore: number; // e.g., 70
+  timeLimitMinutes?: number; // optional countdown timer
+  maxAttempts?: number; // optional attempt cap
+}
+
 export interface Lesson {
   id: string;
   title: string;
@@ -217,32 +236,92 @@ export interface Lesson {
   videoUrl?: string;
   textContent?: string;
   assignmentPrompt?: string;
+  allowFileUpload?: boolean;
   liveMeetingUrl?: string;
   liveDate?: string;
   associatedCardId?: string;
-  quiz?: any[]; // Simplified
+  quiz?: QuizQuestion[];
+  quizConfig?: QuizConfig;
+}
+
+export interface CohortStudent {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+  joinedAt: string;
+  progressPercent: number;
+}
+
+export interface BatchAnnouncement {
+  id: string;
+  authorName: string;
+  title: string;
+  message: string;
+  createdAt: string;
+  pinned?: boolean;
+}
+
+export interface BatchDiscussion {
+  id: string;
+  authorName: string;
+  authorRole: string;
+  message: string;
+  createdAt: string;
+}
+
+export interface BatchLiveSession {
+  id: string;
+  title: string;
+  dateTime: string;
+  duration: string;
+  meetingUrl: string;
+  instructorName: string;
 }
 
 export interface Cohort {
   id: string;
   courseId: string;
   name: string;
+  description?: string;
   startDate: string;
   endDate: string;
+  instructorName?: string;
   instructorIds: string[];
   studentIds: string[];
+  students?: CohortStudent[];
+  announcements?: BatchAnnouncement[];
+  discussions?: BatchDiscussion[];
+  liveSessions?: BatchLiveSession[];
 }
 
 export interface MentorshipSession {
   id: string;
   instructorId: string;
   instructorName: string;
-  studentId: string;
-  studentName: string;
+  instructorRole?: string;
+  studentId?: string;
+  studentName?: string;
+  topic?: string;
   date: string;
   time: string;
+  durationMinutes?: number;
   meetingUrl: string;
-  status: 'scheduled' | 'completed' | 'cancelled';
+  status: 'open' | 'scheduled' | 'completed' | 'cancelled';
+}
+
+export interface AssignmentAttachment {
+  name: string;
+  size: number;
+  mimeType: string;
+  dataUrl?: string;
+}
+
+export interface RubricScores {
+  empathy: number;       // 0-25
+  framework: number;     // 0-25
+  actionability: number; // 0-25
+  clarity: number;       // 0-25
 }
 
 export interface AssignmentSubmission {
@@ -252,10 +331,26 @@ export interface AssignmentSubmission {
   userId: string;
   userName: string;
   content: string;
+  attachment?: AssignmentAttachment;
   status: 'pending' | 'graded';
   grade?: number;
+  rubricScores?: RubricScores;
   feedback?: string;
   submittedAt: string;
+  gradedAt?: string;
+}
+
+export interface QuizAttempt {
+  id: string;
+  courseId: string;
+  lessonId: string;
+  userId: string;
+  userName: string;
+  scorePercent: number;
+  passed: boolean;
+  totalQuestions: number;
+  correctCount: number;
+  completedAt: string;
 }
 
 export interface Module {
@@ -270,14 +365,83 @@ export interface Course {
   title: string;
   description: string;
   shortDescription?: string;
+  category?: string;
+  tags?: string[];
   thumbnailUrl: string;
   level: string;
   instructorName?: string;
+  instructorRole?: string;
   instructorAvatar?: string;
   enrolledCount?: number;
   rating?: number;
   totalDuration: string;
+  published?: boolean;
+  prerequisiteCourseIds?: string[];
   modules: Module[];
+}
+
+export interface LearningProgram {
+  id: string;
+  title: string;
+  description: string;
+  level: string;
+  estimatedDuration: string;
+  courseIds: string[];
+  enrolledUserIds: string[];
+  badgeTitle?: string;
+}
+
+export interface LessonDiscussionReply {
+  id: string;
+  authorName: string;
+  authorRole: string;
+  isInstructor?: boolean;
+  text: string;
+  createdAt: string;
+}
+
+export type DiscussionPostType = 'question' | 'insight';
+
+export interface LessonDiscussion {
+  id: string;
+  courseId: string;
+  lessonId?: string;
+  postType?: DiscussionPostType;
+  title?: string;
+  authorName: string;
+  authorRole: string;
+  text: string;
+  createdAt: string;
+  upvotes: number;
+  upvotedByMe?: boolean;
+  isInstructorAnswer?: boolean;
+  replies: LessonDiscussionReply[];
+}
+
+export interface CourseReview {
+  id: string;
+  courseId: string;
+  userId: string;
+  userName: string;
+  userRole?: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
+export type CertificateTemplate = 'classic' | 'executive' | 'minimal';
+
+export interface IssuedCertificate {
+  id: string;
+  verificationCode: string;
+  userId: string;
+  userName: string;
+  targetType: 'course' | 'program';
+  targetId: string;
+  targetTitle: string;
+  instructorName: string;
+  issuedAt: string;
+  template: CertificateTemplate;
 }
 
 export interface UserCourseProgress {
@@ -285,4 +449,29 @@ export interface UserCourseProgress {
   isCompleted: boolean;
   completedLessonIds: string[];
   currentLessonId?: string;
+  enrolledAt?: string;
 }
+
+export type LearningActivityType = 'video' | 'reading' | 'quiz' | 'assignment' | 'live';
+
+export interface LearningActivityLog {
+  id: string;
+  date: string; // YYYY-MM-DD
+  courseId: string;
+  lessonId?: string;
+  minutes: number;
+  activityType: LearningActivityType;
+}
+
+export interface CustomQuiz {
+  id: string;
+  title: string;
+  description: string;
+  courseId: string;
+  createdBy: string;
+  createdAt: string;
+  config: QuizConfig;
+  questions: QuizQuestion[];
+}
+
+

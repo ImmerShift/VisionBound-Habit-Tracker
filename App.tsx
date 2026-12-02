@@ -26,7 +26,7 @@ import { StoreProvider, useStore } from './contexts/StoreContext';
 import { NotificationProvider, useNotifications } from './contexts/NotificationContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import { UNIVERSAL_CARDS as INITIAL_CARDS } from './data/cards';
-import { COURSES } from './data/lmsContent'; 
+import { LMSProvider } from './contexts/LMSContext';
 
 const MotionDiv = motion.div as any;
 
@@ -232,8 +232,6 @@ const AppContent: React.FC = () => {
   const [sharedMilestone, setSharedMilestone] = useState<{milestoneTitle: string, description: string, icon: string} | null>(null);
   const [sharedPostFromManager, setSharedPostFromManager] = useState<FeedPostData | null>(null);
 
-  // Assignment Submissions State
-  const [assignmentSubmissions, setAssignmentSubmissions] = useState<import('./types').AssignmentSubmission[]>([]);
 
   // Security Redirect: Protect Superadmin Route
   useEffect(() => {
@@ -429,13 +427,10 @@ const AppContent: React.FC = () => {
                     <Route path="/academy" element={
                         <ProtectedRoute>
                             <AcademyView 
-                                courses={COURSES}
                                 progress={courseProgress}
                                 onLessonComplete={updateCourseProgress}
                                 onNavigateToHabit={(cardId) => navigate('/library')}
                                 onNotify={triggerNotification}
-                                assignmentSubmissions={assignmentSubmissions}
-                                onAssignmentSubmit={(submission) => setAssignmentSubmissions(prev => [...prev, submission])}
                             />
                         </ProtectedRoute>
                     } />
@@ -482,11 +477,7 @@ const AppContent: React.FC = () => {
                     <Route path="/instructor" element={
                         <ProtectedRoute>
                             {user?.role === 'manager' || user?.role === 'superadmin' ? (
-                                <InstructorDashboardView 
-                                    initialCourses={COURSES} 
-                                    submissions={assignmentSubmissions}
-                                    onUpdateSubmission={(updatedSub) => setAssignmentSubmissions(prev => prev.map(sub => sub.id === updatedSub.id ? updatedSub : sub))}
-                                />
+                                <InstructorDashboardView />
                             ) : <Navigate to="/" replace />}
                         </ProtectedRoute>
                     } />
@@ -513,7 +504,9 @@ const App: React.FC = () => {
           <StoreProvider>
             <NotificationProvider>
               <HabitProvider initialLogs={INITIAL_LOGS}>
-                <AppContent />
+                <LMSProvider>
+                  <AppContent />
+                </LMSProvider>
               </HabitProvider>
             </NotificationProvider>
           </StoreProvider>

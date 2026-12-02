@@ -80,7 +80,51 @@ export const UserActivityProvider: React.FC<{ children: ReactNode }> = ({ childr
     milestonesHit: []
   });
   const [userXP, setUserXP] = useState(2450);
-  const [courseProgress, setCourseProgress] = useState<UserCourseProgress[]>([]);
+  const [courseProgress, setCourseProgress] = useState<UserCourseProgress[]>(() => {
+    const foundationSeed: UserCourseProgress = {
+      courseId: 'c-004',
+      isCompleted: true,
+      completedLessonIds: ['l-5-1', 'l-5-2'],
+      currentLessonId: 'l-5-2',
+      enrolledAt: new Date(Date.now() - 86400000 * 24).toISOString()
+    };
+    try {
+      const saved = localStorage.getItem('visionbound_course_progress_v2');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const hasFoundation = parsed.some((p: UserCourseProgress) => p.courseId === 'c-004');
+          return hasFoundation ? parsed : [foundationSeed, ...parsed];
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return [
+      foundationSeed,
+      {
+        courseId: 'c-001',
+        isCompleted: false,
+        completedLessonIds: ['l-1-1', 'l-1-2', 'l-1-3', 'l-2-1', 'l-2-2'],
+        currentLessonId: 'l-2-2-a',
+        enrolledAt: new Date(Date.now() - 86400000 * 20).toISOString()
+      },
+      {
+        courseId: 'c-002',
+        isCompleted: true,
+        completedLessonIds: ['l-3-1', 'l-3-2'],
+        currentLessonId: 'l-3-2',
+        enrolledAt: new Date(Date.now() - 86400000 * 16).toISOString()
+      },
+      {
+        courseId: 'c-003',
+        isCompleted: false,
+        completedLessonIds: ['l-4-1'],
+        currentLessonId: 'l-4-2',
+        enrolledAt: new Date(Date.now() - 86400000 * 12).toISOString()
+      }
+    ];
+  });
   const [coachingSlots, setCoachingSlots] = useState<CoachingSlot[]>([
     { id: '1', date: new Date().toISOString().split('T')[0], time: '09:00 AM', status: 'open' },
     { id: '2', date: new Date().toISOString().split('T')[0], time: '10:00 AM', status: 'booked', bookedBy: 'Sarah Jenkins', bookedByCompany: 'Merusaka' },
@@ -103,9 +147,10 @@ export const UserActivityProvider: React.FC<{ children: ReactNode }> = ({ childr
   const updateCourseProgress = useCallback((courseId: string, lessonId: string) => {
     setCourseProgress(prev => {
       const existingProgress = prev.find(p => p.courseId === courseId);
+      let next: UserCourseProgress[];
       if (existingProgress) {
         if (existingProgress.completedLessonIds.includes(lessonId)) return prev;
-        return prev.map(p => 
+        next = prev.map(p => 
           p.courseId === courseId 
           ? { 
               ...p, 
@@ -115,13 +160,20 @@ export const UserActivityProvider: React.FC<{ children: ReactNode }> = ({ childr
           : p
         );
       } else {
-        return [...prev, {
+        next = [...prev, {
           courseId,
           isCompleted: false,
           completedLessonIds: [lessonId],
-          currentLessonId: lessonId
+          currentLessonId: lessonId,
+          enrolledAt: new Date().toISOString()
         }];
       }
+      try {
+        localStorage.setItem('visionbound_course_progress_v2', JSON.stringify(next));
+      } catch {
+        // ignore quota issues
+      }
+      return next;
     });
   }, []);
 
