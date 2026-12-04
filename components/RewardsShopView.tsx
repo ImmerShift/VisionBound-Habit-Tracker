@@ -27,26 +27,41 @@ const RewardsShopView: React.FC<RewardsShopViewProps> = () => {
   const { user } = useAuth();
   const userRole = user?.role || 'user';
 
-  const onRedeem = (amount: number) => {
-    addXP(-amount);
-  };
-
-  const [redeemStatus, setRedeemStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [redeemStatus, setRedeemStatus] = useState<'idle' | 'success'>('idle');
   const [selectedReward, setSelectedReward] = useState<Reward | null>(null);
+  const [mailtoLink, setMailtoLink] = useState('');
 
+  const emails = config.adminEmails || [];
+  const canRequest = emails.length > 0;
+  const recipients = emails.length === 1 ? emails[0] : `${emails.length} admins`;
+
+  // The request reaches HR as an email the employee sends from their own mail app.
+  // ponytail: email until Phase 1 adds a redeem_reward() database function that checks
+  // the balance, takes the XP and keeps a record in one step.
   const handleRedeem = (reward: Reward) => {
-    if (xp >= reward.cost) {
-      onRedeem(reward.cost);
-      setRedeemStatus('success');
-      setSelectedReward(reward);
-      setTimeout(() => {
-        setRedeemStatus('idle');
-        setSelectedReward(null);
-      }, 5000); // Increased time to read the email message
-    } else {
-      setRedeemStatus('error');
-      setTimeout(() => setRedeemStatus('idle'), 2000);
-    }
+    if (xp < reward.cost || !canRequest) return;
+    const subject = `Reward request: ${reward.title}`;
+    const body = [
+      'Hi,',
+      '',
+      `I'd like to redeem "${reward.title}" (${reward.cost} XP) from the ${config.companyName} rewards shop.`,
+      '',
+      `Name: ${user?.name ?? ''}`,
+      `Email: ${user?.email ?? ''}`,
+      `Date: ${new Date().toLocaleDateString()}`,
+      '',
+      'Thank you.',
+    ].join('\n');
+    const link = `mailto:${emails.map(encodeURIComponent).join(',')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = link;
+    addXP(-reward.cost);
+    setMailtoLink(link);
+    setSelectedReward(reward);
+    setRedeemStatus('success');
+    setTimeout(() => {
+      setRedeemStatus('idle');
+      setSelectedReward(null);
+    }, 10000);
   };
 
   const renderIcon = (iconName: string) => {
@@ -73,15 +88,6 @@ const RewardsShopView: React.FC<RewardsShopViewProps> = () => {
     );
   }
 
-  const getNotificationMessage = () => {
-      const emails = config.adminEmails || [];
-      if (emails.length === 0) return null;
-      if (emails.length === 1) return `Request sent to ${emails[0]}`;
-      return `Request sent to ${emails.length} admins`;
-  };
-
-  const notificationMsg = getNotificationMessage();
-
   return (
     <div className="min-h-full pb-20">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
@@ -101,6 +107,12 @@ const RewardsShopView: React.FC<RewardsShopViewProps> = () => {
             <Crown size={28} className="text-yellow-400 fill-yellow-400" />
             </div>
         </div>
+
+        {!canRequest && (
+            <p role="status" className="mb-6 p-4 rounded-xl bg-amber-50 text-amber-800 text-sm">
+                Rewards can't be requested yet: no HR email is set up. Ask your manager to add one.
+            </p>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {inventory.map((reward) => (
@@ -134,9 +146,9 @@ const RewardsShopView: React.FC<RewardsShopViewProps> = () => {
                     <div className="mt-auto w-full">
                         <button
                         onClick={() => handleRedeem(reward)}
-                        disabled={xp < reward.cost}
+                        disabled={xp < reward.cost || !canRequest}
                         className={`w-full py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all ${
-                            xp >= reward.cost 
+                            xp >= reward.cost && canRequest
                             ? 'bg-[#192f61] text-white hover:bg-[#122247] shadow-lg shadow-indigo-200' 
                             : 'bg-slate-100 text-slate-400 cursor-not-allowed'
                         }`}
@@ -162,15 +174,15 @@ const RewardsShopView: React.FC<RewardsShopViewProps> = () => {
                         <CheckCircle2 size={24} />
                     </div>
                     <div>
-                        <p className="font-bold text-lg mb-1">Redemption Successful!</p>
-                        <p className="text-sm opacity-90 mb-2">You redeemed <strong>{selectedReward.title}</strong>.</p>
-                        
-                        {notificationMsg && (
-                            <div className="bg-green-700/50 p-2 rounded-lg text-xs flex items-center gap-2 mt-2">
-                                <Mail size={14} />
-                                <span>{notificationMsg}</span>
-                            </div>
-                        )}
+                        <p className="font-bold text-lg mb-1">One more step: send the email</p>
+                        <p className="text-sm opacity-90 mb-2">
+                            You spent {selectedReward.cost} XP on <strong>{selectedReward.title}</strong>.
+                            Your email app opened with the request to {recipients}. HR hears about it once you send it.
+                        </p>
+                        <a href={mailtoLink} className="bg-green-700/50 p-2 rounded-lg text-xs inline-flex items-center gap-2 mt-2 underline">
+                            <Mail size={14} />
+                            Email didn't open? Open it again
+                        </a>
                     </div>
                 </div>
             </motion.div>

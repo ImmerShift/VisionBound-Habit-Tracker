@@ -10,7 +10,6 @@ interface StoreContextType {
   cards: CardData[];
   updateStoreItem: (id: string, updatedItem: Partial<StoreItem>) => void;
   setStoreItems: React.Dispatch<React.SetStateAction<StoreItem[]>>;
-  redeemReward: (amount: number) => void;
   updateShopConfig: (config: Partial<ShopConfig>) => void;
   updateGameConfig: (config: Partial<GamificationConfig>) => void;
   setRewardsInventory: React.Dispatch<React.SetStateAction<Reward[]>>;
@@ -65,11 +64,6 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     setStoreItems(prev => prev.map(item => item.id === id ? { ...item, ...updatedItem } : item));
   }, []);
 
-  const redeemReward = useCallback((amount: number) => {
-    // This function will be used in conjunction with UserActivityContext's userXP
-    // But for now, we just define it to be consumed by components
-  }, []);
-
   const updateShopConfig = useCallback((config: Partial<ShopConfig>) => {
     setShopConfig(prev => ({ ...prev, ...config }));
   }, []);
@@ -86,12 +80,11 @@ export const StoreProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     cards,
     updateStoreItem,
     setStoreItems,
-    redeemReward,
     updateShopConfig,
     updateGameConfig,
     setRewardsInventory,
     setCards
-  }), [storeItems, rewardsInventory, shopConfig, gameConfig, cards, updateStoreItem, redeemReward, updateShopConfig, updateGameConfig]);
+  }), [storeItems, rewardsInventory, shopConfig, gameConfig, cards, updateStoreItem, updateShopConfig, updateGameConfig]);
 
   return (
     <StoreContext.Provider value={value}>
