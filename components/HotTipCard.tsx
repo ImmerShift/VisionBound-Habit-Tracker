@@ -1,23 +1,21 @@
 
-import React, { useState } from 'react';
+import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Quote, RotateCw, Trophy, Sparkles, Check, Flag, Send, X } from 'lucide-react';
-import { CardData, FeedbackTicket } from '../types';
+import { Quote, RotateCw, Trophy, Sparkles, Check } from 'lucide-react';
+import { CardData } from '../types';
 
 interface HotTipCardProps {
   card: CardData;
   isFlipped: boolean;
   onClick: () => void;
   variant?: 'standard' | 'compact'; // New prop to control layout density
-  onReportIssue?: (targetId: string | number, targetTitle: string, issueType: FeedbackTicket['issueType'], message: string) => void;
 }
 
-const HotTipCard: React.FC<HotTipCardProps> = ({ 
-  card, 
-  isFlipped, 
+const HotTipCard: React.FC<HotTipCardProps> = ({
+  card,
+  isFlipped,
   onClick,
-  variant = 'standard',
-  onReportIssue
+  variant = 'standard'
 }) => {
   const Icon = card.icon || Trophy;
   const isCompact = variant === 'compact';
@@ -31,32 +29,6 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
   // Helper to determine checkmark color based on card background
   const getCheckColor = () => {
       return card.color.replace('bg-', 'text-');
-  };
-
-  // --- REPORTING STATE ---
-  const [isReporting, setIsReporting] = useState(false);
-  const [reportType, setReportType] = useState<FeedbackTicket['issueType']>('typo');
-  const [reportMessage, setReportMessage] = useState('');
-
-  const handleReportClick = (e: React.MouseEvent) => {
-      e.stopPropagation();
-      setIsReporting(true);
-  };
-
-  const handleReportClose = (e: React.MouseEvent) => {
-      e.stopPropagation();
-      setIsReporting(false);
-      setReportMessage('');
-  };
-
-  const handleReportSubmit = (e: React.FormEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (onReportIssue && reportMessage.trim()) {
-          onReportIssue(card.id, card.title || card.text || 'Card Content', reportType, reportMessage);
-          setIsReporting(false);
-          setReportMessage('');
-      }
   };
 
   const handleFlip = (e: React.MouseEvent) => {
@@ -172,39 +144,6 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
            <div className="absolute inset-0 bg-noise opacity-10 pointer-events-none" />
            <div className="absolute inset-0 bg-black/20" />
 
-           {/* REPORT OVERLAY - If active, hide standard back content */}
-           {isReporting ? (
-               <div className="relative z-20 h-full flex flex-col bg-white text-slate-800 rounded-xl p-3 shadow-lg" onClick={(e) => e.stopPropagation()}>
-                   <div className="flex justify-between items-center mb-2">
-                       <span className="text-xs font-bold text-red-600 flex items-center gap-1"><Flag size={12}/> Report Issue</span>
-                       <button type="button" onClick={handleReportClose} aria-label="Close report" className="text-slate-500 hover:text-slate-700"><X size={14}/></button>
-                   </div>
-                   <form onSubmit={handleReportSubmit} className="flex-1 flex flex-col gap-2">
-                       <select 
-                            aria-label="Issue type"
-                            value={reportType}
-                            onChange={(e) => setReportType(e.target.value as any)}
-                            className="w-full text-xs p-1.5 bg-slate-50 border border-slate-200 rounded outline-none"
-                       >
-                           <option value="typo">Typo / Spelling</option>
-                           <option value="broken_link">Broken Link</option>
-                           <option value="disagreement">Content Disagreement</option>
-                           <option value="suggestion">Improvement Idea</option>
-                       </select>
-                       <textarea 
-                            aria-label="Describe the issue"
-                            value={reportMessage}
-                            onChange={(e) => setReportMessage(e.target.value)}
-                            placeholder="Describe the issue..."
-                            className="flex-1 w-full text-xs p-2 bg-slate-50 border border-slate-200 rounded resize-none outline-none focus:ring-1 focus:ring-indigo-500"
-                            required
-                       />
-                       <button type="submit" className="w-full bg-slate-900 text-white text-xs font-bold py-2 rounded hover:bg-slate-800 flex items-center justify-center gap-2">
-                           <Send size={10} /> Submit Report
-                       </button>
-                   </form>
-               </div>
-           ) : (
                <div className="relative z-10 h-full flex flex-col items-center justify-between py-2">
                   
                   {/* Top: Icon */}
@@ -236,7 +175,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
                       </p>
                   </div>
 
-                  {/* Bottom: Tracker or Report */}
+                  {/* Bottom: Flip and Tracker */}
                   <div className="w-full flex items-end justify-between gap-2 pt-2">
                       <button
                         type="button"
@@ -246,20 +185,8 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
                       >
                           <RotateCw size={isCompact ? 10 : 12} />
                       </button>
-                      {/* Report Flag Button */}
-                      {onReportIssue && (
-                          <button 
-                            type="button"
-                            onClick={handleReportClick}
-                            aria-label="Report issue"
-                            className="p-1.5 rounded-full bg-white/10 text-white/40 hover:bg-white/20 hover:text-red-300 transition-colors"
-                            title="Report Issue"
-                          >
-                              <Flag size={isCompact ? 10 : 12} />
-                          </button>
-                      )}
 
-                      {/* Tracker (Condensed for space if reporting icon present) */}
+                      {/* Tracker */}
                       {!isCompact && (
                         <div className="flex-1 border-t border-white/20 pt-2 ml-2">
                           <p className="text-[8px] font-bold uppercase tracking-widest text-white/60 mb-1 text-center">
@@ -283,7 +210,6 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
                       )}
                   </div>
                </div>
-           )}
         </div>
       </motion.div>
     </div>

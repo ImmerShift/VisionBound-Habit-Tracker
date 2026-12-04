@@ -3,6 +3,7 @@ import { AppNotification, Announcement, FeedbackTicket, AnnouncementReadReceipt 
 import { checkStreakRisk, checkInactivity } from '../services/NotificationLogic';
 import { useAuth } from './AuthContext';
 import { useUserActivity } from './UserActivityContext';
+import { supabase } from '../lib/supabase';
 
 interface NotificationContextType {
   notifications: AppNotification[];
@@ -14,7 +15,6 @@ interface NotificationContextType {
   broadcastAnnouncement: (announcement: Announcement) => void;
   markAnnouncementRead: (id: string, user: any) => void;
   resolveTicket: (id: string) => void;
-  setFeedbackTickets: React.Dispatch<React.SetStateAction<FeedbackTicket[]>>;
 }
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
@@ -134,7 +134,33 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     }));
   }, []);
 
-  const resolveTicket = useCallback((id: string) => {
+  // Reported content issues live in Supabase (feedback_tickets, migration 0004); only super-admins can read them.
+  // ponytail: loaded once per sign-in; a report sent later shows after a reload.
+  useEffect(() => {
+    if (user?.role !== 'superadmin') return;
+    supabase
+      .from('feedback_tickets')
+      .select('id, target_id, target_title, issue_type, message, status, created_at, profiles(name, email)')
+      .order('created_at', { ascending: false })
+      .then(({ data, error }) => {
+        if (error) return console.warn('Could not load reported issues:', error.message);
+        setFeedbackTickets((data ?? []).map((t: any) => ({
+          id: t.id,
+          userId: t.profiles?.name ?? '',
+          userEmail: t.profiles?.email ?? '',
+          targetId: t.target_id,
+          targetTitle: t.target_title,
+          issueType: t.issue_type,
+          message: t.message,
+          status: t.status,
+          createdAt: t.created_at,
+        })));
+      });
+  }, [user?.role]);
+
+  const resolveTicket = useCallback(async (id: string) => {
+    const { error } = await supabase.from('feedback_tickets').update({ status: 'resolved' }).eq('id', id);
+    if (error) return alert('Could not mark this issue as resolved. Please try again.');
     setFeedbackTickets(prev => prev.map(t => t.id === id ? { ...t, status: 'resolved' } : t));
   }, []);
 
@@ -147,8 +173,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     markAllAsRead,
     broadcastAnnouncement,
     markAnnouncementRead,
-    resolveTicket,
-    setFeedbackTickets
+    resolveTicket
   }), [notifications, announcements, feedbackTickets, triggerNotification, markAsRead, markAllAsRead, broadcastAnnouncement, markAnnouncementRead, resolveTicket]);
 
   return (

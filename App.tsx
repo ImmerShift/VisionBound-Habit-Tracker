@@ -27,6 +27,7 @@ import { NotificationProvider, useNotifications } from './contexts/NotificationC
 import ProtectedRoute from './components/ProtectedRoute';
 import { UNIVERSAL_CARDS as INITIAL_CARDS } from './data/cards';
 import { LMSProvider } from './contexts/LMSContext';
+import { supabase } from './lib/supabase';
 
 const MotionDiv = motion.div as any;
 
@@ -212,7 +213,7 @@ const AppContent: React.FC = () => {
     updateCourseProgress
   } = useUserActivity();
   const { gameConfig } = useStore();
-  const { triggerNotification, setFeedbackTickets } = useNotifications();
+  const { triggerNotification } = useNotifications();
   const [appMode, setAppMode] = useState<AppMode>('service');
   
   // Use Context hooks
@@ -251,22 +252,19 @@ const AppContent: React.FC = () => {
   };
 
   // --- REPORT ISSUE HANDLER ---
-  const handleReportIssue = (targetId: string | number, targetTitle: string, issueType: FeedbackTicket['issueType'], message: string) => {
-      if (!user) return;
-      const newTicket: FeedbackTicket = {
-          id: Date.now().toString(),
-          userId: user.name, // In real app, this would be an ID
-          userEmail: user.email,
-          targetId,
-          targetTitle,
-          issueType,
-          message,
-          status: 'open',
-          createdAt: new Date().toISOString()
-      };
-      
-      setFeedbackTickets(prev => [newTicket, ...prev]);
-      alert('Thank you! Your feedback has been sent to the content team.');
+  // Saved to Supabase (feedback_tickets, migration 0004), where super-admins see it in their Inbox.
+  const handleReportIssue = async (targetId: string | number, targetTitle: string, issueType: FeedbackTicket['issueType'], message: string) => {
+      if (!user) return false;
+      const { error } = await supabase.from('feedback_tickets').insert({
+          target_id: String(targetId),
+          target_title: targetTitle.slice(0, 300),
+          issue_type: issueType,
+          message: message.trim(),
+      });
+      alert(error
+          ? 'Sorry, your report could not be sent. Please try again.'
+          : 'Thank you! Your feedback has been sent to the content team.');
+      return !error;
   };
 
   const handleSimulateSocialInteraction = () => {
@@ -420,8 +418,9 @@ const AppContent: React.FC = () => {
                     } />
                     <Route path="/library" element={
                         <ProtectedRoute>
-                            <CardLibraryView 
+                            <CardLibraryView
                                 appMode={appMode}
+                                onReportIssue={handleReportIssue}
                             />
                         </ProtectedRoute>
                     } />
@@ -469,9 +468,7 @@ const AppContent: React.FC = () => {
                     <Route path="/admin" element={
                         <ProtectedRoute>
                             {user?.role === 'superadmin' ? (
-                                <SuperAdminDashboard 
-                                    onReportIssue={handleReportIssue}
-                                />
+                                <SuperAdminDashboard />
                             ) : <Navigate to="/" replace />}
                         </ProtectedRoute>
                     } />

@@ -18,7 +18,6 @@ import { useNotifications } from '../contexts/NotificationContext';
 
 interface SuperAdminDashboardProps {
   onLogout?: () => void;
-  onReportIssue?: (targetId: string | number, targetTitle: string, issueType: "broken_link" | "typo" | "disagreement" | "suggestion", message: string) => void;
 }
 
 // --- MOCK DATA ---

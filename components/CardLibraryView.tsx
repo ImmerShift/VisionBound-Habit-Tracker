@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Filter, Compass, Layers, X, GraduationCap, School, Check } from 'lucide-react';
+import { Search, Filter, Compass, Layers, X, GraduationCap, School, Check, Flag, Send } from 'lucide-react';
 import { CARDS as DEFAULT_SERVICE_CARDS } from '../constants';
 import { LEADERSHIP_CARDS } from '../data/leadershipCards';
 import { CardData, AppMode, ActiveHabit, FeedbackTicket } from '../types';
@@ -11,7 +11,7 @@ interface CardLibraryViewProps {
   appMode?: AppMode;
   activeHabits?: ActiveHabit[];
   cards?: CardData[]; 
-  onReportIssue?: (targetId: string | number, targetTitle: string, issueType: FeedbackTicket['issueType'], message: string) => void;
+  onReportIssue?: (targetId: string | number, targetTitle: string, issueType: FeedbackTicket['issueType'], message: string) => Promise<boolean>;
 }
 
 // Filters configuration
@@ -31,10 +31,22 @@ const LibraryCardWrapper = ({
     card: CardData, 
     isApplied: boolean, 
     isMastered: boolean,
-    onReportIssue?: (targetId: string | number, targetTitle: string, issueType: FeedbackTicket['issueType'], message: string) => void;
+    onReportIssue?: (targetId: string | number, targetTitle: string, issueType: FeedbackTicket['issueType'], message: string) => Promise<boolean>;
 }) => {
   const [isFlipped, setIsFlipped] = useState(false);
-  
+  const [reporting, setReporting] = useState(false);
+  const [reportType, setReportType] = useState<FeedbackTicket['issueType']>('typo');
+  const [reportMessage, setReportMessage] = useState('');
+
+  const submitReport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!onReportIssue || !reportMessage.trim()) return;
+    // Keep the form and the text if sending failed, so it can be retried.
+    if (!(await onReportIssue(card.id, card.title || card.text || 'Card', reportType, reportMessage))) return;
+    setReporting(false);
+    setReportMessage('');
+  };
+
   return (
     <div className="w-full mx-auto relative group" style={{ paddingBottom: '133.33%' }}>
       <div className="absolute inset-0">
@@ -57,6 +69,49 @@ const LibraryCardWrapper = ({
                     </div>
                 )}
             </div>
+        )}
+        {/* Report a mistake on this card: on the back, beside the card (a button can't hold another button). */}
+        {onReportIssue && isFlipped && !reporting && (
+            <button
+                type="button"
+                onClick={() => setReporting(true)}
+                aria-label="Report issue"
+                title="Report issue"
+                className="absolute bottom-2 right-2 z-20 p-1.5 rounded-full bg-black/20 text-white/70 hover:text-red-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+                <Flag size={12} />
+            </button>
+        )}
+        {reporting && (
+            <form onSubmit={submitReport} className="absolute inset-0 z-30 flex flex-col gap-2 bg-white text-slate-800 rounded-2xl p-3 shadow-lg">
+                <div className="flex justify-between items-center">
+                    <span className="text-xs font-bold text-red-600 flex items-center gap-1"><Flag size={12} /> Report Issue</span>
+                    <button type="button" onClick={() => setReporting(false)} aria-label="Close report" className="text-slate-500 hover:text-slate-700"><X size={14} /></button>
+                </div>
+                <select
+                    aria-label="Issue type"
+                    value={reportType}
+                    onChange={(e) => setReportType(e.target.value as FeedbackTicket['issueType'])}
+                    className="w-full text-xs p-1.5 bg-slate-50 border border-slate-200 rounded outline-none"
+                >
+                    <option value="typo">Typo / Spelling</option>
+                    <option value="broken_link">Broken Link</option>
+                    <option value="disagreement">Content Disagreement</option>
+                    <option value="suggestion">Improvement Idea</option>
+                </select>
+                <textarea
+                    aria-label="Describe the issue"
+                    value={reportMessage}
+                    onChange={(e) => setReportMessage(e.target.value)}
+                    maxLength={2000}
+                    required
+                    placeholder="Describe the issue..."
+                    className="flex-1 w-full text-xs p-2 bg-slate-50 border border-slate-200 rounded resize-none outline-none focus:ring-1 focus:ring-indigo-500"
+                />
+                <button type="submit" className="w-full bg-slate-900 text-white text-xs font-bold py-2 rounded hover:bg-slate-800 flex items-center justify-center gap-2">
+                    <Send size={10} /> Submit Report
+                </button>
+            </form>
         )}
       </div>
     </div>
