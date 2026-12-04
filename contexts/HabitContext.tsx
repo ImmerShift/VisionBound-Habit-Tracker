@@ -1,5 +1,5 @@
 
-import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, ReactNode, useEffect, useCallback } from 'react';
 import { ActiveHabit, JournalLog, AppMode, GamificationConfig } from '../types';
 import { usePersistentState } from '../helpers/usePersistentState';
 
@@ -50,25 +50,9 @@ export const HabitProvider: React.FC<{
   const [serviceHabits, setServiceHabits] = usePersistentState<ActiveHabit[]>('visionbound_service_habits', []);
   const [leadershipHabits, setLeadershipHabits] = usePersistentState<ActiveHabit[]>('visionbound_leadership_habits', []);
   
-  // Load initial state from localStorage if available
-  const [journalLogs, setJournalLogs] = useState<JournalLog[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY_LOGS);
-    return saved ? JSON.parse(saved) : initialLogs;
-  });
-
-  const [syncQueue, setSyncQueue] = useState<JournalLog[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY_QUEUE);
-    return saved ? JSON.parse(saved) : [];
-  });
-
-  // Persist state to localStorage
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY_LOGS, JSON.stringify(journalLogs));
-  }, [journalLogs]);
-
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY_QUEUE, JSON.stringify(syncQueue));
-  }, [syncQueue]);
+  // A full browser storage (course uploads share the same ~5 MB) must not crash the app.
+  const [journalLogs, setJournalLogs] = usePersistentState<JournalLog[]>(STORAGE_KEY_LOGS, initialLogs);
+  const [syncQueue, setSyncQueue] = usePersistentState<JournalLog[]>(STORAGE_KEY_QUEUE, []);
 
   const processSyncQueue = useCallback(async () => {
     if (!navigator.onLine || syncQueue.length === 0) return;
