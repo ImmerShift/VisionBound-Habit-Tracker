@@ -44,6 +44,8 @@ begin
   update public.feedback_tickets set status = 'resolved' where target_id = '05';
   get diagnostics n = row_count;
   assert n = 1, 'super-admin could not resolve the report';
+  assert exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'feedback_tickets'),
+    'new reports will not reach the Inbox live';
 end $$;
 
 rollback;

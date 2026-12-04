@@ -38,7 +38,7 @@ export async function getAIAdvice(situation: string, cardsList: CardData[]): Pro
     return data as AIAdviceResponse;
   } catch (error) {
     console.error('Gemini advice error:', error);
-    return getFallbackResponse();
+    return isDailyLimit(error) ? { ...getFallbackResponse(), coachTip: DAILY_LIMIT_NOTE } : getFallbackResponse();
   }
 }
 
@@ -54,9 +54,13 @@ export async function analyzeJournalEntry(entry: string, habitTitle: string): Pr
     return data as JournalReflectionResponse;
   } catch (error) {
     console.error('Gemini reflection error:', error);
-    return getFallbackReflection();
+    return isDailyLimit(error) ? { ...getFallbackReflection(), mirror: DAILY_LIMIT_NOTE } : getFallbackReflection();
   }
 }
+
+// The gemini function answers 429 once a user has used up today's AI calls (migration 0005).
+const DAILY_LIMIT_NOTE = "You've used today's AI coaching, so this is a standard answer. The AI is back tomorrow.";
+const isDailyLimit = (error: unknown) => (error as any)?.context?.status === 429;
 
 function getFallbackResponse(): AIAdviceResponse {
   return {

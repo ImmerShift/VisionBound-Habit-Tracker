@@ -72,6 +72,10 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
   const [applicationMode, setApplicationMode] = useState(false);
   const [prefillData, setPrefillData] = useState<{ situation: string; script: string } | undefined>(undefined);
 
+  // "Pick your 3" step after the sort
+  const [pickFrom, setPickFrom] = useState<CardData[] | null>(null);
+  const [picked, setPicked] = useState<CardData['id'][]>([]);
+
   // Theme Config based on Mode
   const isLeadership = appMode === 'leadership';
   const theme = {
@@ -102,26 +106,22 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
     }
   }, [journalIntent]);
 
-  const handleAssessmentComplete = (results: { needsWork: CardData[], neutral: CardData[], mastered: CardData[] }) => {
-    // ponytail: keeps the first 3 "needs work" cards in deck order; add a "pick your 3" step if users want to choose.
+  // A picker opens when the sort leaves more cards than habit slots.
+  useEffect(() => { setPickFrom(null); }, [appMode]);
+
+  const saveHabits = (cards: CardData[]) => {
     // icon is a React component: it can't be saved to storage (comes back as {}), so habits don't keep it.
-    const newHabits: ActiveHabit[] = results.needsWork.slice(0, MAX_ACTIVE_HABITS).map(({ icon, ...card }) => ({
-        ...card,
-        streak: 0,
-        todayLogged: false
-    }));
-
-    if (newHabits.length === 0) {
-        const fallbackSource = results.neutral.length > 0 ? results.neutral : sortingDeck;
-        const fallbackCards = fallbackSource.slice(0, 3);
-        fallbackCards.forEach(card => {
-             newHabits.push({ ...card, streak: 0, todayLogged: false });
-        });
-    }
-
-    setHabits(newHabits);
+    setHabits(cards.map(({ icon, ...card }) => ({ ...card, streak: 0, todayLogged: false })));
     onUpdateAssessmentStatus(true);
+    setPickFrom(null);
     setActiveTab('journal');
+  };
+
+  const handleAssessmentComplete = (results: { needsWork: CardData[], neutral: CardData[], mastered: CardData[] }) => {
+    const pool = results.needsWork.length > 0 ? results.needsWork : results.neutral.length > 0 ? results.neutral : sortingDeck;
+    if (pool.length <= MAX_ACTIVE_HABITS) return saveHabits(pool);
+    setPicked([]);
+    setPickFrom(pool);
   };
 
   const handleRetakeAssessment = () => {
@@ -260,11 +260,47 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                                 </button>
                             </div>
                         </div>
+                    ) : pickFrom ? (
+                        <div className="bg-white rounded-3xl shadow-sm border border-slate-100 p-5">
+                            <h3 className={`text-lg font-bold ${theme.text} mb-1`}>Pick your {MAX_ACTIVE_HABITS} habits</h3>
+                            <p className="text-slate-500 text-sm mb-4">
+                                Choose up to {MAX_ACTIVE_HABITS} to work on first. You can retake the assessment later.
+                            </p>
+                            <div className="space-y-2 mb-5">
+                                {pickFrom.map(card => {
+                                    const on = picked.includes(card.id);
+                                    return (
+                                        <button
+                                            key={card.id}
+                                            type="button"
+                                            aria-pressed={on}
+                                            disabled={!on && picked.length >= MAX_ACTIVE_HABITS}
+                                            onClick={() => setPicked(p => on ? p.filter(id => id !== card.id) : [...p, card.id])}
+                                            className={`w-full text-left flex items-center gap-3 p-3 rounded-xl border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${on ? `${theme.text} border-transparent ring-2 ring-current bg-slate-50` : 'border-slate-200 hover:bg-slate-50'}`}
+                                        >
+                                            <CheckCircle2 size={20} aria-hidden="true" className={`shrink-0 ${on ? '' : 'text-slate-300'}`} />
+                                            <span>
+                                                <span className="block text-sm font-bold text-slate-800">{card.title}</span>
+                                                <span className="block text-xs text-slate-500">{card.category}</span>
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            <button
+                                type="button"
+                                disabled={picked.length === 0}
+                                onClick={() => saveHabits(pickFrom.filter(c => picked.includes(c.id)))}
+                                className={`w-full py-3 ${theme.primary} text-white rounded-xl font-bold text-sm shadow-lg ${theme.primaryHover} disabled:opacity-50 disabled:cursor-not-allowed`}
+                            >
+                                {picked.length === 0 ? 'Pick at least one' : `Start with ${picked.length} habit${picked.length === 1 ? '' : 's'}`}
+                            </button>
+                        </div>
                     ) : (
                         <div>
-                            <CardSorter 
-                                cards={sortingDeck} 
-                                onComplete={handleAssessmentComplete} 
+                            <CardSorter
+                                cards={sortingDeck}
+                                onComplete={handleAssessmentComplete}
                             />
                         </div>
                     )}

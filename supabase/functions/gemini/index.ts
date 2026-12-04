@@ -7,6 +7,7 @@
 // Deploy from the Supabase dashboard: Edge Functions -> Create a function ->
 // name it exactly "gemini" -> paste this file -> Deploy.
 // Set the secret: Edge Functions -> Secrets -> add GEMINI_API_KEY.
+// Run migration 0005 (the daily AI limit) before deploying: every call needs it.
 // -----------------------------------------------------------------------------
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
@@ -20,6 +21,8 @@ const corsHeaders = {
 const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY') ?? '';
 // gemini-2.5-flash is broadly available and cheap. Override with a GEMINI_MODEL secret.
 const MODEL = Deno.env.get('GEMINI_MODEL') ?? 'gemini-2.5-flash';
+// AI calls each user gets per day (a normal day is under 20). Override with an AI_DAILY_LIMIT secret.
+const DAILY_LIMIT = Number(Deno.env.get('AI_DAILY_LIMIT')) || 50;
 
 const SYSTEM_PROMPT = `
 You are Kevin R. Miller, Senior Consultant at VisionBound and author of "Customers Only Want Two Things".
@@ -113,11 +116,20 @@ Deno.serve(async (req) => {
 
     // 2. Cap what one call can cost. A normal request is about 5,000 characters
     //    (the 33 cards plus a short text); anything far bigger never reaches Gemini.
-    // ponytail: size cap only; add a per-user daily limit if the Gemini bill still grows.
     const raw = await req.text();
     if (raw.length > 20_000) {
       return new Response(JSON.stringify({ error: 'Request too large' }), {
         status: 413,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // 3. Cap what one user can cost per day. The count lives in the database (migration 0005).
+    const { data: callsToday, error: limitError } = await supabase.rpc('use_ai_call');
+    if (limitError) throw limitError;
+    if (callsToday > DAILY_LIMIT) {
+      return new Response(JSON.stringify({ error: 'Daily AI limit reached' }), {
+        status: 429,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }

@@ -175,14 +175,15 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
       setTempImage(null);
   };
 
-  // --- PANNING HANDLERS ---
-  const handleMouseDown = (e: React.MouseEvent) => {
+  // --- PANNING HANDLERS --- (pointer events: mouse, touch and pen alike)
+  const handlePointerDown = (e: React.PointerEvent) => {
       e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId); // keep dragging when the finger leaves the circle
       setIsDragging(true);
       dragStartRef.current = { x: e.clientX - pan.x, y: e.clientY - pan.y };
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handlePointerMove = (e: React.PointerEvent) => {
       if (isDragging) {
           e.preventDefault();
           setPan({
@@ -192,7 +193,7 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
       }
   };
 
-  const handleMouseUp = () => {
+  const handlePointerUp = () => {
       setIsDragging(false);
   };
 
@@ -467,11 +468,11 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
                         {/* Crop Frame */}
                         <div
                             ref={cropFrameRef}
-                            className="relative w-64 h-64 rounded-full overflow-hidden border-4 border-indigo-100 shadow-inner mb-6 cursor-grab active:cursor-grabbing bg-slate-100"
-                            onMouseDown={handleMouseDown}
-                            onMouseMove={handleMouseMove}
-                            onMouseUp={handleMouseUp}
-                            onMouseLeave={handleMouseUp}
+                            className="relative w-64 h-64 rounded-full overflow-hidden border-4 border-indigo-100 shadow-inner mb-6 cursor-grab active:cursor-grabbing bg-slate-100 touch-none"
+                            onPointerDown={handlePointerDown}
+                            onPointerMove={handlePointerMove}
+                            onPointerUp={handlePointerUp}
+                            onPointerCancel={handlePointerUp}
                         >
                             <img
                                 ref={cropImgRef}

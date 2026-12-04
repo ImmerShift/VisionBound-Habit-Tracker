@@ -135,10 +135,10 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
   }, []);
 
   // Reported content issues live in Supabase (feedback_tickets, migration 0004); only super-admins can read them.
-  // ponytail: loaded once per sign-in; a report sent later shows after a reload.
+  // Any new or changed ticket reloads the list, so a report shows up without a page reload.
   useEffect(() => {
     if (user?.role !== 'superadmin') return;
-    supabase
+    const load = () => supabase
       .from('feedback_tickets')
       .select('id, target_id, target_title, issue_type, message, status, created_at, profiles(name, email)')
       .order('created_at', { ascending: false })
@@ -156,6 +156,12 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
           createdAt: t.created_at,
         })));
       });
+    load();
+    const channel = supabase
+      .channel('feedback_tickets')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'feedback_tickets' }, load)
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
   }, [user?.role]);
 
   const resolveTicket = useCallback(async (id: string) => {

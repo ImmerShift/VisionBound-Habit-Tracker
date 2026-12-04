@@ -35,3 +35,12 @@ create policy "superadmin reads tickets" on public.feedback_tickets
 
 create policy "superadmin resolves tickets" on public.feedback_tickets
   for update using ( public.current_user_role() = 'superadmin' );
+
+-- New reports reach open Inboxes live. Realtime checks the policies above, so
+-- only super-admins hear about them.
+do $$ begin
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'feedback_tickets') then
+    alter publication supabase_realtime add table public.feedback_tickets;
+  end if;
+end $$;
