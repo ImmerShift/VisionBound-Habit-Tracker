@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageSquare, Hand, MoreHorizontal, Image as ImageIcon } from 'lucide-react';
+import { MessageSquare, Hand, Image as ImageIcon } from 'lucide-react';
 import { FeedPostData } from '../types';
 import { CARDS } from '../constants';
 import CommentSection from './CommentSection';
@@ -56,9 +56,6 @@ const FeedPost: React.FC<FeedPostProps> = ({ post, onLike, onAddComment }) => {
             </p>
           </div>
         </div>
-        <button className="text-slate-300 hover:text-slate-500">
-          <MoreHorizontal size={16} />
-        </button>
       </div>
 
       {/* Context Badge (Only for Habits) */}

@@ -11,6 +11,10 @@ import { CARDS } from './constants';
 import { LEADERSHIP_CARDS } from './data/leadershipCards';
 import { useHabitContext } from './contexts/HabitContext';
 import { useUserActivity } from './contexts/UserActivityContext';
+import { getTodayString, getYesterdayString, habitForDay, logHabitDay } from './helpers/StreakLogic';
+import { useDialog } from './helpers/useDialog';
+
+const MAX_ACTIVE_HABITS = 3; // README: users work on 1-3 habits at a time
 
 const MotionDiv = motion.div as any;
 const MotionButton = motion.button as any;
@@ -48,7 +52,9 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
   const onUpdateAssessmentStatus = appMode === 'service' ? setServiceAssessmentDone : setLeadershipAssessmentDone;
 
   // Determine current habits based on mode
-  const currentHabits = appMode === 'service' ? serviceHabits : leadershipHabits;
+  const today = getTodayString();
+  const yesterday = getYesterdayString();
+  const currentHabits = (appMode === 'service' ? serviceHabits : leadershipHabits).map(h => habitForDay(h, today, yesterday));
   const setHabits = appMode === 'service' ? setServiceHabits : setLeadershipHabits;
 
   // --- STATE ---
@@ -56,6 +62,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
   
   // Warning Modal
   const [showRetakeWarning, setShowRetakeWarning] = useState(false);
+  const retakeDialogRef = useDialog(showRetakeWarning, () => setShowRetakeWarning(false));
 
   // Modal States
   const [selectedHabit, setSelectedHabit] = useState<ActiveHabit | null>(null);
@@ -103,7 +110,9 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
   }, [journalIntent]);
 
   const handleAssessmentComplete = (results: { needsWork: CardData[], neutral: CardData[], mastered: CardData[] }) => {
-    const newHabits: ActiveHabit[] = results.needsWork.map(card => ({
+    // ponytail: keeps the first 3 "needs work" cards (deck is already ordered by focus area); add a "pick your 3" step if users want to choose.
+    // icon is a React component: it can't be saved to storage (comes back as {}), so habits don't keep it.
+    const newHabits: ActiveHabit[] = results.needsWork.slice(0, MAX_ACTIVE_HABITS).map(({ icon, ...card }) => ({
         ...card,
         streak: 0,
         todayLogged: false
@@ -154,18 +163,11 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
     setIsJournalOpen(true);
   };
 
-  const handleJournalSubmit = () => {
+  const handleJournalSubmit = (text: string) => {
     if (selectedHabit) {
-        const updatedHabit = { ...selectedHabit, todayLogged: true, streak: selectedHabit.streak + 1 };
-        updateHabit(updatedHabit, appMode);
-        
-        // Pass log data up if needed by App.tsx logic (streak calc etc)
-        if (onLogSuccess) {
-            onLogSuccess({ 
-                card: selectedHabit, 
-                text: "Journal Entry via Mirror" 
-            });
-        }
+        // One streak day per habit per day; extra entries the same day are still journaled.
+        updateHabit(logHabitDay(selectedHabit, today, yesterday), appMode);
+        onLogSuccess?.({ card: selectedHabit, text });
     }
     setIsJournalOpen(false);
   };
@@ -190,7 +192,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                 </h1>
                 </div>
                 {activeTab === 'journal' && totalCount > 0 && (
-                    <div className="bg-orange-50 text-orange-600 px-3 py-1.5 rounded-xl font-bold text-sm flex items-center gap-1.5 border border-orange-100 shadow-sm">
+                    <div className="bg-orange-50 text-orange-700 px-3 py-1.5 rounded-xl font-bold text-sm flex items-center gap-1.5 border border-orange-100 shadow-sm">
                         <Zap size={16} className="fill-orange-600" />
                         <span>{completedCount}/{totalCount}</span>
                     </div>
@@ -365,16 +367,22 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                     onClick={() => setShowRetakeWarning(false)}
                   />
                   <MotionDiv
+                    ref={retakeDialogRef}
+                    role="alertdialog"
+                    aria-modal="true"
+                    aria-labelledby="retake-title"
+                    aria-describedby="retake-desc"
+                    tabIndex={-1}
                     initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0.9, opacity: 0 }}
-                    className="relative bg-white w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl"
+                    className="focus:outline-none relative bg-white w-full max-w-sm rounded-3xl p-6 text-center shadow-2xl"
                   >
                       <div className="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
                           <AlertTriangle size={32} />
                       </div>
-                      <h3 className="text-xl font-bold text-slate-800 mb-2">Reset Progress?</h3>
-                      <p className="text-slate-500 text-sm mb-6">
+                      <h3 id="retake-title" className="text-xl font-bold text-slate-800 mb-2">Reset Progress?</h3>
+                      <p id="retake-desc" className="text-slate-600 text-sm mb-6">
                           Proceeding will reset your current habit selection and daily progress. You will need to sort the cards again.
                       </p>
                       <div className="flex gap-3">
@@ -386,7 +394,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
                           </button>
                           <button 
                             onClick={confirmRetake}
-                            className="flex-1 py-3 bg-red-500 text-white rounded-xl font-bold text-sm hover:bg-red-600 shadow-md"
+                            className="flex-1 py-3 bg-red-600 text-white rounded-xl font-bold text-sm hover:bg-red-700 shadow-md"
                           >
                               Yes, Reset
                           </button>

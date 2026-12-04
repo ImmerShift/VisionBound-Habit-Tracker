@@ -20,7 +20,7 @@ import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPos
 import { calculateStreakUpdate, getMilestoneMessage } from './helpers/StreakLogic';
 import { checkStreakRisk, checkInactivity, generateSocialAlert } from './services/NotificationLogic';
 import { HabitProvider, useHabitContext } from './contexts/HabitContext';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { AuthProvider, useAuth, getInitials } from './contexts/AuthContext';
 import { UserActivityProvider, useUserActivity } from './contexts/UserActivityContext';
 import { StoreProvider, useStore } from './contexts/StoreContext';
 import { NotificationProvider, useNotifications } from './contexts/NotificationContext';
@@ -288,7 +288,7 @@ const AppContent: React.FC = () => {
             id: Date.now().toString(),
             userName: user.name,
             userRole: user.role,
-            userAvatar: avatarImage || 'EJ',
+            userAvatar: avatarImage || getInitials(user.name),
             cardId: logData.card.id,
             cardTitle: logData.card.title || logData.card.text,
             cardCategory: logData.card.category,

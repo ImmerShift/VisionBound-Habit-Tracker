@@ -1,4 +1,4 @@
-import { StreakState } from '../types';
+import type { StreakState, ActiveHabit } from '../types';
 
 export const MILESTONES = [3, 7, 14, 21, 30, 66, 100];
 
@@ -66,6 +66,19 @@ export const calculateStreakUpdate = (currentState: StreakState): StreakUpdateRe
     justIncremented: true
   };
 };
+
+// Per-habit view for a given day: todayLogged follows the calendar, and a missed day shows the streak as broken.
+export const habitForDay = (habit: ActiveHabit, today: string, yesterday: string): ActiveHabit => ({
+  ...habit,
+  todayLogged: habit.lastLogDate === today,
+  streak: habit.lastLogDate === today || habit.lastLogDate === yesterday ? habit.streak : 0,
+});
+
+// Log a habit once per day: consecutive days extend the streak, a gap restarts it at 1.
+export const logHabitDay = (habit: ActiveHabit, today: string, yesterday: string): ActiveHabit =>
+  habit.lastLogDate === today
+    ? habit
+    : { ...habit, streak: habit.lastLogDate === yesterday ? habit.streak + 1 : 1, lastLogDate: today, todayLogged: true };
 
 export const getMilestoneMessage = (days: number): string => {
   if (days <= 3) return "You're building momentum!";

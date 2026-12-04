@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Mail, Lock, Loader2, ArrowRight, ShieldAlert, Key, AlertCircle, User, AtSign, Building2, Phone, X } from 'lucide-react';
 import { LighthouseIcon } from './LighthouseIcon';
 import { useAuth } from '../contexts/AuthContext';
+import { useDialog } from '../helpers/useDialog';
 
 const MotionDiv = motion.div as any;
 
@@ -21,6 +22,8 @@ const AuthView: React.FC = () => {
   const [consentedToData, setConsentedToData] = useState(false);
   const [showTerms, setShowTerms] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
+  const termsRef = useDialog(showTerms, () => setShowTerms(false));
+  const privacyRef = useDialog(showPrivacy, () => setShowPrivacy(false));
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -119,20 +122,20 @@ const AuthView: React.FC = () => {
             <h1 className="text-xl font-bold text-white uppercase tracking-widest mb-2">
               Platform Administration
             </h1>
-            <p className="text-slate-500 text-xs font-mono">
+            <p className="text-slate-400 text-xs font-mono">
               Secure System Access Only
             </p>
           </div>
 
           <form onSubmit={handleAdminLogin} className="space-y-6">
             <div className="space-y-2">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Admin ID</label>
+              <label htmlFor="auth-admin-id" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Admin ID</label>
               <div className="relative">
-                <input 
+                <input id="auth-admin-id" 
                   type="text" 
                   value={adminId}
                   onChange={(e) => setAdminId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 text-white text-sm rounded-xl focus:ring-2 focus:ring-red-900 focus:border-red-900 block p-4 pl-11 outline-none transition-all font-mono tracking-wider"
+                  className="w-full bg-slate-950 border border-slate-500 text-white text-sm rounded-xl focus:ring-2 focus:ring-red-900 focus:border-red-900 block p-4 pl-11 outline-none transition-all font-mono tracking-wider"
                   autoFocus
                   placeholder="SYS-ID"
                 />
@@ -143,13 +146,13 @@ const AuthView: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="text-[10px] font-bold text-slate-500 uppercase tracking-widest ml-1">Secure Key</label>
+              <label htmlFor="auth-secure-key" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">Secure Key</label>
               <div className="relative">
-                <input 
+                <input id="auth-secure-key" 
                   type="password" 
                   value={adminKey}
                   onChange={(e) => setAdminKey(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 text-white text-sm rounded-xl focus:ring-2 focus:ring-red-900 focus:border-red-900 block p-4 pl-11 outline-none transition-all font-mono"
+                  className="w-full bg-slate-950 border border-slate-500 text-white text-sm rounded-xl focus:ring-2 focus:ring-red-900 focus:border-red-900 block p-4 pl-11 outline-none transition-all font-mono"
                   placeholder="••••••••"
                 />
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -177,8 +180,8 @@ const AuthView: React.FC = () => {
             </button>
           </form>
           
-          <div className="mt-12 text-center opacity-30 hover:opacity-100 transition-opacity">
-             <a href="/" className="text-xs text-slate-500 hover:text-white flex items-center justify-center gap-2">
+          <div className="mt-12 text-center">
+             <a href="/" className="text-xs text-slate-400 hover:text-white flex items-center justify-center gap-2">
                 <ArrowRight size={12} className="rotate-180" /> Return to Public Portal
              </a>
           </div>
@@ -250,13 +253,13 @@ const AuthView: React.FC = () => {
         <form onSubmit={handleStandardLogin} className="space-y-3">
           {!isLogin && (
             <div className="space-y-1 animate-in slide-in-from-top-2 fade-in">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Full Name</label>
+              <label htmlFor="auth-full-name" className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Full Name</label>
               <div className="relative">
-                <input 
+                <input id="auth-full-name" 
                   name="fullName"
                   type="text" 
                   placeholder="John Doe"
-                  className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                  className="w-full bg-slate-50 border border-slate-500 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-500 outline-none transition-all"
                   required
                 />
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -267,13 +270,13 @@ const AuthView: React.FC = () => {
           )}
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Email</label>
+            <label htmlFor="auth-email" className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Email</label>
             <div className="relative">
-              <input 
+              <input id="auth-email" 
                 name="email"
                 type="email" 
                 placeholder="you@company.com"
-                className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                className="w-full bg-slate-50 border border-slate-500 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-500 outline-none transition-all"
                 required
               />
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -283,13 +286,13 @@ const AuthView: React.FC = () => {
           </div>
 
           <div className="space-y-1">
-            <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Password</label>
+            <label htmlFor="auth-password" className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Password</label>
             <div className="relative">
-              <input 
+              <input id="auth-password" 
                 name="password"
                 type="password" 
                 placeholder={isLogin ? "••••••••" : "Create a strong password"}
-                className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                className="w-full bg-slate-50 border border-slate-500 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-500 outline-none transition-all"
                 required
               />
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -300,13 +303,13 @@ const AuthView: React.FC = () => {
 
           {!isLogin && (
             <div className="space-y-1 animate-in slide-in-from-top-2 fade-in">
-              <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Confirm Password</label>
+              <label htmlFor="auth-confirm-password" className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Confirm Password</label>
               <div className="relative">
-                <input 
+                <input id="auth-confirm-password" 
                   name="confirmPassword"
                   type="password" 
                   placeholder="Confirm your password"
-                  className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                  className="w-full bg-slate-50 border border-slate-500 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-500 outline-none transition-all"
                   required
                 />
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -319,13 +322,13 @@ const AuthView: React.FC = () => {
           {!isLogin && (
             <div className="space-y-3 animate-in slide-in-from-top-2 fade-in">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Username</label>
+                <label htmlFor="auth-username" className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Username</label>
                 <div className="relative">
-                  <input 
+                  <input id="auth-username" 
                     name="username"
                     type="text" 
                     placeholder="johndoe"
-                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                    className="w-full bg-slate-50 border border-slate-500 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-500 outline-none transition-all"
                     required
                   />
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -335,13 +338,13 @@ const AuthView: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Company Name</label>
+                <label htmlFor="auth-company-name" className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Company Name</label>
                 <div className="relative">
-                  <input 
+                  <input id="auth-company-name" 
                     name="companyName"
                     type="text" 
                     placeholder="Acme Corp"
-                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                    className="w-full bg-slate-50 border border-slate-500 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-500 outline-none transition-all"
                     required
                   />
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -351,13 +354,13 @@ const AuthView: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Phone Number</label>
+                <label htmlFor="auth-phone-number" className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Phone Number</label>
                 <div className="relative">
-                  <input 
+                  <input id="auth-phone-number" 
                     name="phoneNumber"
                     type="tel" 
                     placeholder="+1 (555) 000-0000"
-                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                    className="w-full bg-slate-50 border border-slate-500 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-500 outline-none transition-all"
                     required
                   />
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -367,13 +370,13 @@ const AuthView: React.FC = () => {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Company Code (Optional)</label>
+                <label htmlFor="auth-company-code-optional" className="text-xs font-bold text-slate-500 uppercase tracking-wide ml-1">Company Code (Optional)</label>
                 <div className="relative">
-                  <input 
+                  <input id="auth-company-code-optional" 
                     name="companyCode"
                     type="text" 
                     placeholder="e.g. HOTEL-2026"
-                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-400 outline-none transition-all"
+                    className="w-full bg-slate-50 border border-slate-500 text-slate-900 text-sm rounded-xl focus:ring-2 focus:ring-[#192f61] focus:border-transparent block w-full p-3.5 pl-11 placeholder:text-slate-500 outline-none transition-all"
                   />
                   <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                     <Key className="h-5 w-5 text-slate-400" />
@@ -433,7 +436,7 @@ const AuthView: React.FC = () => {
             <button
               type="submit"
               disabled={isLoading || (!isLogin && (!agreedToTerms || !consentedToData))}
-              className="w-full text-white bg-[#192f61] hover:bg-[#122247] focus:ring-4 focus:outline-none focus:ring-slate-300 font-bold rounded-xl text-sm px-5 py-3.5 text-center flex items-center justify-center gap-2 transition-all disabled:opacity-70 disabled:cursor-not-allowed shadow-lg shadow-[#192f61]/20"
+              className="w-full text-white bg-[#192f61] hover:bg-[#122247] focus:ring-4 focus:outline-none focus:ring-[#192f61]/40 font-bold rounded-xl text-sm px-5 py-3.5 text-center flex items-center justify-center gap-2 transition-all disabled:opacity-70 disabled:cursor-not-allowed shadow-lg shadow-[#192f61]/20"
             >
               {isLoading ? (
                 <>
@@ -469,13 +472,18 @@ const AuthView: React.FC = () => {
       {showTerms && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
           <MotionDiv
+            ref={termsRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="terms-title"
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden"
+            className="focus:outline-none bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden"
           >
             <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-[#192f61]">Terms of Service</h2>
-              <button onClick={() => setShowTerms(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
+              <h2 id="terms-title" className="text-xl font-bold text-[#192f61]">Terms of Service</h2>
+              <button onClick={() => setShowTerms(false)} className="text-slate-400 hover:text-slate-600 transition-colors" aria-label="Close">
                 <X size={24} />
               </button>
             </div>
@@ -500,13 +508,18 @@ const AuthView: React.FC = () => {
       {showPrivacy && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
           <MotionDiv
+            ref={privacyRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="privacy-title"
+            tabIndex={-1}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden"
+            className="focus:outline-none bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden"
           >
             <div className="p-6 border-b border-slate-100 flex justify-between items-center">
-              <h2 className="text-xl font-bold text-[#192f61]">Privacy Policy</h2>
-              <button onClick={() => setShowPrivacy(false)} className="text-slate-400 hover:text-slate-600 transition-colors">
+              <h2 id="privacy-title" className="text-xl font-bold text-[#192f61]">Privacy Policy</h2>
+              <button onClick={() => setShowPrivacy(false)} className="text-slate-400 hover:text-slate-600 transition-colors" aria-label="Close">
                 <X size={24} />
               </button>
             </div>

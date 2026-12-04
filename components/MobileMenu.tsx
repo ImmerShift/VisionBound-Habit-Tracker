@@ -4,9 +4,11 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   X, User, LogOut, BarChart3, ShoppingBag, 
-  Settings, Compass, ChevronRight, Gift 
+  Compass, ChevronRight, Gift, Bell, GraduationCap 
 } from 'lucide-react';
 import { AppMode } from '../types';
+import { getInitials } from '../contexts/AuthContext';
+import { useDialog } from '../helpers/useDialog';
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -34,10 +36,13 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
   const navigate = useNavigate();
   const location = useLocation();
   const isLeadership = appMode === 'leadership';
+  const dialogRef = useDialog(isOpen, onClose);
 
   // Build Menu Items
   const menuItems = [
     { id: 'profile', label: 'My Profile', icon: User, path: '/profile' },
+    { id: 'notifications', label: 'Notifications', icon: Bell, path: '/notifications' },
+    { id: 'academy', label: 'Academy', icon: GraduationCap, path: '/academy' },
   ];
 
   // Manager Center always at top if manager
@@ -57,6 +62,10 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
 
   // VisionBound Store (External materials)
   menuItems.push({ id: 'store', label: 'VisionBound Store', icon: ShoppingBag, path: '/store' });
+
+  if (isManager) {
+      menuItems.push({ id: 'instructor', label: 'Course Builder', icon: GraduationCap, path: '/instructor' });
+  }
 
   const handleNav = (path: string) => {
       navigate(path);
@@ -78,11 +87,14 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
 
           {/* Drawer */}
           <motion.div
+            ref={dialogRef}
+            role="dialog" aria-modal="true" tabIndex={-1}
+            aria-label="Menu"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl z-[100] overflow-hidden lg:hidden flex flex-col max-h-[calc(100dvh-4rem)]"
+            className="focus:outline-none fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl z-[100] overflow-hidden lg:hidden flex flex-col max-h-[calc(100dvh-4rem)]"
           >
             {/* Handle Bar */}
             <div className="flex justify-center pt-3 pb-1" onClick={onClose}>
@@ -95,7 +107,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
                     {avatarImage ? (
                         <img src={avatarImage} alt="Profile" className="w-full h-full object-cover" />
                     ) : (
-                        <span className="text-xl font-bold text-slate-500">EJ</span>
+                        <span className="text-xl font-bold text-slate-600">{getInitials(user.name)}</span>
                     )}
                 </div>
                 <div className="flex-1">
@@ -103,8 +115,10 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
                     <p className="text-xs text-slate-500">{user.role}</p>
                 </div>
                 <button 
+                    type="button"
                     onClick={onClose}
-                    className="p-2 bg-slate-50 text-slate-400 rounded-full hover:bg-slate-100"
+                    aria-label="Close menu"
+                    className="p-2 bg-slate-50 text-slate-500 rounded-full hover:bg-slate-100"
                 >
                     <X size={20} />
                 </button>
@@ -148,6 +162,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
                             <button
                                 key={item.id}
                                 onClick={() => handleNav(item.path)}
+                                aria-current={isActive ? 'page' : undefined}
                                 className={`w-full flex items-center gap-4 p-4 rounded-xl transition-colors ${isActive ? 'bg-indigo-50 text-[#192f61]' : 'hover:bg-slate-50 text-slate-700'}`}
                             >
                                 <item.icon size={20} className={isActive ? 'text-[#192f61]' : 'text-slate-400'} />
@@ -159,15 +174,7 @@ const MobileMenu: React.FC<MobileMenuProps> = ({
 
                 <div className="h-px bg-slate-100 my-2" />
 
-                {/* Settings & Logout */}
-                <button
-                    onClick={() => {}} // Placeholder for settings
-                    className="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-slate-50 transition-colors text-slate-500"
-                >
-                    <Settings size={20} />
-                    <span className="font-medium text-sm">Settings</span>
-                </button>
-
+                {/* Logout (settings live on My Profile) */}
                 <button
                     onClick={onLogout}
                     className="w-full flex items-center gap-4 p-4 rounded-xl hover:bg-red-50 transition-colors text-red-500"

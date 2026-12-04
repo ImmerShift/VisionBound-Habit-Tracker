@@ -105,7 +105,7 @@ const CommentSection: React.FC<CommentSectionProps> = ({ comments, postId, onAdd
                 className="absolute -top-8 left-0 right-0 flex items-center justify-between bg-indigo-50 px-3 py-1.5 rounded-t-lg border-b border-indigo-100 text-xs text-indigo-800"
               >
                 <span>Replying to <b>{replyingTo.user}</b></span>
-                <button onClick={() => setReplyingTo(null)}>
+                <button onClick={() => setReplyingTo(null)} aria-label="Cancel reply">
                   <X size={14} />
                 </button>
               </MotionDiv>

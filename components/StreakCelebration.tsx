@@ -2,6 +2,7 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Flame, Share2, X, ArrowRight } from 'lucide-react';
 import { getMilestoneMessage } from '../helpers/StreakLogic';
+import { useDialog } from '../helpers/useDialog';
 
 interface StreakCelebrationProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ const ConfettiParticle: React.FC<{ delay: number, color: string, x: string }> = 
 );
 
 const StreakCelebration: React.FC<StreakCelebrationProps> = ({ isOpen, streakDays, onClose, onShare }) => {
+  const dialogRef = useDialog(isOpen, onClose);
   const colors = ['bg-red-500', 'bg-yellow-500', 'bg-blue-500', 'bg-green-500', 'bg-purple-500', 'bg-pink-500'];
 
   return (
@@ -43,11 +45,14 @@ const StreakCelebration: React.FC<StreakCelebrationProps> = ({ isOpen, streakDay
 
           {/* Card */}
           <motion.div
+            ref={dialogRef}
+            role="dialog" aria-modal="true" tabIndex={-1}
+            aria-labelledby="streak-title"
             initial={{ scale: 0.5, opacity: 0, y: 50 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.8, opacity: 0, y: 50 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="relative w-full max-w-sm bg-white rounded-3xl p-8 text-center overflow-hidden shadow-2xl"
+            className="focus:outline-none relative w-full max-w-sm bg-white rounded-3xl p-8 text-center overflow-hidden shadow-2xl"
           >
             {/* Confetti Explosion */}
             <div className="absolute inset-x-0 bottom-0 h-full pointer-events-none flex justify-center">
@@ -75,6 +80,7 @@ const StreakCelebration: React.FC<StreakCelebrationProps> = ({ isOpen, streakDay
             {/* Content */}
             <div className="relative z-10">
                 <motion.h2 
+                    id="streak-title"
                     initial={{ y: 20, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ delay: 0.3 }}

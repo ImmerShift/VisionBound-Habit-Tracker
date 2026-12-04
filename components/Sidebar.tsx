@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CheckCircle, Users, User, Layers, LogOut, BarChart3, Gift, Compass, ShoppingBag, GraduationCap, Bell } from 'lucide-react';
 import { LighthouseIcon } from './LighthouseIcon';
+import { getInitials } from '../contexts/AuthContext';
 import { ShopConfig, AppMode } from '../types';
 
 interface SidebarProps {
@@ -154,11 +155,11 @@ const Sidebar: React.FC<SidebarProps> = ({
                 {avatarImage ? (
                     <img src={avatarImage} alt="Profile" className="w-full h-full object-cover" />
                 ) : (
-                    <span>EJ</span>
+                    <span>{getInitials(user?.name)}</span>
                 )}
              </div>
              <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold truncate">Enos Jonathan</p>
+                <p className="text-sm font-bold truncate">{user?.name}</p>
                 <div className="flex items-center gap-1">
                    <p className={`text-xs truncate ${theme.profileSubText}`}>My Profile</p>
                    {isManager && (

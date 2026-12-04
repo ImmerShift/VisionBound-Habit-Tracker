@@ -17,9 +17,11 @@ const LibraryCard: React.FC<LibraryCardProps> = ({ card, isFlipped, onClick }) =
   const displayId = typeof card.id === 'number' && card.id < 10 ? `0${card.id}` : card.id;
 
   return (
-    <div 
-      className="relative w-full h-full perspective-1000 cursor-pointer group"
+    <button
+      type="button"
+      className="block text-left relative w-full h-full perspective-1000 cursor-pointer group rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#192f61] focus-visible:ring-offset-2"
       onClick={onClick}
+      aria-pressed={isFlipped}
     >
       <motion.div
         className="w-full h-full relative"
@@ -30,6 +32,7 @@ const LibraryCard: React.FC<LibraryCardProps> = ({ card, isFlipped, onClick }) =
       >
         {/* ================= FRONT FACE (IMMERSIVE STYLE) ================= */}
         <div 
+          aria-hidden={isFlipped}
           className={`absolute inset-0 rounded-2xl shadow-sm overflow-hidden flex flex-col backface-hidden hover:shadow-md transition-shadow select-none ${card.color} text-white`}
           style={{ backfaceVisibility: 'hidden' }}
         >
@@ -69,6 +72,7 @@ const LibraryCard: React.FC<LibraryCardProps> = ({ card, isFlipped, onClick }) =
 
         {/* ================= BACK FACE (COLORED) ================= */}
         <div 
+          aria-hidden={!isFlipped}
           className={`absolute inset-0 rounded-2xl shadow-sm overflow-hidden p-4 sm:p-5 text-center select-none ${card.color} text-white backface-hidden flex flex-col items-center justify-center`}
           style={{ 
             backfaceVisibility: 'hidden', 
@@ -90,7 +94,7 @@ const LibraryCard: React.FC<LibraryCardProps> = ({ card, isFlipped, onClick }) =
            </div>
         </div>
       </motion.div>
-    </div>
+    </button>
   );
 };
 

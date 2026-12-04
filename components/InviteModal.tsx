@@ -60,7 +60,7 @@ const InviteModal: React.FC<InviteModalProps> = ({ isOpen, onClose }) => {
               <button 
                 onClick={onClose}
                 className="p-2 bg-white text-slate-400 hover:text-slate-600 rounded-full border border-slate-200 hover:bg-slate-50 transition-colors"
-              >
+               aria-label="Close">
                 <X size={20} />
               </button>
             </div>

@@ -59,6 +59,11 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
       }
   };
 
+  const handleFlip = (e: React.MouseEvent) => {
+      e.stopPropagation();
+      onClick();
+  };
+
   return (
     <div 
       className="relative w-full h-full perspective-1000 cursor-pointer group"
@@ -73,6 +78,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
       >
         {/* ================= FRONT FACE (IMMERSIVE STYLE) ================= */}
         <div 
+          inert={isFlipped}
           className={`
             absolute inset-0 rounded-3xl shadow-lg overflow-hidden flex flex-col justify-between 
             select-none ${card.color} text-white backface-hidden
@@ -140,18 +146,19 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
              </div>
              
              {/* Tap Hint - Simplified for Compact */}
-             <div className={`
-                flex items-center gap-1 rounded-full backdrop-blur-sm transition-colors
+             <button type="button" onClick={handleFlip} aria-label="Flip card to see the quote" className={`
+                flex items-center gap-1 rounded-full backdrop-blur-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white
                 ${isCompact ? 'bg-black/10 p-1.5' : 'bg-black/10 px-2 py-1 group-hover:bg-black/20'}
              `}>
                 {!isCompact && <span className="text-[9px] font-bold uppercase tracking-wider text-white/80">Flip</span>}
                 <RotateCw size={isCompact ? 12 : 10} className="text-white/80" />
-             </div>
+             </button>
           </div>
         </div>
 
         {/* ================= BACK FACE ================= */}
         <div 
+          inert={!isFlipped}
           className={`
             absolute inset-0 rounded-3xl shadow-lg overflow-hidden text-center select-none ${card.color} text-white backface-hidden
             ${isCompact ? 'p-4' : 'p-4 sm:p-6'}
@@ -170,10 +177,11 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
                <div className="relative z-20 h-full flex flex-col bg-white text-slate-800 rounded-xl p-3 shadow-lg" onClick={(e) => e.stopPropagation()}>
                    <div className="flex justify-between items-center mb-2">
                        <span className="text-xs font-bold text-red-600 flex items-center gap-1"><Flag size={12}/> Report Issue</span>
-                       <button onClick={handleReportClose} className="text-slate-400 hover:text-slate-600"><X size={14}/></button>
+                       <button type="button" onClick={handleReportClose} aria-label="Close report" className="text-slate-500 hover:text-slate-700"><X size={14}/></button>
                    </div>
                    <form onSubmit={handleReportSubmit} className="flex-1 flex flex-col gap-2">
                        <select 
+                            aria-label="Issue type"
                             value={reportType}
                             onChange={(e) => setReportType(e.target.value as any)}
                             className="w-full text-xs p-1.5 bg-slate-50 border border-slate-200 rounded outline-none"
@@ -184,6 +192,7 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
                            <option value="suggestion">Improvement Idea</option>
                        </select>
                        <textarea 
+                            aria-label="Describe the issue"
                             value={reportMessage}
                             onChange={(e) => setReportMessage(e.target.value)}
                             placeholder="Describe the issue..."
@@ -228,11 +237,21 @@ const HotTipCard: React.FC<HotTipCardProps> = ({
                   </div>
 
                   {/* Bottom: Tracker or Report */}
-                  <div className="w-full flex items-end justify-between pt-2">
+                  <div className="w-full flex items-end justify-between gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={handleFlip}
+                        aria-label="Flip card back"
+                        className="p-1.5 rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      >
+                          <RotateCw size={isCompact ? 10 : 12} />
+                      </button>
                       {/* Report Flag Button */}
                       {onReportIssue && (
                           <button 
+                            type="button"
                             onClick={handleReportClick}
+                            aria-label="Report issue"
                             className="p-1.5 rounded-full bg-white/10 text-white/40 hover:bg-white/20 hover:text-red-300 transition-colors"
                             title="Report Issue"
                           >

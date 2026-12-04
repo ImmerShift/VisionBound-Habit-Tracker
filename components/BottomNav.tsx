@@ -29,9 +29,10 @@ const BottomNav: React.FC<BottomNavProps> = ({ onMenuClick }) => {
             <Link
               key={item.id}
               to={item.path}
+              aria-current={isActive ? 'page' : undefined}
               className={`
                 flex flex-1 flex-col items-center gap-1 px-2 py-3 transition-all duration-300 relative
-                ${isActive ? 'text-[#192f61]' : 'text-slate-400 active:text-slate-600'}
+                ${isActive ? 'text-[#192f61]' : 'text-slate-500 active:text-slate-700'}
               `}
             >
               <div className={`p-1 rounded-xl transition-all ${isActive ? 'bg-indigo-50' : ''}`}>
@@ -41,7 +42,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ onMenuClick }) => {
                     className={isActive ? 'fill-indigo-100' : ''} 
                   />
               </div>
-              <span className={`text-xs font-bold tracking-tight ${isActive ? 'opacity-100' : 'opacity-70'}`}>
+              <span className="text-xs font-bold tracking-tight">
                 {item.label}
               </span>
             </Link>
@@ -50,13 +51,14 @@ const BottomNav: React.FC<BottomNavProps> = ({ onMenuClick }) => {
 
         {/* Menu Button (Always 4th) */}
         <button
+            type="button"
             onClick={onMenuClick}
-            className="flex flex-1 flex-col items-center gap-1 px-2 py-3 text-slate-400 active:text-slate-600"
+            className="flex flex-1 flex-col items-center gap-1 px-2 py-3 text-slate-500 active:text-slate-700"
         >
             <div className="p-1">
                 <Menu size={24} strokeWidth={2} />
             </div>
-            <span className="text-xs font-bold tracking-tight opacity-70">
+            <span className="text-xs font-bold tracking-tight">
                 Menu
             </span>
         </button>

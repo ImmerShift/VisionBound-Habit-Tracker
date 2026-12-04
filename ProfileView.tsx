@@ -10,15 +10,17 @@ import { UserStats, CardData, JournalLog } from './types';
 import { CARDS } from './constants';
 import { useUserActivity } from './contexts/UserActivityContext';
 import { useHabitContext } from './contexts/HabitContext';
+import { useAuth, getInitials } from './contexts/AuthContext';
 
 const MotionDiv = motion.div as any;
 const MotionButton = motion.button as any;
 
+// ponytail: company and plan are still pilot demo values; read them from the company record once the backend has one.
 const MOCK_STATS: UserStats = {
-  name: 'Enos Jonathan',
-  role: 'Digital Marketing Manager',
+  name: '',
+  role: '',
   company: 'Merusaka Nusa Dua',
-  email: 'enos@merusaka.com',
+  email: '',
   visionScore: 0, // True Zero start
   streak: {
     current: 0,
@@ -43,12 +45,16 @@ interface ProfileViewProps {}
 const ProfileView: React.FC<ProfileViewProps> = () => {
   const { streakState, avatarImage, setAvatarImage: onUpdateAvatar, userXP } = useUserActivity();
   const { journalLogs } = useHabitContext();
+  const { user } = useAuth();
   
   const stats = useMemo<UserStats>(() => ({
       ...MOCK_STATS,
+      name: user?.name || '',
+      role: user?.role || '',
+      email: user?.email || '',
       streak: streakState,
       visionScore: userXP
-  }), [streakState, userXP]);
+  }), [user, streakState, userXP]);
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [showNeedsWorkModal, setShowNeedsWorkModal] = useState(false);
@@ -194,15 +200,19 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
             <div className="flex items-center gap-5">
             {/* Interactive Avatar */}
             <div className="relative">
-                    <div 
+                    <button
+                        type="button"
                         onClick={handleAvatarClick}
-                        className="relative group cursor-pointer"
+                        aria-label="Change profile photo"
+                        aria-haspopup="menu"
+                        aria-expanded={showAvatarMenu}
+                        className="block relative group cursor-pointer rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#192f61] focus-visible:ring-offset-2"
                     >
                         <div className="w-20 h-20 rounded-full bg-indigo-100 flex items-center justify-center text-[#192f61] font-bold text-2xl border-4 border-white shadow-lg overflow-hidden relative z-10">
                             {avatarImage ? (
                                 <img src={avatarImage} alt="Profile" className="w-full h-full object-cover" />
                             ) : (
-                                <span>EJ</span>
+                                <span>{getInitials(user?.name)}</span>
                             )}
                         </div>
                         
@@ -214,7 +224,7 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
                         <div className="absolute bottom-0 right-0 bg-[#192f61] rounded-full p-1.5 border-2 border-white shadow-sm z-30">
                             <Settings size={12} className="text-white" />
                         </div>
-                    </div>
+                    </button>
 
                     {/* Avatar Menu */}
                     <AnimatePresence>
@@ -519,7 +529,7 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
                         <button 
                             onClick={() => setSelectedCard(null)}
                             className="absolute top-4 right-4 p-2 bg-black/20 text-white rounded-full hover:bg-black/30 z-20"
-                        >
+                         aria-label="Close">
                             <X size={20} />
                         </button>
 
@@ -557,7 +567,7 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
                     <MotionDiv initial={{scale:0.9, y:20}} animate={{scale:1, y:0}} exit={{scale:0.9, y:20}} className="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden relative z-10">
                         <div className="p-4 border-b border-slate-100 flex justify-between items-center">
                             <h3 className="font-bold text-slate-800">Focus Areas (Needs Work)</h3>
-                            <button onClick={() => setShowNeedsWorkModal(false)}><X size={20} className="text-slate-400"/></button>
+                            <button onClick={() => setShowNeedsWorkModal(false)} aria-label="Close"><X size={20} className="text-slate-400"/></button>
                         </div>
                         <div className="p-4 space-y-2">
                             {needsWorkCards.map(card => (

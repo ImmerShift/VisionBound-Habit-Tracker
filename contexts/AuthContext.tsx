@@ -180,6 +180,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   );
 };
 
+// "Ana Maria Lopez" -> "AM"; used wherever there is no profile photo.
+export const getInitials = (name?: string) =>
+  (name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {

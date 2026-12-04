@@ -558,7 +558,7 @@ The Management Team`);
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
               <div className="p-4 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
                   <h3 className="font-bold text-slate-800">{title}</h3>
-                  <button onClick={() => setSelectedStat(null)} className="text-slate-400 hover:text-slate-600"><X size={18} /></button>
+                  <button onClick={() => setSelectedStat(null)} className="text-slate-400 hover:text-slate-600" aria-label="Close"><X size={18} /></button>
               </div>
               <div className="max-h-[400px] overflow-y-auto">
                   {content}
@@ -599,7 +599,7 @@ The Management Team`);
                           <h3 className="font-bold text-slate-800">Broadcast Analytics</h3>
                           <p className="text-xs text-slate-500 truncate max-w-sm">{activeAnnouncement.message}</p>
                       </div>
-                      <button onClick={() => setViewingAnalyticsId(null)} className="text-slate-400 hover:text-slate-600"><X size={20} /></button>
+                      <button onClick={() => setViewingAnalyticsId(null)} className="text-slate-400 hover:text-slate-600" aria-label="Close"><X size={20} /></button>
                   </div>
                   
                   <div className="grid grid-cols-2 h-full min-h-[300px]">
@@ -1352,7 +1352,7 @@ The Management Team`);
                                                             </div>
                                                             <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                                                 <button onClick={() => handleEditComment(log.id, idx, comment)} className="text-slate-400 hover:text-blue-500"><Pencil size={10} /></button>
-                                                                <button onClick={() => handleDeleteComment(log.id, idx)} className="text-slate-400 hover:text-red-500"><X size={10} /></button>
+                                                                <button onClick={() => handleDeleteComment(log.id, idx)} className="text-slate-400 hover:text-red-500" aria-label="Delete comment"><X size={10} /></button>
                                                             </div>
                                                         </div>
                                                     ))}
@@ -1414,7 +1414,7 @@ The Management Team`);
                                         <Mail size={12} />
                                         {email}
                                         {isEditingEmails && (
-                                            <button onClick={() => handleRemoveAdminEmail(email)} className="hover:text-indigo-900"><X size={12}/></button>
+                                            <button onClick={() => handleRemoveAdminEmail(email)} className="hover:text-indigo-900" aria-label="Remove email"><X size={12}/></button>
                                         )}
                                     </div>
                                 ))}
@@ -1592,7 +1592,7 @@ The Management Team`);
                                                 {rewardToDelete === reward.id ? (
                                                     <div className="flex items-center gap-1 bg-white shadow-lg p-1 rounded-lg border border-red-100">
                                                         <button onClick={confirmDeleteReward} className="text-red-600 text-xs font-bold px-2 py-1 bg-red-50 rounded hover:bg-red-100">Confirm</button>
-                                                        <button onClick={() => setRewardToDelete(null)} className="text-slate-400 p-1 hover:text-slate-600"><X size={14}/></button>
+                                                        <button onClick={() => setRewardToDelete(null)} className="text-slate-400 p-1 hover:text-slate-600" aria-label="Cancel delete"><X size={14}/></button>
                                                     </div>
                                                 ) : (
                                                     <button onClick={() => initiateDeleteReward(reward.id)} className="p-1.5 bg-white text-slate-400 hover:text-red-500 rounded-lg shadow-sm border border-slate-100 hover:border-red-100">
@@ -1686,7 +1686,7 @@ The Management Team`);
                                     <Mail size={18} className="text-[#192f61]" />
                                     Deliver Reward
                                 </h3>
-                                <button onClick={() => setDeliveryModalOpen(false)} className="text-slate-400 hover:text-slate-600"><X size={20}/></button>
+                                <button onClick={() => setDeliveryModalOpen(false)} className="text-slate-400 hover:text-slate-600" aria-label="Close"><X size={20}/></button>
                             </div>
                             <div className="p-6">
                                 <div className="mb-4 space-y-3">

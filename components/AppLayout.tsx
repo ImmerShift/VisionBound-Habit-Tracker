@@ -86,7 +86,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         </div>
 
         {/* Main Content Area - Scrollable */}
-        <div className="flex-1 flex flex-col h-full lg:ml-64 transition-all duration-300 relative">
+        <div className="flex-1 min-w-0 flex flex-col h-full lg:ml-64 transition-all duration-300 relative">
             
             {/* Mobile/Tablet Header (Sticky) */}
             <header className="lg:hidden bg-white/90 backdrop-blur-md sticky top-0 z-30 px-4 pt-safe-top pb-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0 shadow-sm">
@@ -96,7 +96,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
                     </div>
                     <span className="font-bold text-[#192f61] tracking-tight text-sm">VisionBound</span>
                 </div>
-                <h1 className="text-xs font-bold text-slate-500 uppercase tracking-wide bg-slate-100 px-2 py-1 rounded-md">
+                <h1 className="text-xs font-bold text-slate-600 uppercase tracking-wide bg-slate-100 px-2 py-1 rounded-md">
                     {getHeaderTitle()}
                 </h1>
             </header>
@@ -128,13 +128,15 @@ const AppLayout: React.FC<AppLayoutProps> = ({
       {/* FLOATING ACTION BUTTON (FAB) - Quick Assist */}
       <div className="fixed bottom-20 right-4 z-[60] lg:right-8 lg:bottom-8">
         <MotionButton
+            type="button"
+            aria-label="Quick Assist"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsEmergencyOpen(true)}
             className="group relative w-12 h-12 lg:w-14 lg:h-14 rounded-full text-white shadow-lg flex items-center justify-center transition-all bg-[#192f61] shadow-[#192f61]/30 hover:bg-[#122247]"
         >
             {/* Pulse Ring */}
-            <div className="absolute inset-0 rounded-full border-2 border-white/30 animate-ping opacity-75" />
+            <div className="absolute inset-0 rounded-full border-2 border-white/30 motion-safe:animate-ping opacity-75" />
             
             <LifeBuoy size={22} className="relative z-10 lg:w-6 lg:h-6" strokeWidth={2.5} />
             

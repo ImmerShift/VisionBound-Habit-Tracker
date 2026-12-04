@@ -156,6 +156,7 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({
                 <div className="relative w-full md:w-auto md:min-w-[320px]">
                     <input 
                         type="text" 
+                        aria-label={`Search ${selectedDeck} cards`}
                         placeholder={`Search ${selectedDeck} (e.g. "team stress")...`}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
@@ -165,6 +166,7 @@ const CardLibraryView: React.FC<CardLibraryViewProps> = ({
                     {searchQuery && (
                         <button 
                         onClick={() => setSearchQuery('')}
+                        aria-label="Clear search"
                         className="absolute right-3 top-2.5 md:top-3 text-slate-300 hover:text-slate-500"
                         >
                         <X size={16} />

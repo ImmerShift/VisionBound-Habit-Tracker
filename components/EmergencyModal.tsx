@@ -5,6 +5,8 @@ import { CARDS } from '../constants';
 import { CardData } from '../types';
 import { getAIAdvice, AIAdviceResponse } from '../services/gemini';
 
+import { useDialog } from '../helpers/useDialog';
+
 const MotionDiv = motion.div as any;
 
 interface EmergencyModalProps {
@@ -15,8 +17,8 @@ interface EmergencyModalProps {
 
 const QUICK_SCENARIOS = [
   { label: 'Angry Guest', text: 'A guest is very angry about a service failure and is raising their voice.', icon: Zap, color: 'text-rose-600 bg-rose-50' },
-  { label: 'VIP Arrival', text: 'A VIP guest has just arrived and we need to make a great first impression.', icon: Star, color: 'text-yellow-600 bg-yellow-50' },
-  { label: 'Service Fail', text: 'We made a mistake with an order/service and need to recover immediately.', icon: AlertTriangle, color: 'text-orange-600 bg-orange-50' },
+  { label: 'VIP Arrival', text: 'A VIP guest has just arrived and we need to make a great first impression.', icon: Star, color: 'text-yellow-800 bg-yellow-50' },
+  { label: 'Service Fail', text: 'We made a mistake with an order/service and need to recover immediately.', icon: AlertTriangle, color: 'text-orange-700 bg-orange-50' },
   { label: 'Team Conflict', text: 'There is tension between two team members regarding responsibilities.', icon: Users, color: 'text-slate-600 bg-slate-50' },
 ];
 
@@ -26,6 +28,7 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AIAdviceResponse | null>(null);
   const [selectedCard, setSelectedCard] = useState<CardData | null>(null);
+  const dialogRef = useDialog(isOpen, () => handleClose());
   const [copied, setCopied] = useState(false);
 
   const handleAnalyze = async () => {
@@ -101,11 +104,14 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
           />
 
           <MotionDiv
+            ref={dialogRef}
+            role="dialog" aria-modal="true" tabIndex={-1}
+            aria-label="Quick Assist"
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
+            className="focus:outline-none relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
           >
              {/* Header */}
              <div className="p-6 pb-4 border-b border-slate-100 bg-slate-50/80 backdrop-blur-md flex justify-between items-center z-20 sticky top-0">
@@ -132,8 +138,10 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
                 )}
                 
                 <button 
+                    type="button"
                     onClick={handleClose}
-                    className="p-2 bg-white text-slate-400 hover:text-slate-600 rounded-full border border-slate-200 hover:bg-slate-50 transition-colors"
+                    aria-label="Close"
+                    className="p-2 bg-white text-slate-500 hover:text-slate-600 rounded-full border border-slate-200 hover:bg-slate-50 transition-colors"
                 >
                     <X size={20} />
                 </button>
@@ -238,8 +246,10 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
                                     "{result.script}"
                                 </p>
                                 <button 
+                                    type="button"
                                     onClick={handleCopyScript}
-                                    className="absolute top-4 right-4 p-2 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                                    aria-label={copied ? 'Script copied' : 'Copy script'}
+                                    className="absolute top-4 right-4 p-2 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
                                 >
                                     {copied ? <Check size={18} className="text-green-500" /> : <Copy size={18} />}
                                 </button>
@@ -275,7 +285,9 @@ const EmergencyModal: React.FC<EmergencyModalProps> = ({ isOpen, onClose, onAppl
                                                 Card {recommendedCardDetails.number} • {recommendedCardDetails.category}
                                             </div>
                                             <h4 className="font-bold text-slate-800 text-sm line-clamp-2">
-                                                {recommendedCardDetails.title}
+                                                <button type="button" onClick={handleOpenCard} className="text-left hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded">
+                                                    {recommendedCardDetails.title}
+                                                </button>
                                             </h4>
                                         </div>
                                         <button 

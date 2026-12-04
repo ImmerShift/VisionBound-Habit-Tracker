@@ -91,7 +91,7 @@ const AnnouncementBanner: React.FC<AnnouncementBannerProps> = ({ announcements, 
                 onClick={handleDismiss}
                 className="p-1 hover:bg-white/20 rounded-full transition-colors"
                 title="Dismiss"
-              >
+               aria-label="Dismiss">
                 <X size={16} />
               </button>
             </div>

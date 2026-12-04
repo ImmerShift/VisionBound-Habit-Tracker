@@ -66,7 +66,7 @@ const BookingModal: React.FC<BookingModalProps> = ({ isOpen, onClose, slots, onB
                 <h2 className="text-xl font-bold text-[#192f61]">Book Expert Session</h2>
                 <p className="text-xs text-slate-500">1-on-1 Strategy with Kevin Miller</p>
               </div>
-              <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors">
+              <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors" aria-label="Close">
                 <X size={20} className="text-slate-400" />
               </button>
             </div>

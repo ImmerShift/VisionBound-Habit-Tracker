@@ -1,9 +1,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Mic, X, Send, Sparkles, CheckCircle2, ShieldCheck, HeartHandshake, Tag, ArrowRight, AlertTriangle } from 'lucide-react';
+import { X, Send, Sparkles, CheckCircle2, ShieldCheck, HeartHandshake, Tag, ArrowRight, AlertTriangle } from 'lucide-react';
 import { ActiveHabit } from '../types';
 import { analyzeJournalEntry, JournalReflectionResponse } from '../services/gemini';
+import { useDialog } from '../helpers/useDialog';
 
 const MotionDiv = motion.div as any;
 
@@ -11,7 +12,7 @@ interface JournalModalProps {
   habit: ActiveHabit | null;
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: () => void;
+  onSubmit: (text: string) => void;
   applicationMode?: boolean; // New prop for AI flow
   prefillData?: { situation: string; script: string }; // New prop for AI flow
 }
@@ -30,6 +31,7 @@ const JournalModal: React.FC<JournalModalProps> = ({
   
   // Validation State for Two Things
   const [checks, setChecks] = useState({ solution: false, feeling: false });
+  const dialogRef = useDialog(isOpen && !!habit, onClose);
 
   // Reset state when modal opens/closes
   useEffect(() => {
@@ -64,7 +66,7 @@ const JournalModal: React.FC<JournalModalProps> = ({
   const handleConfirmReflection = () => {
       setStatus('success');
       setTimeout(() => {
-          onSubmit();
+          onSubmit(inputText);
       }, 1500);
   };
 
@@ -94,11 +96,14 @@ const JournalModal: React.FC<JournalModalProps> = ({
 
           <div className="fixed inset-0 z-[100] flex items-end md:items-center justify-center pointer-events-none">
               <MotionDiv
+                ref={dialogRef}
+                role="dialog" aria-modal="true" tabIndex={-1}
+                aria-labelledby="journal-title"
                 initial={{ y: '100%', opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: '100%', opacity: 0 }}
                 transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                className="w-full md:max-w-lg bg-white rounded-t-3xl md:rounded-2xl overflow-hidden shadow-2xl pointer-events-auto h-[85vh] md:h-auto md:max-h-[85vh] flex flex-col"
+                className="focus:outline-none w-full md:max-w-lg bg-white rounded-t-3xl md:rounded-2xl overflow-hidden shadow-2xl pointer-events-auto h-[85vh] md:h-auto md:max-h-[85vh] flex flex-col"
               >
                 {/* Header */}
                 <div className={`p-6 ${habit.color} text-white shrink-0`}>
@@ -107,11 +112,11 @@ const JournalModal: React.FC<JournalModalProps> = ({
                       {applicationMode ? <Sparkles size={12} /> : <Tag size={12} />}
                       {applicationMode ? 'VisionAI' : habit.category}
                     </div>
-                    <button onClick={onClose} className="p-1.5 hover:bg-white/20 rounded-full transition-colors -mr-2 -mt-2">
+                    <button type="button" onClick={onClose} aria-label="Close" className="p-1.5 hover:bg-white/20 rounded-full transition-colors -mr-2 -mt-2">
                       <X size={20} />
                     </button>
                   </div>
-                  <h2 className="text-xl md:text-2xl font-bold leading-tight pr-4 drop-shadow-sm">
+                  <h2 id="journal-title" className="text-xl md:text-2xl font-bold leading-tight pr-4 drop-shadow-sm">
                     {getTitle(habit)}
                   </h2>
                 </div>
@@ -182,24 +187,21 @@ const JournalModal: React.FC<JournalModalProps> = ({
                           value={inputText}
                           onChange={(e) => setInputText(e.target.value)}
                           placeholder="Reflecting on your experience..."
-                          className="w-full h-full min-h-[160px] p-4 pb-12 rounded-xl bg-slate-50 border-none text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none text-base"
+                          className="w-full h-full min-h-[160px] p-4 rounded-xl bg-slate-50 border-none text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none text-base"
                           autoFocus={!applicationMode}
                         />
-                        <button className="absolute bottom-3 right-3 p-2 bg-white text-slate-400 shadow-sm border border-slate-100 rounded-full hover:text-indigo-500 hover:border-indigo-100 transition-colors">
-                            <Mic size={20} />
-                        </button>
                       </div>
 
                       {/* Application Mode Checks */}
                       {applicationMode && (
                           <div className="flex gap-2">
-                              <label className={`flex-1 flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all ${checks.solution ? 'bg-green-50 border-green-200' : 'bg-white border-slate-200'}`}>
-                                  <input type="checkbox" checked={checks.solution} onChange={() => setChecks(p => ({...p, solution: !p.solution}))} className="hidden" />
+                              <label className={`flex-1 flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all focus-within:ring-2 focus-within:ring-indigo-500 ${checks.solution ? 'bg-green-50 border-green-200' : 'bg-white border-slate-200'}`}>
+                                  <input type="checkbox" checked={checks.solution} onChange={() => setChecks(p => ({...p, solution: !p.solution}))} className="sr-only" />
                                   <ShieldCheck size={16} className={checks.solution ? 'text-green-600' : 'text-slate-300'} />
                                   <span className="text-xs font-bold text-slate-600">Solution</span>
                               </label>
-                              <label className={`flex-1 flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all ${checks.feeling ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-200'}`}>
-                                  <input type="checkbox" checked={checks.feeling} onChange={() => setChecks(p => ({...p, feeling: !p.feeling}))} className="hidden" />
+                              <label className={`flex-1 flex items-center gap-2 p-2 rounded-lg border cursor-pointer transition-all focus-within:ring-2 focus-within:ring-indigo-500 ${checks.feeling ? 'bg-rose-50 border-rose-200' : 'bg-white border-slate-200'}`}>
+                                  <input type="checkbox" checked={checks.feeling} onChange={() => setChecks(p => ({...p, feeling: !p.feeling}))} className="sr-only" />
                                   <HeartHandshake size={16} className={checks.feeling ? 'text-rose-600' : 'text-slate-300'} />
                                   <span className="text-xs font-bold text-slate-600">Good Feeling</span>
                               </label>

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useMemo, ReactNode } from 'react';
 import { StreakState, UserCourseProgress, CoachingSlot, FeedPostData } from '../types';
+import { usePersistentState } from '../helpers/usePersistentState';
 
 interface UserActivityContextType {
   streakState: StreakState;
@@ -73,13 +74,13 @@ const INITIAL_POSTS: FeedPostData[] = [
 ];
 
 export const UserActivityProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [streakState, setStreakState] = useState<StreakState>({
+  const [streakState, setStreakState] = usePersistentState<StreakState>('visionbound_streak', {
     current: 0,
     longest: 0,
     lastLogDate: null,
     milestonesHit: []
   });
-  const [userXP, setUserXP] = useState(2450);
+  const [userXP, setUserXP] = usePersistentState('visionbound_xp', 2450);
   const [courseProgress, setCourseProgress] = useState<UserCourseProgress[]>(() => {
     const foundationSeed: UserCourseProgress = {
       courseId: 'c-004',
@@ -130,8 +131,8 @@ export const UserActivityProvider: React.FC<{ children: ReactNode }> = ({ childr
     { id: '2', date: new Date().toISOString().split('T')[0], time: '10:00 AM', status: 'booked', bookedBy: 'Sarah Jenkins', bookedByCompany: 'Merusaka' },
     { id: '3', date: new Date().toISOString().split('T')[0], time: '02:00 PM', status: 'open' },
   ]);
-  const [serviceAssessmentDone, setServiceAssessmentDone] = useState(false);
-  const [leadershipAssessmentDone, setLeadershipAssessmentDone] = useState(false);
+  const [serviceAssessmentDone, setServiceAssessmentDone] = usePersistentState('visionbound_service_assessment_done', false);
+  const [leadershipAssessmentDone, setLeadershipAssessmentDone] = usePersistentState('visionbound_leadership_assessment_done', false);
   const [avatarImage, setAvatarImage] = useState<string | null>(localStorage.getItem('visionbound_avatar'));
   const [focusArea, setFocusArea] = useState<string | null>(localStorage.getItem('visionbound_focus_area'));
   const [feedPosts, setFeedPosts] = useState<FeedPostData[]>(INITIAL_POSTS);

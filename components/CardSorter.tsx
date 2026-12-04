@@ -89,15 +89,15 @@ const CardSorter: React.FC<CardSorterProps> = ({ cards, onComplete }) => {
       
       {/* Instructions */}
       <div className="absolute top-4 w-full grid grid-cols-3 px-4 text-[10px] sm:text-xs font-black uppercase tracking-wider z-0">
-         <span className="text-red-400/80 text-left whitespace-nowrap">← Needs Work</span>
-         <span className="text-blue-400/80 text-center whitespace-nowrap">Maintain ↑</span>
-         <span className="text-green-500/80 text-right whitespace-nowrap">Mastered →</span>
+         <span className="text-red-700 text-left whitespace-nowrap">← Needs Work</span>
+         <span className="text-blue-700 text-center whitespace-nowrap">Maintain ↑</span>
+         <span className="text-green-700 text-right whitespace-nowrap">Mastered →</span>
       </div>
 
       <div className="relative w-full aspect-[3/4.2] z-10">
             {/* Background Card */}
             {currentIndex < cards.length - 1 && (
-                <div className="absolute inset-0 z-0 transform scale-95 translate-y-3 opacity-60">
+                <div inert className="absolute inset-0 z-0 transform scale-95 translate-y-3 opacity-60">
                     <HotTipCard 
                         card={cards[currentIndex + 1]} 
                         isFlipped={false} 
@@ -151,27 +151,39 @@ const CardSorter: React.FC<CardSorterProps> = ({ cards, onComplete }) => {
       {/* Manual Buttons */}
       <div className="flex gap-6 mt-12 z-30">
         <button 
+          type="button"
           onClick={() => triggerSwipe(BucketType.NeedsWork, 'left')}
-          className="p-4 bg-white text-red-500 rounded-full shadow-lg border border-red-100 hover:bg-red-50 transition-colors"
+          className="flex flex-col items-center gap-2 group rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#192f61] focus-visible:ring-offset-2"
         >
-            <Hammer size={24} />
+            <span className="p-4 bg-white text-red-600 rounded-full shadow-lg border border-red-100 group-hover:bg-red-50 transition-colors">
+                <Hammer size={24} aria-hidden="true" />
+            </span>
+            <span className="text-xs font-bold text-red-700">Needs work</span>
         </button>
         <button 
+          type="button"
           onClick={() => triggerSwipe(BucketType.Neutral, 'up')}
-          className="p-4 bg-white text-blue-500 rounded-full shadow-lg border border-blue-100 hover:bg-blue-50 transition-colors"
+          className="flex flex-col items-center gap-2 group rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#192f61] focus-visible:ring-offset-2"
         >
-            <Shield size={24} />
+            <span className="p-4 bg-white text-blue-600 rounded-full shadow-lg border border-blue-100 group-hover:bg-blue-50 transition-colors">
+                <Shield size={24} aria-hidden="true" />
+            </span>
+            <span className="text-xs font-bold text-blue-700">Maintain</span>
         </button>
         <button 
+          type="button"
           onClick={() => triggerSwipe(BucketType.Mastered, 'right')}
-          className="p-4 bg-white text-green-500 rounded-full shadow-lg border border-green-100 hover:bg-green-50 transition-colors"
+          className="flex flex-col items-center gap-2 group rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#192f61] focus-visible:ring-offset-2"
         >
-            <Trophy size={24} />
+            <span className="p-4 bg-white text-green-600 rounded-full shadow-lg border border-green-100 group-hover:bg-green-50 transition-colors">
+                <Trophy size={24} aria-hidden="true" />
+            </span>
+            <span className="text-xs font-bold text-green-700">Mastered</span>
         </button>
       </div>
       
       <div className="mt-6 text-center">
-          <p className="text-xs font-bold text-slate-400 uppercase tracking-wide">
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">
              Card {currentIndex + 1} of {cards.length}
           </p>
       </div>

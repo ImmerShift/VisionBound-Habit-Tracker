@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Trophy, Medal, Star, Crown } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 
 const MotionDiv = motion.div as any;
 
@@ -32,6 +33,7 @@ const MOCK_LEADERBOARD: LeaderboardUser[] = [
 ];
 
 const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ isOpen, onClose }) => {
+  const { user } = useAuth();
   
   const getRankIcon = (rank: number) => {
     switch (rank) {
@@ -83,7 +85,7 @@ const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ isOpen, onClose }) 
               <button 
                 onClick={onClose}
                 className="p-2 bg-slate-50 text-slate-400 hover:text-slate-600 rounded-full border border-slate-100 hover:bg-slate-100 transition-colors"
-              >
+               aria-label="Close">
                 <X size={20} />
               </button>
             </div>
@@ -133,7 +135,7 @@ const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ isOpen, onClose }) 
                          </div>
                      </div>
                      <div className="text-right">
-                         <div className="font-bold text-sm">Enos Jonathan</div>
+                         <div className="font-bold text-sm">{user?.name}</div>
                          <div className="text-[10px] text-indigo-300">1,150 XP • Needs 50 XP to rank up</div>
                      </div>
                  </div>

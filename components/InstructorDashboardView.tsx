@@ -865,7 +865,7 @@ const InstructorDashboardView: React.FC<InstructorDashboardViewProps> = () => {
                         type="button"
                         onClick={() => setEvaluatingSubmission(null)}
                         className="p-1 text-slate-400 hover:text-slate-700"
-                      >
+                       aria-label="Close">
                         <X size={16} />
                       </button>
                     </div>

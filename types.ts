@@ -99,6 +99,7 @@ export type AppMode = 'service' | 'leadership';
 export interface ActiveHabit extends CardData {
   streak: number;
   todayLogged: boolean;
+  lastLogDate?: string; // local YYYY-MM-DD
 }
 
 export interface JournalLog {

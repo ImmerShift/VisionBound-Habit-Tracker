@@ -4,6 +4,7 @@ import { Check, ChevronRight, ArrowRight } from 'lucide-react';
 import { ActiveHabit } from '../types';
 
 const MotionDiv = motion.div as any;
+const MotionButton = motion.button as any;
 
 interface ActiveHabitCardProps {
   habit: ActiveHabit;
@@ -23,15 +24,17 @@ const ActiveHabitCard: React.FC<ActiveHabitCardProps> = ({ habit, onLog }) => {
   const displayTitle = habit.title || habit.text;
 
   return (
-    <MotionDiv
+    <MotionButton
+      type="button"
       layout
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: isComplete ? 0.6 : 1, y: 0 }}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
+      whileHover={isComplete ? undefined : { scale: 1.02 }}
+      whileTap={isComplete ? undefined : { scale: 0.98 }}
       onClick={() => onLog(habit)}
+      disabled={isComplete}
       className={`
-        relative overflow-hidden rounded-2xl bg-white shadow-sm border border-slate-100
+        block text-left relative overflow-hidden rounded-2xl bg-white shadow-sm border border-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#192f61] focus-visible:ring-offset-2
         ${isComplete ? 'grayscale-[0.5]' : 'cursor-pointer hover:shadow-md'}
         transition-all w-full max-w-sm mx-auto
       `}
@@ -118,7 +121,7 @@ const ActiveHabitCard: React.FC<ActiveHabitCardProps> = ({ habit, onLog }) => {
       
       {/* Decorative accent bar on left */}
       <div className={`absolute left-0 top-0 bottom-0 w-1 ${habit.color}`} />
-    </MotionDiv>
+    </MotionButton>
   );
 };
 

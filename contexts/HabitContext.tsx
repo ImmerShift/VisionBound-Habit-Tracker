@@ -1,6 +1,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { ActiveHabit, JournalLog, AppMode, GamificationConfig } from '../types';
+import { usePersistentState } from '../helpers/usePersistentState';
 
 interface HabitContextType {
   serviceHabits: ActiveHabit[];
@@ -46,8 +47,8 @@ export const HabitProvider: React.FC<{
   initialLogs?: JournalLog[];
   config?: GamificationConfig;
 }> = ({ children, initialLogs = [], config = DEFAULT_CONFIG }) => {
-  const [serviceHabits, setServiceHabits] = useState<ActiveHabit[]>([]);
-  const [leadershipHabits, setLeadershipHabits] = useState<ActiveHabit[]>([]);
+  const [serviceHabits, setServiceHabits] = usePersistentState<ActiveHabit[]>('visionbound_service_habits', []);
+  const [leadershipHabits, setLeadershipHabits] = usePersistentState<ActiveHabit[]>('visionbound_leadership_habits', []);
   
   // Load initial state from localStorage if available
   const [journalLogs, setJournalLogs] = useState<JournalLog[]>(() => {

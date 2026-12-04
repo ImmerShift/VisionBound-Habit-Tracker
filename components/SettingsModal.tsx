@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, User, CreditCard, Building, ShieldCheck, Mail, Phone, Calendar } from 'lucide-react';
 import { UserStats } from '../types';
+import { useDialog } from '../helpers/useDialog';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -12,6 +13,7 @@ interface SettingsModalProps {
 
 const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, user }) => {
   const [activeTab, setActiveTab] = useState<'account' | 'subscription' | 'billing'>('account');
+  const dialogRef = useDialog(isOpen, onClose);
 
   // Mock Payment History
   const paymentHistory = [
@@ -33,18 +35,21 @@ const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, user }) 
           />
           
           <motion.div
+            ref={dialogRef}
+            role="dialog" aria-modal="true" tabIndex={-1}
+            aria-labelledby="settings-title"
             initial={{ opacity: 0, scale: 0.95, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
+            className="focus:outline-none relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
           >
             {/* Header */}
             <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-              <h2 className="text-xl font-bold text-[#192f61]">Account Settings</h2>
+              <h2 id="settings-title" className="text-xl font-bold text-[#192f61]">Account Settings</h2>
               <button 
                 onClick={onClose}
                 className="p-2 bg-white text-slate-400 hover:text-slate-600 rounded-full border border-slate-200 hover:bg-slate-50 transition-colors"
-              >
+               aria-label="Close">
                 <X size={20} />
               </button>
             </div>

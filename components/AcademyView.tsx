@@ -523,7 +523,7 @@ const AcademyView: React.FC<AcademyViewProps> = ({
                       type="button"
                       onClick={() => setSearchQuery('')}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                    >
+                     aria-label="Clear search">
                       <X size={14} />
                     </button>
                   )}
@@ -1296,7 +1296,7 @@ const AcademyView: React.FC<AcademyViewProps> = ({
                                     type="button"
                                     onClick={() => setAssignmentFile(undefined)}
                                     className="text-slate-500 hover:text-red-600"
-                                  >
+                                   aria-label="Remove file">
                                     <X size={13} />
                                   </button>
                                 </div>

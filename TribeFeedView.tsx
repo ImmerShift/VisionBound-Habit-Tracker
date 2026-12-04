@@ -8,6 +8,7 @@ import InviteModal from './components/InviteModal';
 import LeaderboardModal from './components/LeaderboardModal';
 import { FeedPostData, TribeMember, Comment } from './types';
 import { useUserActivity } from './contexts/UserActivityContext';
+import { useAuth, getInitials } from './contexts/AuthContext';
 
 const MotionDiv = motion.div as any;
 
@@ -49,6 +50,8 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
     onSimulateInteraction
 }) => {
   const { feedPosts: posts, setFeedPosts: onUpdatePosts, avatarImage: currentUserAvatar } = useUserActivity();
+  const { user } = useAuth();
+  const me = { user: user?.name || 'Me', role: user?.role || '', avatar: currentUserAvatar || getInitials(user?.name) };
   const [members, setMembers] = useState<TribeMember[]>(MOCK_MEMBERS);
   const [searchQuery, setSearchQuery] = useState('');
   
@@ -177,9 +180,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
     const newPost: FeedPostData = {
         id: Date.now(),
         type: postType,
-        user: 'Enos Jonathan',
-        role: 'Digital Marketing',
-        avatar: currentUserAvatar || 'EJ', // Use dynamic avatar
+        ...me,
         actionText: postInput,
         timestamp: 'Just now',
         likes: 0,
@@ -231,9 +232,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
   const handlePostComment = (postId: number, text: string, parentId?: number) => {
       const newComment: Comment = {
           id: Date.now(),
-          user: 'Enos Jonathan',
-          role: 'Digital Marketing',
-          avatar: currentUserAvatar || 'EJ', // Use dynamic avatar
+          ...me,
           text: text,
           timestamp: 'Just now',
           likes: 0,
@@ -286,7 +285,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                 {/* Mobile Header */}
                 <div className="lg:hidden px-6 py-4 bg-white mb-6 border-b border-slate-100 flex justify-between items-center -mx-6 -mt-8">
                     <h2 className="font-bold text-slate-800 text-lg">Merusaka Tribe</h2>
-                    <span className="text-xs font-medium text-green-600 bg-green-50 px-3 py-1.5 rounded-full flex items-center gap-2">
+                    <span className="text-xs font-medium text-green-700 bg-green-50 px-3 py-1.5 rounded-full flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                         {members.filter(m => m.isOnline).length} Online
                     </span>
@@ -299,7 +298,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                             {currentUserAvatar ? (
                                 <img src={currentUserAvatar} alt="Me" className="w-full h-full object-cover" />
                             ) : (
-                                "EJ"
+                                getInitials(user?.name)
                             )}
                         </div>
                         <div className="flex-1">
@@ -332,7 +331,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                                                     <div className="text-[10px] text-slate-500">{attachedAchievement.description}</div>
                                                 </div>
                                             </div>
-                                            <button onClick={removeAchievement} className="text-slate-400 hover:text-slate-600">
+                                            <button onClick={removeAchievement} className="text-slate-400 hover:text-slate-600" aria-label="Remove achievement">
                                                 <X size={16} />
                                             </button>
                                         </MotionDiv>
@@ -353,7 +352,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                                                 Sharing {sharedLogDraft.user}'s Log
                                             </div>
                                             <p className="text-xs text-slate-600 italic">"{sharedLogDraft.actionText}"</p>
-                                            <button onClick={removeSharedLogDraft} className="absolute top-2 right-2 text-slate-400 hover:text-slate-600">
+                                            <button onClick={removeSharedLogDraft} className="absolute top-2 right-2 text-slate-400 hover:text-slate-600" aria-label="Remove shared log">
                                                 <X size={16} />
                                             </button>
                                         </MotionDiv>
@@ -378,7 +377,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                                         <button 
                                             onClick={removeImage}
                                             className="absolute top-2 right-2 p-1.5 bg-black/60 text-white rounded-full hover:bg-black/80 transition-colors"
-                                        >
+                                         aria-label="Remove image">
                                             <X size={14} />
                                         </button>
                                     </MotionDiv>
@@ -463,7 +462,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                             >
                                 <div className="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
                                     <h3 className="font-bold text-slate-800">Select Achievement</h3>
-                                    <button onClick={() => setShowAchievementModal(false)}><X size={20} className="text-slate-400" /></button>
+                                    <button onClick={() => setShowAchievementModal(false)} aria-label="Close"><X size={20} className="text-slate-400" /></button>
                                 </div>
                                 <div className="p-2">
                                     {RECENT_ACHIEVEMENTS.map(achievement => (
@@ -528,7 +527,7 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
                         <div className="p-4 border-b border-slate-100 bg-slate-50/50">
                             <div className="flex justify-between items-center mb-4">
                                 <h3 className="font-bold text-slate-800">Tribe Directory</h3>
-                                <span className="text-[10px] font-bold text-green-600 bg-green-50 px-2 py-0.5 rounded-full flex items-center gap-1">
+                                <span className="text-[10px] font-bold text-green-700 bg-green-50 px-2 py-0.5 rounded-full flex items-center gap-1">
                                     <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
                                     {members.filter(m => m.isOnline).length} Online
                                 </span>

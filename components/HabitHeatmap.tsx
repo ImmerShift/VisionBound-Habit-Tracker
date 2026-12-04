@@ -117,14 +117,16 @@ const HabitHeatmap: React.FC<HabitHeatmapProps> = ({ logs = [] }) => {
         </div>
         
         <div className="flex items-center justify-between w-full sm:w-auto gap-2 bg-slate-50 rounded-lg p-1">
-            <button onClick={prevMonth} className="p-1 hover:bg-white hover:shadow-sm rounded-md text-slate-500 transition-all">
+            <button type="button" onClick={prevMonth} aria-label="Previous month" className="p-1 hover:bg-white hover:shadow-sm rounded-md text-slate-500 transition-all">
                 <ChevronLeft size={16} />
             </button>
             <span className="text-xs font-bold text-slate-700 min-w-[80px] text-center flex-1 sm:flex-none">
                 {currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
             </span>
             <button 
+                type="button"
                 onClick={nextMonth} 
+                aria-label="Next month"
                 className="p-1 hover:bg-white hover:shadow-sm rounded-md text-slate-500 transition-all disabled:opacity-30"
                 disabled={currentDate.getMonth() === new Date().getMonth() && currentDate.getFullYear() === new Date().getFullYear()}
             >
@@ -214,7 +216,7 @@ const HabitHeatmap: React.FC<HabitHeatmapProps> = ({ logs = [] }) => {
                               }
                           </div>
                       </div>
-                      <button onClick={() => setSelectedDay(null)} className="text-slate-400 hover:text-white">
+                      <button onClick={() => setSelectedDay(null)} className="text-slate-400 hover:text-white" aria-label="Close">
                           <X size={16} />
                       </button>
                   </div>
