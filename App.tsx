@@ -204,8 +204,7 @@ const AppContent: React.FC = () => {
     updateStreak, 
     addXP, 
     avatarImage, 
-    focusArea, 
-    setAvatarImage, 
+    focusArea,
     setFocusArea,
     feedPosts,
     setFeedPosts,
@@ -245,11 +244,6 @@ const AppContent: React.FC = () => {
       }
     }
   }, [location.pathname, user, isAuthenticated, navigate]);
-
-  const handleUpdateAvatar = (newAvatar: string) => {
-      setAvatarImage(newAvatar);
-      localStorage.setItem('visionbound_avatar', newAvatar);
-  };
 
   // --- REPORT ISSUE HANDLER ---
   // Saved to Supabase (feedback_tickets, migration 0004), where super-admins see it in their Inbox.

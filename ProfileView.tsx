@@ -70,7 +70,9 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
-  
+  const cropFrameRef = useRef<HTMLDivElement>(null);
+  const cropImgRef = useRef<HTMLImageElement>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Filter logs for current user only
@@ -148,14 +150,24 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
       }
   };
 
+  // Draw exactly what the round frame shows (object-cover, then pan and zoom around the centre) into a
+  // 512px JPEG. This also keeps the saved photo small enough for localStorage.
   const handleSaveCrop = () => {
-      if (tempImage && onUpdateAvatar) {
-          // In a real app, this would perform a canvas crop using pan/zoom data.
-          // For now, we update the image as is, simulating the process.
-          onUpdateAvatar(tempImage);
-          setIsCropping(false);
-          setTempImage(null);
-      }
+      const img = cropImgRef.current, frame = cropFrameRef.current;
+      if (!img || !frame) return;
+      const F = frame.clientWidth, OUT = 512, side = Math.min(img.naturalWidth, img.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = OUT;
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = '#f1f5f9'; // the frame's bg-slate-100, shown where the photo is dragged away
+      ctx.fillRect(0, 0, OUT, OUT);
+      ctx.scale(OUT / F, OUT / F);
+      ctx.translate(F / 2 + pan.x, F / 2 + pan.y);
+      ctx.scale(zoomLevel, zoomLevel);
+      ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, -F / 2, -F / 2, F, F);
+      onUpdateAvatar(canvas.toDataURL('image/jpeg', 0.9));
+      setIsCropping(false);
+      setTempImage(null);
   };
 
   const handleCancelCrop = () => {
@@ -453,16 +465,18 @@ const ProfileView: React.FC<ProfileViewProps> = () => {
                         </p>
                         
                         {/* Crop Frame */}
-                        <div 
+                        <div
+                            ref={cropFrameRef}
                             className="relative w-64 h-64 rounded-full overflow-hidden border-4 border-indigo-100 shadow-inner mb-6 cursor-grab active:cursor-grabbing bg-slate-100"
                             onMouseDown={handleMouseDown}
                             onMouseMove={handleMouseMove}
                             onMouseUp={handleMouseUp}
                             onMouseLeave={handleMouseUp}
                         >
-                            <img 
-                                src={tempImage} 
-                                alt="Crop Preview" 
+                            <img
+                                ref={cropImgRef}
+                                src={tempImage}
+                                alt="Crop Preview"
                                 style={{ 
                                     transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoomLevel})`,
                                     transformOrigin: 'center',

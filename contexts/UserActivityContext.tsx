@@ -133,7 +133,7 @@ export const UserActivityProvider: React.FC<{ children: ReactNode }> = ({ childr
   ]);
   const [serviceAssessmentDone, setServiceAssessmentDone] = usePersistentState('visionbound_service_assessment_done', false);
   const [leadershipAssessmentDone, setLeadershipAssessmentDone] = usePersistentState('visionbound_leadership_assessment_done', false);
-  const [avatarImage, setAvatarImage] = useState<string | null>(localStorage.getItem('visionbound_avatar'));
+  const [avatarImage, setAvatarImage] = usePersistentState<string | null>('visionbound_avatar', null);
   const [focusArea, setFocusArea] = useState<string | null>(localStorage.getItem('visionbound_focus_area'));
   const [feedPosts, setFeedPosts] = useState<FeedPostData[]>(INITIAL_POSTS);
 
