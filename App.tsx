@@ -16,7 +16,7 @@ import CardLibraryView from './components/CardLibraryView';
 import AcademyView from './components/AcademyView'; 
 import InstructorDashboardView from './components/InstructorDashboardView';
 import NotificationsView from './components/NotificationsView';
-import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPostData, UserCourseProgress, CoachingSlot, StoreItem, GamificationConfig, FeedbackTicket, AppNotification, Announcement, AnnouncementReadReceipt } from './types';
+import { CardData, AppMode, JournalLog, FeedPostData, FeedbackTicket } from './types';
 import { calculateStreakUpdate, getMilestoneMessage } from './helpers/StreakLogic';
 import { HabitProvider, useHabitContext } from './contexts/HabitContext';
 import { AuthProvider, useAuth, getInitials } from './contexts/AuthContext';
@@ -76,123 +76,6 @@ const INITIAL_LOGS: JournalLog[] = [
     }
 ];
 
-// Initial Mock Posts
-const INITIAL_POSTS: FeedPostData[] = [
-  { 
-    id: 999,
-    type: 'milestone',
-    user: 'Sarah Jenkins',
-    role: 'Front Desk',
-    avatar: 'SJ',
-    actionText: 'Sarah has consistently logged habits for 7 days in a row. Way to go!',
-    milestoneTitle: '🔥 7-Day Streak!',
-    milestoneIcon: 'fire',
-    likes: 24,
-    comments: 5,
-    timestamp: 'Just now',
-    likedByMe: false
-  },
-  { 
-    id: 101, 
-    type: 'habit',
-    user: 'Sarah Jenkins', 
-    role: 'Front Desk', 
-    avatar: 'SJ', 
-    cardId: 1, 
-    cardColor: 'bg-[#192f61]', 
-    actionText: 'I made a point to greet the tour group before they even reached the lobby doors!', 
-    likes: 12, 
-    comments: 2, 
-    timestamp: '2 hrs ago',
-    likedByMe: false,
-    commentsList: []
-  },
-  { 
-    id: 102, 
-    type: 'manual',
-    user: 'David Chen', 
-    role: 'Housekeeping', 
-    avatar: 'DC', 
-    actionText: 'Just finished the deep clean of the lobby chandelier. It is shining bright for our weekend guests! ✨',
-    imageUrl: 'https://images.unsplash.com/photo-1560185007-cde436f6a4d0?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80',
-    likes: 45, 
-    comments: 8, 
-    timestamp: '5 hrs ago',
-    likedByMe: true,
-    commentsList: []
-  }
-];
-
-// Initial Store Items
-const INITIAL_STORE_ITEMS: StoreItem[] = [
-  { 
-    id: 'prod_1', 
-    name: 'VisionBound Hoodie', 
-    description: 'Premium cotton blend hoodie with embroidered logo.', 
-    price: 49.99, 
-    imageUrl: 'https://images.unsplash.com/photo-1556905055-8f358a7a47b2?auto=format&fit=crop&w=800&q=80', 
-    category: 'physical', 
-    inStock: true 
-  },
-  { 
-    id: 'prod_2', 
-    name: 'Consultation Credit', 
-    description: '1-hour strategy session with a VisionBound expert.', 
-    price: 150.00, 
-    imageUrl: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80', 
-    category: 'service', 
-    inStock: true 
-  }
-];
-
-const INITIAL_NOTIFICATIONS: AppNotification[] = [
-  {
-    id: 'n1',
-    userId: 'current',
-    title: 'Welcome to VisionBound!',
-    message: 'We are excited to have you on board. Check your profile to get started.',
-    type: 'info',
-    isRead: false,
-    createdAt: new Date(Date.now() - 100000000).toISOString(),
-    icon: 'heart'
-  },
-  {
-    id: 'n2',
-    userId: 'current',
-    title: "Your 'Listen First' habit is trending!",
-    message: 'Your recent log has received 5 high fives from the tribe.',
-    type: 'success',
-    isRead: false,
-    link: 'tribe',
-    createdAt: new Date(Date.now() - 50000000).toISOString(),
-    icon: 'heart'
-  },
-  {
-    id: 'n3',
-    userId: 'current',
-    title: 'New Course: The L.A.S.T. Framework',
-    message: 'Master service recovery with our latest module in the Academy.',
-    type: 'info',
-    link: 'academy',
-    isRead: true,
-    createdAt: new Date(Date.now() - 20000000).toISOString(),
-    icon: 'book'
-  }
-];
-
-// Initial Announcements
-const INITIAL_ANNOUNCEMENTS: Announcement[] = [
-    {
-        id: 'ann-1',
-        level: 'platform',
-        authorName: 'VisionBound HQ',
-        message: 'System Maintenance scheduled for Sunday at 2 AM EST.',
-        expiresAt: new Date(Date.now() + 86400000 * 7).toISOString(),
-        createdAt: new Date(Date.now() - 86400000).toISOString(),
-        readReceipts: []
-    }
-];
-
 const AppContent: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -203,8 +86,6 @@ const AppContent: React.FC = () => {
     updateStreak, 
     addXP, 
     avatarImage, 
-    focusArea,
-    setFocusArea,
     feedPosts,
     setFeedPosts,
     courseProgress,
@@ -388,7 +269,6 @@ const AppContent: React.FC = () => {
                                 appMode={appMode}
                                 onLogSuccess={handleHabitLog}
                                 journalIntent={journalIntent}
-                                focusArea={focusArea}
                             />
                         </ProtectedRoute>
                     } />

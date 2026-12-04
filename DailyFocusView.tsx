@@ -27,7 +27,6 @@ interface DailyFocusViewProps {
     script: string;
   } | null;
   appMode?: AppMode;
-  focusArea?: string | null;
   // Props kept for compatibility but overridden by Context internally where appropriate
   activeHabits?: ActiveHabit[]; 
   onUpdateHabits?: (habits: ActiveHabit[]) => void;
@@ -36,8 +35,7 @@ interface DailyFocusViewProps {
 const DailyFocusView: React.FC<DailyFocusViewProps> = ({ 
   onLogSuccess, 
   journalIntent, 
-  appMode = 'service',
-  focusArea
+  appMode = 'service'
 }) => {
   // Access Context
   const { serviceHabits, setServiceHabits, leadershipHabits, setLeadershipHabits, updateHabit } = useHabitContext();
@@ -82,15 +80,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
       progressGradient: isLeadership ? 'from-amber-600 to-orange-500' : 'from-[#192f61] to-indigo-500'
   };
 
-  const getSortedDeck = () => {
-    const sourceDeck = isLeadership ? LEADERSHIP_CARDS : CARDS;
-    if (!focusArea) return sourceDeck;
-    const priorityCards = sourceDeck.filter(c => c.category === focusArea);
-    const otherCards = sourceDeck.filter(c => c.category !== focusArea);
-    return [...priorityCards, ...otherCards];
-  };
-
-  const sortingDeck = getSortedDeck();
+  const sortingDeck = isLeadership ? LEADERSHIP_CARDS : CARDS;
 
   useEffect(() => {
     if (hasCompletedAssessment) {

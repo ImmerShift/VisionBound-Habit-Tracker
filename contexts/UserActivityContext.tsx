@@ -10,7 +10,6 @@ interface UserActivityContextType {
   serviceAssessmentDone: boolean;
   leadershipAssessmentDone: boolean;
   avatarImage: string | null;
-  focusArea: string | null;
   feedPosts: FeedPostData[];
   updateStreak: (newState: StreakState) => void;
   addXP: (amount: number) => void;
@@ -20,7 +19,6 @@ interface UserActivityContextType {
   setServiceAssessmentDone: (status: boolean) => void;
   setLeadershipAssessmentDone: (status: boolean) => void;
   setAvatarImage: (image: string | null) => void;
-  setFocusArea: (area: string | null) => void;
   setFeedPosts: React.Dispatch<React.SetStateAction<FeedPostData[]>>;
 }
 
@@ -134,7 +132,6 @@ export const UserActivityProvider: React.FC<{ children: ReactNode }> = ({ childr
   const [serviceAssessmentDone, setServiceAssessmentDone] = usePersistentState('visionbound_service_assessment_done', false);
   const [leadershipAssessmentDone, setLeadershipAssessmentDone] = usePersistentState('visionbound_leadership_assessment_done', false);
   const [avatarImage, setAvatarImage] = usePersistentState<string | null>('visionbound_avatar', null);
-  const [focusArea, setFocusArea] = useState<string | null>(localStorage.getItem('visionbound_focus_area'));
   const [feedPosts, setFeedPosts] = useState<FeedPostData[]>(INITIAL_POSTS);
 
   const updateStreak = useCallback((newState: StreakState) => {
@@ -194,7 +191,6 @@ export const UserActivityProvider: React.FC<{ children: ReactNode }> = ({ childr
     serviceAssessmentDone,
     leadershipAssessmentDone,
     avatarImage,
-    focusArea,
     feedPosts,
     updateStreak,
     addXP,
@@ -204,9 +200,8 @@ export const UserActivityProvider: React.FC<{ children: ReactNode }> = ({ childr
     setServiceAssessmentDone,
     setLeadershipAssessmentDone,
     setAvatarImage,
-    setFocusArea,
     setFeedPosts
-  }), [streakState, userXP, courseProgress, coachingSlots, serviceAssessmentDone, leadershipAssessmentDone, avatarImage, focusArea, feedPosts, updateStreak, addXP, updateCourseProgress, bookSlot]);
+  }), [streakState, userXP, courseProgress, coachingSlots, serviceAssessmentDone, leadershipAssessmentDone, avatarImage, feedPosts, updateStreak, addXP, updateCourseProgress, bookSlot]);
 
   return (
     <UserActivityContext.Provider value={value}>

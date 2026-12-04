@@ -1,6 +1,6 @@
 
 import React, { createContext, useContext, ReactNode } from 'react';
-import { ActiveHabit, JournalLog, AppMode, GamificationConfig } from '../types';
+import { ActiveHabit, JournalLog, AppMode } from '../types';
 import { usePersistentState } from '../helpers/usePersistentState';
 
 interface HabitContextType {
@@ -12,25 +12,16 @@ interface HabitContextType {
   setJournalLogs: React.Dispatch<React.SetStateAction<JournalLog[]>>;
   addJournalLog: (log: JournalLog) => void;
   updateHabit: (habit: ActiveHabit, mode: AppMode) => void;
-  gameConfig: GamificationConfig;
 }
 
 const HabitContext = createContext<HabitContextType | undefined>(undefined);
 
 const STORAGE_KEY_LOGS = 'visionbound_journal_logs';
 
-const DEFAULT_CONFIG: GamificationConfig = {
-  pointsPerHabit: 10,
-  pointsPerStreakBonus: 50,
-  pointsPerPerfectDay: 100,
-  storeInflationRate: 1.0,
-};
-
 export const HabitProvider: React.FC<{ 
   children: ReactNode; 
   initialLogs?: JournalLog[];
-  config?: GamificationConfig;
-}> = ({ children, initialLogs = [], config = DEFAULT_CONFIG }) => {
+}> = ({ children, initialLogs = [] }) => {
   const [serviceHabits, setServiceHabits] = usePersistentState<ActiveHabit[]>('visionbound_service_habits', []);
   const [leadershipHabits, setLeadershipHabits] = usePersistentState<ActiveHabit[]>('visionbound_leadership_habits', []);
   
@@ -58,8 +49,7 @@ export const HabitProvider: React.FC<{
       journalLogs,
       setJournalLogs,
       addJournalLog,
-      updateHabit,
-      gameConfig: config
+      updateHabit
     }}>
       {children}
     </HabitContext.Provider>
