@@ -32,6 +32,10 @@ import {
 } from '../data/lmsContent';
 
 const STORAGE_KEY = 'visionbound_lms_state_v2';
+// Uploaded assignment files are saved once, each under its own key, so the course state that is
+// saved on every click stays small.
+// ponytail: localStorage holds ~5 MB in all, so only a few 1.5 MB uploads fit; move files to Supabase Storage with the backend.
+const FILE_KEY_PREFIX = 'visionbound_lms_file_';
 const REALTIME_CHANNEL = 'visionbound_lms_realtime_v1';
 
 interface PersistedLMSState {
@@ -136,7 +140,12 @@ function loadInitialState(): PersistedLMSState {
       enrolledCourseIds: Array.isArray(parsed.enrolledCourseIds) ? parsed.enrolledCourseIds : DEFAULT_STATE.enrolledCourseIds,
       cohorts: Array.isArray(parsed.cohorts) ? parsed.cohorts : DEFAULT_STATE.cohorts,
       mentorshipSessions: Array.isArray(parsed.mentorshipSessions) ? parsed.mentorshipSessions : DEFAULT_STATE.mentorshipSessions,
-      submissions: Array.isArray(parsed.submissions) ? parsed.submissions : DEFAULT_STATE.submissions,
+      submissions: Array.isArray(parsed.submissions)
+        ? parsed.submissions.map((s) => {
+            const dataUrl = s.attachment && !s.attachment.dataUrl && localStorage.getItem(FILE_KEY_PREFIX + s.id);
+            return dataUrl ? { ...s, attachment: { ...s.attachment!, dataUrl } } : s;
+          })
+        : DEFAULT_STATE.submissions,
       quizAttempts: Array.isArray(parsed.quizAttempts) ? parsed.quizAttempts : DEFAULT_STATE.quizAttempts,
       discussions: mergeHydratedDiscussions(parsed.discussions),
       reviews: Array.isArray(parsed.reviews) ? parsed.reviews : DEFAULT_STATE.reviews,
@@ -234,6 +243,8 @@ export const LMSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const tabIdRef = useRef<string>(`tab-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
   const channelRef = useRef<BroadcastChannel | null>(null);
   const isRemoteUpdateRef = useRef<boolean>(false);
+  // Submissions whose file already has its own key (or was tried once), so it is never written again.
+  const storedFileIdsRef = useRef<Set<string> | null>(null);
 
   const broadcastDiscussions = useCallback((nextDiscussions: LessonDiscussion[]) => {
     try {
@@ -301,21 +312,27 @@ export const LMSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       return;
     }
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        ...state,
+        submissions: state.submissions.map((s) =>
+          s.attachment?.dataUrl ? { ...s, attachment: { ...s.attachment, dataUrl: undefined } } : s
+        )
+      }));
     } catch (err) {
-      // Gracefully strip large base64 attachment payloads if localStorage quota is exceeded
+      console.warn('Unable to persist LMS state to localStorage', err);
+    }
+
+    // New uploads (and files an older version kept inside the state) get their own key, once.
+    const stored = (storedFileIdsRef.current ??= new Set(
+      Object.keys(localStorage).filter((k) => k.startsWith(FILE_KEY_PREFIX)).map((k) => k.slice(FILE_KEY_PREFIX.length))
+    ));
+    for (const s of state.submissions) {
+      if (!s.attachment?.dataUrl || stored.has(s.id)) continue;
+      stored.add(s.id);
       try {
-        const trimmed: PersistedLMSState = {
-          ...state,
-          submissions: state.submissions.map((s) =>
-            s.attachment?.dataUrl
-              ? { ...s, attachment: { name: s.attachment.name, size: s.attachment.size, mimeType: s.attachment.mimeType } }
-              : s
-          )
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+        localStorage.setItem(FILE_KEY_PREFIX + s.id, s.attachment.dataUrl);
       } catch {
-        console.warn('Unable to persist LMS state to localStorage', err);
+        console.warn(`Storage is full: "${s.attachment.name}" is kept for this visit only.`);
       }
     }
   }, [state]);
