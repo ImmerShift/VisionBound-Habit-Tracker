@@ -111,7 +111,17 @@ Deno.serve(async (req) => {
       });
     }
 
-    const body = await req.json();
+    // 2. Cap what one call can cost. A normal request is about 5,000 characters
+    //    (the 33 cards plus a short text); anything far bigger never reaches Gemini.
+    // ponytail: size cap only; add a per-user daily limit if the Gemini bill still grows.
+    const raw = await req.text();
+    if (raw.length > 20_000) {
+      return new Response(JSON.stringify({ error: 'Request too large' }), {
+        status: 413,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    const body = JSON.parse(raw);
     const action = body?.action;
 
     if (action === 'advice') {
