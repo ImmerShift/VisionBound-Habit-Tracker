@@ -26,6 +26,7 @@ interface DailyFocusViewProps {
     situation: string;
     script: string;
   } | null;
+  onJournalIntentUsed?: () => void;
   appMode?: AppMode;
   // Props kept for compatibility but overridden by Context internally where appropriate
   activeHabits?: ActiveHabit[]; 
@@ -35,6 +36,7 @@ interface DailyFocusViewProps {
 const DailyFocusView: React.FC<DailyFocusViewProps> = ({ 
   onLogSuccess, 
   journalIntent, 
+  onJournalIntentUsed,
   appMode = 'service'
 }) => {
   // Access Context
@@ -96,6 +98,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
         situation: journalIntent.situation,
         script: journalIntent.script
       });
+      onJournalIntentUsed?.(); // open it once; cancelling and coming back must not reopen it
     }
   }, [journalIntent]);
 

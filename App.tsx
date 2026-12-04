@@ -143,7 +143,6 @@ const AppContent: React.FC = () => {
 
   const handleHabitLog = (logData?: any) => {
     if (!user) return;
-    setJournalIntent(null);
 
     // Points once per habit per day; extra journal entries that day pay nothing.
     // ponytail: client-side XP until Phase 1 calls the server's log_habit() (migration 0003), which then decides the pay.
@@ -269,6 +268,7 @@ const AppContent: React.FC = () => {
                                 appMode={appMode}
                                 onLogSuccess={handleHabitLog}
                                 journalIntent={journalIntent}
+                                onJournalIntentUsed={() => setJournalIntent(null)}
                             />
                         </ProtectedRoute>
                     } />
