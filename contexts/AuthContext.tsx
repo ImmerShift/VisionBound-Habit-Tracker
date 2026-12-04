@@ -1,11 +1,14 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { supabase } from '../lib/supabase';
+import type { Session } from '@supabase/supabase-js';
 
 export interface User {
-  id: string;
+  id: string;                 // real Supabase auth user id (uuid)
   name: string;
-  role: string;
+  role: string;               // 'employee' | 'manager' | 'superadmin' — comes from the DB, never the email
   email: string;
-  companyId: number;
+  companyId: number;          // LEGACY SHIM: kept so the still-mock dashboards keep compiling. Remove when they move to the DB.
+  companyUuid: string | null; // real tenant id from profiles.company_id (multi-tenant SaaS)
 }
 
 interface AuthContextType {
@@ -13,7 +16,7 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   loginWithEmail: (email: string, password: string) => Promise<void>;
-  registerWithEmail: (email: string, password: string, fullName: string) => Promise<void>;
+  signUpWithEmail: (email: string, password: string, name?: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
   logout: () => void;
   error: string | null;
@@ -21,112 +24,102 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+/** Fetch the caller's profile row and shape it into the app's User object. */
+async function loadUserFromSession(session: Session): Promise<User> {
+  const authUser = session.user;
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('name, role, company_id')
+    .eq('id', authUser.id)
+    .single();
+
+  if (error) {
+    // Profile should always exist (created by a DB trigger on signup). If it is
+    // momentarily missing, fall back to the least-privileged role rather than
+    // locking the user out.
+    console.warn('Could not load profile, defaulting to employee:', error.message);
+  }
+
+  const emailPrefix = (authUser.email ?? '').split('@')[0];
+  return {
+    id: authUser.id,
+    email: authUser.email ?? '',
+    name: profile?.name ?? (emailPrefix ? emailPrefix.charAt(0).toUpperCase() + emailPrefix.slice(1) : 'User'),
+    role: profile?.role ?? 'employee',
+    companyId: 1,
+    companyUuid: profile?.company_id ?? null,
+  };
+}
+
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const logout = () => {
-    localStorage.removeItem('visionbound_jwt_token');
-    localStorage.removeItem('visionbound_token_exp');
-    localStorage.removeItem('visionbound_user');
-    setUser(null);
-  };
-
-  const checkSession = () => {
-    setIsLoading(true);
-    const token = localStorage.getItem('visionbound_jwt_token');
-    const exp = localStorage.getItem('visionbound_token_exp');
-    const storedUser = localStorage.getItem('visionbound_user');
-
-    if (token && exp && storedUser) {
-      const expirationTime = parseInt(exp, 10);
-      if (Date.now() > expirationTime) {
-        console.warn('Session expired. Logging out.');
-        logout();
-      } else {
-        try {
-          setUser(JSON.parse(storedUser));
-        } catch (e) {
-          console.error('Failed to parse stored user', e);
-          logout();
-        }
-      }
-    }
-    setIsLoading(false);
-  };
-
   useEffect(() => {
-    checkSession();
-    
-    // Optional: Set up an interval to check for expiration periodically
-    const interval = setInterval(checkSession, 60000); // Check every minute
-    return () => clearInterval(interval);
+    let active = true;
+
+    const applySession = async (session: Session | null) => {
+      if (!active) return;
+      if (session) {
+        setUser(await loadUserFromSession(session));
+      } else {
+        setUser(null);
+      }
+    };
+
+    // 1. Load any existing session on first mount.
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      await applySession(session);
+      if (active) setIsLoading(false);
+    });
+
+    // 2. React to future auth changes (login, logout, token refresh, OAuth return).
+    // IMPORTANT: never call other Supabase methods (e.g. .from().select()) directly
+    // inside this callback — it runs while holding the auth lock, and awaiting a query
+    // that needs the same lock deadlocks. Defer the profile load with setTimeout(0).
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setTimeout(() => { void applySession(session); }, 0);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const loginWithEmail = async (email: string, password: string) => {
     setError(null);
     setIsLoading(true);
     try {
-      // Simulate asynchronous API call
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-      
-      // Mock validation
-      if (password === 'wrong') {
-        throw new Error('Invalid email or password. Please try again.');
-      }
-
-      const mockUser: User = {
-        id: `usr-${Math.random().toString(36).substr(2, 9)}`,
-        name: email.split('@')[0].charAt(0).toUpperCase() + email.split('@')[0].slice(1),
-        email: email,
-        role: email.includes('admin') ? 'superadmin' : (email.includes('manager') ? 'manager' : 'employee'),
-        companyId: 1
-      };
-
-      const token = `mock_jwt_${Math.random().toString(36).substr(2)}`;
-      const exp = Date.now() + 3600 * 1000; // 1 hour expiration
-
-      localStorage.setItem('visionbound_jwt_token', token);
-      localStorage.setItem('visionbound_token_exp', exp.toString());
-      localStorage.setItem('visionbound_user', JSON.stringify(mockUser));
-
-      setUser(mockUser);
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      if (error) throw new Error(error.message);
+      // onAuthStateChange will populate `user`.
     } catch (err: any) {
-      const message = err.message || 'An unexpected error occurred during login.';
-      setError(message);
+      setError(err.message || 'Invalid email or password. Please try again.');
       throw err;
     } finally {
       setIsLoading(false);
     }
   };
 
-  const registerWithEmail = async (email: string, password: string, fullName: string) => {
+  const signUpWithEmail = async (email: string, password: string, name?: string) => {
     setError(null);
     setIsLoading(true);
     try {
-      // Simulate asynchronous API call
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-      
-      const mockUser: User = {
-        id: `usr-${Math.random().toString(36).substr(2, 9)}`,
-        name: fullName,
-        email: email,
-        role: email.includes('admin') ? 'superadmin' : (email.includes('manager') ? 'manager' : 'employee'),
-        companyId: 1
-      };
-
-      const token = `mock_jwt_${Math.random().toString(36).substr(2)}`;
-      const exp = Date.now() + 3600 * 1000; // 1 hour expiration
-
-      localStorage.setItem('visionbound_jwt_token', token);
-      localStorage.setItem('visionbound_token_exp', exp.toString());
-      localStorage.setItem('visionbound_user', JSON.stringify(mockUser));
-
-      setUser(mockUser);
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: { data: name ? { name } : undefined },
+      });
+      if (error) throw new Error(error.message);
+      // If email confirmation is ON, there is no session yet — tell the user to check their inbox.
+      if (!data.session) {
+        setError('Account created. Please check your email to confirm, then sign in.');
+      }
+      // If confirmation is OFF, a session exists and onAuthStateChange logs them in.
     } catch (err: any) {
-      const message = err.message || 'An unexpected error occurred during registration.';
-      setError(message);
+      setError(err.message || 'Could not create your account. Please try again.');
       throw err;
     } finally {
       setIsLoading(false);
@@ -137,43 +130,34 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setError(null);
     setIsLoading(true);
     try {
-      // Simulate OAuth popup and delay
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      
-      const mockUser: User = {
-        id: `usr-google-${Math.random().toString(36).substr(2, 9)}`,
-        name: 'Alex Johnson',
-        email: 'alex.j@gmail.com',
-        role: 'employee',
-        companyId: 1
-      };
-
-      const token = `mock_jwt_google_${Math.random().toString(36).substr(2)}`;
-      const exp = Date.now() + 3600 * 1000;
-
-      localStorage.setItem('visionbound_jwt_token', token);
-      localStorage.setItem('visionbound_token_exp', exp.toString());
-      localStorage.setItem('visionbound_user', JSON.stringify(mockUser));
-
-      setUser(mockUser);
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: window.location.origin },
+      });
+      // On success the browser redirects to Google; nothing else to do here.
+      if (error) throw new Error(error.message);
     } catch (err: any) {
-      setError('Google authentication failed. Please try again.');
-      throw err;
-    } finally {
+      setError(err.message || 'Google sign-in is not available yet.');
       setIsLoading(false);
+      throw err;
     }
   };
 
+  const logout = async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+  };
+
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      isAuthenticated: !!user, 
-      isLoading, 
-      loginWithEmail, 
-      registerWithEmail,
-      loginWithGoogle, 
+    <AuthContext.Provider value={{
+      user,
+      isAuthenticated: !!user,
+      isLoading,
+      loginWithEmail,
+      signUpWithEmail,
+      loginWithGoogle,
       logout,
-      error 
+      error,
     }}>
       {children}
     </AuthContext.Provider>

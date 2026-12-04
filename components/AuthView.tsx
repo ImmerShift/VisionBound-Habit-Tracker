@@ -9,7 +9,7 @@ import { useDialog } from '../helpers/useDialog';
 const MotionDiv = motion.div as any;
 
 const AuthView: React.FC = () => {
-  const { loginWithEmail, registerWithEmail, loginWithGoogle, isLoading, error: authError } = useAuth();
+  const { loginWithEmail, signUpWithEmail, loginWithGoogle, isLoading, error: authError } = useAuth();
   
   // Portal State
   const [isAdminPortal, setIsAdminPortal] = useState(false);
@@ -64,7 +64,7 @@ const AuthView: React.FC = () => {
       }
 
       try {
-        await registerWithEmail(email, password, fullName);
+        await signUpWithEmail(email, password, fullName);
       } catch (err) {
         // Error is handled by context
       }
