@@ -6,10 +6,21 @@
     <title>VisionBound Habit Transformation</title>
     <link rel="icon" type="image/png" href="/src/assets/brand/icon.png" />
     <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      // Unit Slab Pro is VisionBound's brand font: the page default and Tailwind's font-sans.
+      tailwind.config = { theme: { extend: { fontFamily: { sans: ['"Unit Slab Pro"', 'ui-sans-serif', 'system-ui', 'sans-serif'] } } } };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+      /* Brand font, Latin subset as WOFF2 (from "Fonts Visionbound"). font-semibold (600) uses Bold. */
+      @font-face { font-family: 'Unit Slab Pro'; font-weight: 400; font-style: normal; font-display: swap; src: url('/src/assets/fonts/unit-slab-pro-regular.woff2') format('woff2'); }
+      @font-face { font-family: 'Unit Slab Pro'; font-weight: 400; font-style: italic; font-display: swap; src: url('/src/assets/fonts/unit-slab-pro-italic.woff2') format('woff2'); }
+      @font-face { font-family: 'Unit Slab Pro'; font-weight: 500; font-style: normal; font-display: swap; src: url('/src/assets/fonts/unit-slab-pro-medium.woff2') format('woff2'); }
+      @font-face { font-family: 'Unit Slab Pro'; font-weight: 500; font-style: italic; font-display: swap; src: url('/src/assets/fonts/unit-slab-pro-medium-italic.woff2') format('woff2'); }
+      @font-face { font-family: 'Unit Slab Pro'; font-weight: 700; font-style: normal; font-display: swap; src: url('/src/assets/fonts/unit-slab-pro-bold.woff2') format('woff2'); }
+      @font-face { font-family: 'Unit Slab Pro'; font-weight: 900; font-style: normal; font-display: swap; src: url('/src/assets/fonts/unit-slab-pro-black.woff2') format('woff2'); }
       body {
-        font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        font-family: 'Unit Slab Pro', ui-sans-serif, system-ui, sans-serif;
         background-color: #f3f4f6;
         overflow: hidden; /* Prevent pull-to-refresh on mobile */
       }

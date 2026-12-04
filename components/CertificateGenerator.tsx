@@ -105,7 +105,7 @@ const OfficialSeal: React.FC<{ variant: 'navy' | 'gold' | 'minimal'; previewScal
         fontSize="8.5"
         fontWeight="600"
         letterSpacing="2"
-        fontFamily="'Plus Jakarta Sans', sans-serif"
+        fontFamily="'Unit Slab Pro', sans-serif"
       >
         VERIFIED
       </text>
@@ -299,7 +299,7 @@ const CertificateGenerator: React.FC<CertificateGeneratorProps> = ({
     const isExec = activeTemplate === 'executive';
     const isMinimal = activeTemplate === 'minimal';
     const serifFont = "'Cormorant Garamond', Georgia, serif";
-    const sansFont = "'Plus Jakarta Sans', 'Inter', sans-serif";
+    const sansFont = "'Unit Slab Pro', sans-serif";
     const monoFont = "'JetBrains Mono', ui-monospace, monospace";
 
     if (isMinimal) {
