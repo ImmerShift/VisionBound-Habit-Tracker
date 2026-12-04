@@ -9,8 +9,8 @@ export const getTodayString = (): string => {
 };
 
 // Helper to get Yesterday's YYYY-MM-DD
-export const getYesterdayString = (): string => {
-  const d = new Date();
+export const getYesterdayString = (now = new Date()): string => {
+  const d = new Date(now);
   d.setDate(d.getDate() - 1);
   return d.toLocaleDateString('en-CA');
 };
