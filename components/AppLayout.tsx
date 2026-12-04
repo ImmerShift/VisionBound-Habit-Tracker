@@ -8,7 +8,7 @@ import BottomNav from './BottomNav';
 import EmergencyModal from './EmergencyModal';
 import MobileMenu from './MobileMenu';
 import AnnouncementBanner from './AnnouncementBanner';
-import { LighthouseIcon } from './LighthouseIcon';
+import logoColor from '../src/assets/brand/logo-color.webp';
 import { ShopConfig, CardData, AppMode, Announcement } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { useUserActivity } from '../contexts/UserActivityContext';
@@ -72,7 +72,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
       <AnnouncementBanner announcements={activeAnnouncements} onMarkAsRead={handleMarkAnnouncementRead} />
 
       <div className="flex flex-1 overflow-hidden relative">
-        {/* Sidebar - Fixed Left (Hidden on Mobile/Tablet) */}
+        {/* Sidebar - pinned left, below the announcement banner (Hidden on Mobile/Tablet) */}
         <div className="hidden lg:block h-full">
             <Sidebar 
                 user={userObj} 
@@ -89,13 +89,8 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         <div className="flex-1 min-w-0 flex flex-col h-full lg:ml-64 transition-all duration-300 relative">
             
             {/* Mobile/Tablet Header (Sticky) */}
-            <header className="lg:hidden bg-white/90 backdrop-blur-md sticky top-0 z-30 px-4 pt-safe-top pb-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0 shadow-sm">
-                <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg text-white shadow-sm bg-[#192f61]">
-                        <LighthouseIcon size={18} />
-                    </div>
-                    <span className="font-bold text-[#192f61] tracking-tight text-sm">VisionBound</span>
-                </div>
+            <header className="lg:hidden bg-white/90 backdrop-blur-md sticky top-0 z-30 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b border-slate-100 flex items-center justify-between flex-shrink-0 shadow-sm">
+                <img src={logoColor} alt="VisionBound" className="h-6 w-auto" />
                 <h1 className="text-xs font-bold text-slate-600 uppercase tracking-wide bg-slate-100 px-2 py-1 rounded-md">
                     {getHeaderTitle()}
                 </h1>

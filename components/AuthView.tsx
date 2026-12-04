@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Lock, Loader2, ArrowRight, ShieldAlert, Key, AlertCircle, User, AtSign, Building2, Phone, X } from 'lucide-react';
-import { LighthouseIcon } from './LighthouseIcon';
+import logoColor from '../src/assets/brand/logo-color.webp';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../helpers/useDialog';
 
@@ -207,9 +207,7 @@ const AuthView: React.FC = () => {
         >
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="w-14 h-14 bg-[#192f61] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-xl shadow-slate-200">
-             <LighthouseIcon size={28} className="text-white" />
-          </div>
+          <img src={logoColor} alt="VisionBound" className="h-10 w-auto mx-auto mb-5" />
           <h1 className="text-2xl font-bold text-[#192f61] mb-1.5">
             Welcome to VisionBound
           </h1>

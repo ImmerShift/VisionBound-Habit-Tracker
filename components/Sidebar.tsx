@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CheckCircle, Users, User, Layers, LogOut, BarChart3, Gift, Compass, ShoppingBag, GraduationCap, Bell } from 'lucide-react';
-import { LighthouseIcon } from './LighthouseIcon';
+import logoWhite from '../src/assets/brand/logo-white.png';
 import { getInitials } from '../contexts/AuthContext';
 import { ShopConfig, AppMode } from '../types';
 
@@ -74,19 +74,14 @@ const Sidebar: React.FC<SidebarProps> = ({
   }
 
   return (
-    <aside className={`fixed top-0 left-0 z-40 w-64 h-screen text-white transition-colors duration-300 ${theme.container}`}>
+    <aside className={`absolute top-0 left-0 z-40 w-64 h-full text-white transition-colors duration-300 ${theme.container}`}>
       <div className="h-full flex flex-col">
         
         {/* Header / Logo */}
         <div className="px-6 py-8 flex-1 overflow-y-auto min-h-0">
-          <div className="flex items-center gap-3 mb-8">
-            <div className="bg-white/10 p-2 rounded-xl backdrop-blur-sm">
-               <LighthouseIcon size={28} className="text-white" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight">VisionBound</h1>
-              <p className={`text-xs ${theme.subText}`}>Transformation Platform</p>
-            </div>
+          <div className="mb-8">
+            <h1><img src={logoWhite} alt="VisionBound" className="h-7 w-auto" /></h1>
+            <p className={`text-xs mt-2 ${theme.subText}`}>Transformation Platform</p>
           </div>
 
           <nav className="space-y-2">
