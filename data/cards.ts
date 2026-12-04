@@ -6,7 +6,7 @@ import {
   Mic, HelpCircle, Flag, Sun, UserCheck, HeartHandshake, 
   Sparkles, Footprints, MessageCircle
 } from 'lucide-react';
-import { CardData } from '../types';
+import type { CardData } from '../types';
 
 // Color Mapping (Old Version)
 const COL_FOUNDATION = 'bg-slate-900'; // Navy
@@ -419,3 +419,8 @@ export const UNIVERSAL_CARDS: CardData[] = [
     status: 'pool'
   }
 ];
+
+// Next card id: one past the highest number in use, so it never repeats an existing card's id
+// (counting the cards would: delete 05 from 33 cards and the next card gets "33" again).
+export const nextCardId = (cards: CardData[]): string =>
+  String(Math.max(0, ...cards.map(c => parseInt(String(c.id), 10) || 0)) + 1);

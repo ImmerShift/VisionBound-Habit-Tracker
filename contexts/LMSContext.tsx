@@ -642,10 +642,14 @@ export const LMSProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       );
       if (existing) return existing;
 
-      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      // Random, not clock-based: two certificates issued in the same millisecond must differ.
+      // getRandomValues (unlike randomUUID) also works when the app is opened over plain http.
+      // ponytail: 8 hex characters (4 billion codes), unchecked for repeats; add a unique constraint when certificates move to Supabase.
+      const [a, b, c] = crypto.getRandomValues(new Uint32Array(3));
+      const hex = (n: number) => n.toString(16).padStart(8, '0').toUpperCase();
       const newCert: IssuedCertificate = {
-        id: `cert-${Date.now()}`,
-        verificationCode: `VB-${new Date().getFullYear()}-${randomNum}`,
+        id: `cert-${hex(a)}${hex(b)}`,
+        verificationCode: `VB-${hex(c)}`,
         userId: params.userId,
         userName: params.userName,
         targetType: params.targetType,

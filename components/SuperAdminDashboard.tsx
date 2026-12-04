@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { CardData, CoachingSlot, StoreItem, ClientUser, GamificationConfig, FeedbackTicket, Announcement } from '../types';
 import { useStore } from '../contexts/StoreContext';
+import { nextCardId } from '../data/cards';
 import { useUserActivity } from '../contexts/UserActivityContext';
 import { useNotifications } from '../contexts/NotificationContext';
 
@@ -122,7 +123,7 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
 
   const handleAddCard = () => {
     if (!newCard.title) return;
-    const id = (cards.length + 1).toString();
+    const id = nextCardId(cards);
     const card: CardData = {
         id,
         number: id.padStart(2, '0'),
@@ -237,7 +238,7 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
           lines.slice(1).forEach((line, index) => {
               const cols = line.split(',');
               if (cols.length >= 2 && cols[0] && cols[1]) {
-                  const id = (cards.length + parsedCards.length + 1).toString();
+                  const id = nextCardId([...cards, ...parsedCards]);
                   
                   // Dynamic Icon Lookup
                   const iconName = cols[3]?.trim();
