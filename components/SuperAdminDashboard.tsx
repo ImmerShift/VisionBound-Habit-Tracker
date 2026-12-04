@@ -1,7 +1,6 @@
 
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import * as LucideIcons from 'lucide-react';
 import { 
   Users, FileText, Calendar, Radio, Plus, Edit, Trash2, 
   CheckCircle2, XCircle, Search, ShieldAlert, Save, Video, 
@@ -12,7 +11,7 @@ import {
 } from 'lucide-react';
 import { CardData, CoachingSlot, StoreItem, ClientUser, GamificationConfig, FeedbackTicket, Announcement } from '../types';
 import { useStore } from '../contexts/StoreContext';
-import { nextCardId } from '../data/cards';
+import { nextCardId, cardIcon } from '../data/cards';
 import { useUserActivity } from '../contexts/UserActivityContext';
 import { useNotifications } from '../contexts/NotificationContext';
 
@@ -239,19 +238,13 @@ const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({
               if (cols.length >= 2 && cols[0] && cols[1]) {
                   const id = nextCardId([...cards, ...parsedCards]);
                   
-                  // Dynamic Icon Lookup
-                  const iconName = cols[3]?.trim();
-                  const IconComponent = iconName && (LucideIcons as any)[iconName] 
-                      ? (LucideIcons as any)[iconName] 
-                      : Activity;
-
                   parsedCards.push({
                       id,
                       number: id.padStart(2, '0'),
                       category: cols[0]?.trim() || 'Foundation',
                       title: cols[1]?.trim() || 'Untitled Card',
                       description: cols[2]?.trim() || 'No description provided.', // Text maps to Description
-                      icon: IconComponent,
+                      icon: cardIcon(cols[3]?.trim()),
                       prompt: 'Imported via CSV',
                       quote: 'Service Excellence.',
                       author: 'VisionBound',

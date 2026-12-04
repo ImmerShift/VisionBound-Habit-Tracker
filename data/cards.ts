@@ -4,9 +4,21 @@ import {
   User, Star, Trash2, Shield, Handshake, ThumbsUp, Search, 
   ArrowRight, BookOpen, AlertTriangle, RotateCcw, Eye, Gift, 
   Mic, HelpCircle, Flag, Sun, UserCheck, HeartHandshake, 
-  Sparkles, Footprints, MessageCircle
+  Sparkles, Footprints, MessageCircle, Activity
 } from 'lucide-react';
 import type { CardData } from '../types';
+
+// Icon names a CSV import may use: the ones this deck already uses. Anything else gets Activity.
+// (Importing all of lucide-react for this added ~0.8 MB to the app.)
+const CARD_ICONS = {
+  Smile, Clock, DoorOpen, Tag, Users, Lightbulb, Ear, Heart,
+  User, Star, Trash2, Shield, Handshake, ThumbsUp, Search,
+  ArrowRight, BookOpen, AlertTriangle, RotateCcw, Eye, Gift,
+  Mic, HelpCircle, Flag, Sun, UserCheck, HeartHandshake,
+  Sparkles, Footprints, MessageCircle, Activity
+};
+export const cardIcon = (name?: string) =>
+  name && Object.hasOwn(CARD_ICONS, name) ? CARD_ICONS[name as keyof typeof CARD_ICONS] : Activity;
 
 // Color Mapping (Old Version)
 const COL_FOUNDATION = 'bg-slate-900'; // Navy

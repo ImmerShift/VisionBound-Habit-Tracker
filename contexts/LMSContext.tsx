@@ -18,6 +18,7 @@ import {
 } from '../types';
 import {
   COURSES,
+  COURSE_IMAGES,
   INITIAL_PROGRAMS,
   INITIAL_COHORTS,
   INITIAL_MENTORSHIP_SESSIONS,
@@ -63,10 +64,16 @@ const DEFAULT_STATE: PersistedLMSState = {
   customQuizzes: INITIAL_CUSTOM_QUIZZES
 };
 
+// Saved courses keep the photo address from when they were saved. When a bundled course photo changes
+// (e.g. JPG -> WebP), point the old address at today's file, matched by its name.
+const photoKey = (url?: string) => url?.match(/lms_[a-z_]+_\d+/)?.[0];
+const currentPhoto = (url?: string) =>
+  Object.values(COURSE_IMAGES).find((img) => photoKey(url) && photoKey(img) === photoKey(url)) ?? url;
+
 function mergeHydratedCourses(savedCourses?: Course[]): Course[] {
   if (!Array.isArray(savedCourses) || savedCourses.length === 0) return DEFAULT_STATE.courses;
   const defaultsById = new Map(DEFAULT_STATE.courses.map((c) => [c.id, c]));
-  const updatedSaved = savedCourses.map((c) => {
+  const updatedSaved = savedCourses.map((saved) => ({ ...saved, thumbnailUrl: currentPhoto(saved.thumbnailUrl) })).map((c) => {
     const seed = defaultsById.get(c.id);
     if (seed && c.prerequisiteCourseIds === undefined) {
       return { ...c, prerequisiteCourseIds: seed.prerequisiteCourseIds };

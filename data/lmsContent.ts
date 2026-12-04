@@ -12,9 +12,9 @@ import {
   CustomQuiz
 } from '../types';
 
-import serviceRecoveryImg from '../src/assets/images/lms_service_recovery_1796174098455.jpg';
-import leadershipVisionImg from '../src/assets/images/lms_leadership_vision_1796174096618.jpg';
-import coachingCultureImg from '../src/assets/images/lms_coaching_culture_1796174099603.jpg';
+import serviceRecoveryImg from '../src/assets/images/lms_service_recovery_1796174098455.webp';
+import leadershipVisionImg from '../src/assets/images/lms_leadership_vision_1796174096618.webp';
+import coachingCultureImg from '../src/assets/images/lms_coaching_culture_1796174099603.webp';
 
 export const COURSE_IMAGES = {
   serviceRecovery: serviceRecoveryImg,
