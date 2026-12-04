@@ -166,8 +166,9 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
   const handleJournalSubmit = (text: string) => {
     if (selectedHabit) {
         // One streak day per habit per day; extra entries the same day are still journaled.
-        updateHabit(logHabitDay(selectedHabit, today, yesterday), appMode);
-        onLogSuccess?.({ card: selectedHabit, text });
+        const logged = logHabitDay(selectedHabit, today, yesterday);
+        updateHabit(logged, appMode);
+        onLogSuccess?.({ card: selectedHabit, text, firstToday: logged !== selectedHabit });
     }
     setIsJournalOpen(false);
   };

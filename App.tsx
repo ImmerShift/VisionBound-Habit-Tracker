@@ -280,8 +280,9 @@ const AppContent: React.FC = () => {
     if (!user) return;
     setJournalIntent(null);
 
-    // Apply Economy Logic: Add points for simply logging a habit
-    addXP(gameConfig.pointsPerHabit);
+    // Points once per habit per day; extra journal entries that day pay nothing.
+    // ponytail: client-side XP until Phase 1 calls the server's log_habit() (migration 0003), which then decides the pay.
+    if (logData?.firstToday) addXP(gameConfig.pointsPerHabit);
 
     if (logData) {
         const newLog: JournalLog = {
