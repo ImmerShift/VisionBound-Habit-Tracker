@@ -15,6 +15,7 @@ interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isCheckingSession: boolean; // true until the saved sign-in (if any) has been checked on startup
   loginWithEmail: (email: string, password: string) => Promise<void>;
   signUpWithEmail: (email: string, password: string, name?: string) => Promise<void>;
   loginWithGoogle: () => Promise<void>;
@@ -54,6 +55,7 @@ async function loadUserFromSession(session: Session): Promise<User> {
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isCheckingSession, setIsCheckingSession] = useState(true); // first load only, unlike isLoading
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -71,7 +73,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // 1. Load any existing session on first mount.
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       await applySession(session);
-      if (active) setIsLoading(false);
+      if (active) { setIsLoading(false); setIsCheckingSession(false); }
     });
 
     // 2. React to future auth changes (login, logout, token refresh, OAuth return).
@@ -153,6 +155,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       user,
       isAuthenticated: !!user,
       isLoading,
+      isCheckingSession,
       loginWithEmail,
       signUpWithEmail,
       loginWithGoogle,

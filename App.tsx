@@ -24,6 +24,7 @@ import { UserActivityProvider, useUserActivity } from './contexts/UserActivityCo
 import { StoreProvider, useStore } from './contexts/StoreContext';
 import { NotificationProvider, useNotifications } from './contexts/NotificationContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import LoadingScreen from './components/LoadingScreen';
 import { UNIVERSAL_CARDS as INITIAL_CARDS } from './data/cards';
 import { LMSProvider } from './contexts/LMSContext';
 import { supabase } from './lib/supabase';
@@ -79,7 +80,7 @@ const INITIAL_LOGS: JournalLog[] = [
 const AppContent: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isCheckingSession } = useAuth();
   const { 
     streakState, 
     userXP, 
@@ -238,7 +239,9 @@ const AppContent: React.FC = () => {
 
   return (
     <AnimatePresence mode="wait">
-        {!isAuthenticated ? (
+        {isCheckingSession ? (
+            <LoadingScreen key="loading" />
+        ) : !isAuthenticated ? (
             <MotionDiv 
             key="auth"
             initial={{ opacity: 0 }}
