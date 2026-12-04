@@ -103,7 +103,7 @@ const DailyFocusView: React.FC<DailyFocusViewProps> = ({
   }, [journalIntent]);
 
   const handleAssessmentComplete = (results: { needsWork: CardData[], neutral: CardData[], mastered: CardData[] }) => {
-    // ponytail: keeps the first 3 "needs work" cards (deck is already ordered by focus area); add a "pick your 3" step if users want to choose.
+    // ponytail: keeps the first 3 "needs work" cards in deck order; add a "pick your 3" step if users want to choose.
     // icon is a React component: it can't be saved to storage (comes back as {}), so habits don't keep it.
     const newHabits: ActiveHabit[] = results.needsWork.slice(0, MAX_ACTIVE_HABITS).map(({ icon, ...card }) => ({
         ...card,
