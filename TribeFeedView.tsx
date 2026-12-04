@@ -40,14 +40,12 @@ interface TribeFeedViewProps {
   } | null;
   managerSharedPost?: FeedPostData | null;
   onClearSharedPost?: () => void;
-  onSimulateInteraction?: () => void;
 }
 
 const TribeFeedView: React.FC<TribeFeedViewProps> = ({ 
     initialShare, 
     managerSharedPost, 
-    onClearSharedPost,
-    onSimulateInteraction
+    onClearSharedPost
 }) => {
   const { feedPosts: posts, setFeedPosts: onUpdatePosts, avatarImage: currentUserAvatar } = useUserActivity();
   const { user } = useAuth();
@@ -197,14 +195,6 @@ const TribeFeedView: React.FC<TribeFeedViewProps> = ({
     }
 
     onUpdatePosts([newPost, ...posts]);
-    
-    // Simulate interaction
-    setTimeout(() => {
-        onUpdatePosts(prev => {
-            const index = Math.floor(Math.random() * prev.length);
-            return prev.map((p, i) => i === index ? { ...p, likes: p.likes + 1 } : p);
-        });
-    }, 2000);
     
     // Reset form
     setPostInput('');

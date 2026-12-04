@@ -48,20 +48,6 @@ export const checkInactivity = (lastLogDate: string | null): AppNotification | n
   return null;
 };
 
-export const generateSocialAlert = (actorName: string, action: 'like' | 'comment'): AppNotification => {
-  return {
-    id: `social-${Date.now()}`,
-    userId: 'current',
-    title: 'New Tribe Activity',
-    message: `${actorName} ${action === 'like' ? 'liked' : 'commented on'} your post!`,
-    type: 'success',
-    isRead: false,
-    createdAt: new Date().toISOString(),
-    link: 'tribe',
-    icon: 'heart'
-  };
-};
-
 export const generateLessonCompleteAlert = (lessonTitle: string): AppNotification => {
     return {
         id: `lms-${Date.now()}`,

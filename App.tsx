@@ -18,7 +18,6 @@ import InstructorDashboardView from './components/InstructorDashboardView';
 import NotificationsView from './components/NotificationsView';
 import { ShopConfig, Reward, StreakState, CardData, AppMode, JournalLog, FeedPostData, UserCourseProgress, CoachingSlot, StoreItem, GamificationConfig, FeedbackTicket, AppNotification, Announcement, AnnouncementReadReceipt } from './types';
 import { calculateStreakUpdate, getMilestoneMessage } from './helpers/StreakLogic';
-import { checkStreakRisk, checkInactivity, generateSocialAlert } from './services/NotificationLogic';
 import { HabitProvider, useHabitContext } from './contexts/HabitContext';
 import { AuthProvider, useAuth, getInitials } from './contexts/AuthContext';
 import { UserActivityProvider, useUserActivity } from './contexts/UserActivityContext';
@@ -261,13 +260,6 @@ const AppContent: React.FC = () => {
       return !error;
   };
 
-  const handleSimulateSocialInteraction = () => {
-      setTimeout(() => {
-          const notification = generateSocialAlert('Kevin Miller', 'like');
-          triggerNotification(notification);
-      }, 5000); // 5 second delay for realism
-  };
-
   const handleHabitLog = (logData?: any) => {
     if (!user) return;
     setJournalIntent(null);
@@ -406,7 +398,6 @@ const AppContent: React.FC = () => {
                                 initialShare={sharedMilestone}
                                 managerSharedPost={sharedPostFromManager}
                                 onClearSharedPost={() => setSharedPostFromManager(null)}
-                                onSimulateInteraction={handleSimulateSocialInteraction}
                             />
                         </ProtectedRoute>
                     } />

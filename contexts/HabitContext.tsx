@@ -1,5 +1,5 @@
 
-import React, { createContext, useContext, ReactNode, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, ReactNode } from 'react';
 import { ActiveHabit, JournalLog, AppMode, GamificationConfig } from '../types';
 import { usePersistentState } from '../helpers/usePersistentState';
 
@@ -10,30 +10,14 @@ interface HabitContextType {
   setLeadershipHabits: React.Dispatch<React.SetStateAction<ActiveHabit[]>>;
   journalLogs: JournalLog[];
   setJournalLogs: React.Dispatch<React.SetStateAction<JournalLog[]>>;
-  addJournalLog: (log: JournalLog) => Promise<void>;
+  addJournalLog: (log: JournalLog) => void;
   updateHabit: (habit: ActiveHabit, mode: AppMode) => void;
   gameConfig: GamificationConfig;
-  syncQueue: JournalLog[];
 }
 
 const HabitContext = createContext<HabitContextType | undefined>(undefined);
 
 const STORAGE_KEY_LOGS = 'visionbound_journal_logs';
-const STORAGE_KEY_QUEUE = 'visionbound_sync_queue';
-
-// Mock API Call
-const mockSyncApi = (log: JournalLog): Promise<void> => {
-  return new Promise((resolve, reject) => {
-    setTimeout(() => {
-      // Simulate occasional random failure for testing
-      if (Math.random() > 0.1) {
-        resolve();
-      } else {
-        reject(new Error('Server error'));
-      }
-    }, 1000);
-  });
-};
 
 const DEFAULT_CONFIG: GamificationConfig = {
   pointsPerHabit: 10,
@@ -52,62 +36,10 @@ export const HabitProvider: React.FC<{
   
   // A full browser storage (course uploads share the same ~5 MB) must not crash the app.
   const [journalLogs, setJournalLogs] = usePersistentState<JournalLog[]>(STORAGE_KEY_LOGS, initialLogs);
-  const [syncQueue, setSyncQueue] = usePersistentState<JournalLog[]>(STORAGE_KEY_QUEUE, []);
 
-  const processSyncQueue = useCallback(async () => {
-    if (!navigator.onLine || syncQueue.length === 0) return;
-
-    const queueCopy = [...syncQueue];
-    const remainingQueue: JournalLog[] = [];
-
-    for (const log of queueCopy) {
-      try {
-        await mockSyncApi(log);
-        // Update log status in main list
-        setJournalLogs(prev => prev.map(l => l.id === log.id ? { ...l, syncStatus: 'synced' } : l));
-      } catch (error) {
-        remainingQueue.push(log);
-      }
-    }
-
-    setSyncQueue(remainingQueue);
-  }, [syncQueue]);
-
-  // Sync Recovery: Listen for online event
-  useEffect(() => {
-    const handleOnline = () => {
-      processSyncQueue();
-    };
-
-    window.addEventListener('online', handleOnline);
-    // Also try processing on mount if online
-    if (navigator.onLine) {
-      processSyncQueue();
-    }
-
-    return () => window.removeEventListener('online', handleOnline);
-  }, [processSyncQueue]);
-
-  const addJournalLog = async (log: JournalLog) => {
-    const optimisticLog: JournalLog = { ...log, syncStatus: 'pending' };
-    
-    // 1. Optimistic Update
-    setJournalLogs(prev => [optimisticLog, ...prev]);
-
-    // 2. Attempt Sync
-    if (navigator.onLine) {
-      try {
-        await mockSyncApi(optimisticLog);
-        setJournalLogs(prev => prev.map(l => l.id === optimisticLog.id ? { ...l, syncStatus: 'synced' } : l));
-      } catch (error) {
-        // Failed but online - add to queue
-        setSyncQueue(prev => [...prev, optimisticLog]);
-      }
-    } else {
-      // Offline - add to queue
-      setSyncQueue(prev => [...prev, optimisticLog]);
-    }
-  };
+  // Journal entries are kept on this device only.
+  // ponytail: no server sync until Phase 1 saves logs to Supabase.
+  const addJournalLog = (log: JournalLog) => setJournalLogs(prev => [log, ...prev]);
 
   const updateHabit = (updatedHabit: ActiveHabit, mode: AppMode) => {
     if (mode === 'service') {
@@ -127,8 +59,7 @@ export const HabitProvider: React.FC<{
       setJournalLogs,
       addJournalLog,
       updateHabit,
-      gameConfig: config,
-      syncQueue
+      gameConfig: config
     }}>
       {children}
     </HabitContext.Provider>
